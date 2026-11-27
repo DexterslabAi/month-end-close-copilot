@@ -1,4 +1,4 @@
-/* End-to-end checks of the Close Control web app in headless Chromium.
+/* End-to-end checks of the R2R Control Centre web app in headless Chromium.
    Run directly with `node tests/ui/ui_check.js` or through pytest (tests/test_ui.py). */
 const path = require("path");
 const assert = require("assert");

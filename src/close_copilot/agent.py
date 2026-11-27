@@ -18,7 +18,7 @@ from .tools import TOOL_SCHEMAS, CloseTools
 
 DEFAULT_MODEL = os.getenv("CLOSE_AGENT_MODEL", "claude-sonnet-5-5")
 DUAL_SIGN_OFF = 50_000          # proposals above this need two human approvers
-LOW_CONFIDENCE = 0.75           # below this the case is marked for enhanced review
+LOW_CONFIDENCE = 0.75           # below this the case is marked for a closer review
 REVERSAL_DATE = "2026-12-01"    # accruals reverse on the first day of the next period
 
 RECOMMENDATIONS = {
@@ -397,7 +397,7 @@ class OfflineAgent:
             return {
                 "summary": f"{je['je_id']} ({eur(amount)}, {desc}) lacks evidence for an entry of this size.",
                 "root_cause": "Findings: " + ", ".join(FINDING_LABELS[c].lower() for c in sorted(codes)) + "."
-                              + (f" The Copilot's accrual review ({', '.join(dup)}) relies on this journal." if dup else ""),
+                              + (f" The agent's accrual review ({', '.join(dup)}) relies on this journal." if dup else ""),
                 "recommendation": "Return to preparer", "route_to": prep,
                 "recommended_action": f"Ask {prep} to {', and '.join(asks)}.",
                 "confidence": 0.88,
@@ -584,7 +584,7 @@ def close_briefing(kpis: dict, queue: list[dict]) -> list[str]:
         f"{kpis['recs_clean']} of {kpis['recs']} reconciliations are clear. {kpis['recs_flagged']} need action, "
         f"with {eur(kpis['unexplained'])} of unexplained differences.",
         f"{kpis['journals_flagged']} of {kpis['journals']} manual journals are held, {kpis['sod_breaches']} for segregation of duties.",
-        f"The Copilot has drafted {kpis['proposals']} journals ({eur(kpis['proposal_value'])}), none posted. "
+        f"The agent has drafted {kpis['proposals']} journals ({eur(kpis['proposal_value'])}), none posted. "
         f"Their net effect on profit is {eur(kpis['pnl_effect'])}.",
         "Highest priority: " + "; ".join(f"{r['item_id']} ({r['headline']})" for r in top) + ".",
     ]

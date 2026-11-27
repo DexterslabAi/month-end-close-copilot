@@ -520,7 +520,7 @@
         const dup = related.filter(r => r.startsWith("ACR-"));
         return {
           summary: `${je.je_id} (${eur(amount)}, ${desc}) lacks evidence for an entry of this size.`,
-          root_cause: "Findings: " + [...codes].sort().map(c => FINDING_LABELS[c].toLowerCase()).join(", ") + "." + (dup.length ? ` The Copilot's accrual review (${dup.join(", ")}) relies on this journal.` : ""),
+          root_cause: "Findings: " + [...codes].sort().map(c => FINDING_LABELS[c].toLowerCase()).join(", ") + "." + (dup.length ? ` The agent's accrual review (${dup.join(", ")}) relies on this journal.` : ""),
           recommendation: "Return to preparer", route_to: prep,
           recommended_action: `Ask ${prep} to ${asks.join(", and ")}.`, confidence: 0.88,
           draft: `To: ${prep}\nSubject: Information needed, ${je.je_id}\n\nBefore I can approve this journal, please ${asks.join(", and ")}.`,

@@ -1,12 +1,12 @@
-# Month-End Close Copilot
+# R2R Control Centre
 
-**An AI agent that runs the controls behind a month-end close and prepares every exception for a human decision.** The demo application is called **Close Control**.
+**An AI agent that runs the month-end close checks and prepares every exception for a person to decide.** R2R (Record to Report) Control Centre is the web app built on this agent.
 
 The rules engine screens the close calendar, balance sheet reconciliations, manual journals, P&L variances and accruals. For each exception, the agent investigates with read-only tools, finds the root cause, recommends an action, drafts the correcting journal or variance commentary and routes it to the right owner. A controller approves, overrides or reassigns the decision. Nothing is posted by the agent.
 
 **[Open the live demo](https://dexterslabai.github.io/month-end-close-copilot/)**. The demo runs in the browser, requires no sign-in or API key, and uses synthetic data only.
 
-[![Demo of Close Control](docs/demo/demo.gif)](https://dexterslabai.github.io/month-end-close-copilot/)
+[![Demo of R2R Control Centre](docs/demo/demo.gif)](https://dexterslabai.github.io/month-end-close-copilot/)
 
 *A 50-second walkthrough. [Watch the full-quality video (MP4)](docs/demo/demo.mp4) or [open the live demo](https://dexterslabai.github.io/month-end-close-copilot/).*
 
@@ -16,16 +16,16 @@ The rules engine screens the close calendar, balance sheet reconciliations, manu
 
 A month-end close is a fixed deadline with hundreds of dependent tasks. Most of the effort goes into a small number of problems: a reconciliation that does not agree, a journal that was approved by the person who posted it, a cost line that moved 80% with no explanation, an invoice that has not arrived. Controllers find these late, chase them by email and write the variance commentary by hand on the last day.
 
-| | Manual close | With the Copilot |
+| | Manual close | With R2R Control Centre |
 |---|---|---|
 | Finding the exceptions | Reviewers open each reconciliation, journal and P&L line | 21 control checks screen 154 records; 42 need a decision |
 | Investigating a reconciliation difference | Search bank lines and the ledger by hand | Unmatched items, ageing and a proposed correcting journal, ready to approve |
 | Manual journal review | Sample-based, after posting | Every journal checked for balance, self-approval, dual approval, timing, round sums, support and sensitive accounts |
 | Variance commentary | Written on the last day from spreadsheets | Drafted from volume and price drivers, with links to the related accruals and journals |
 | Accruals | Spreadsheet of expected invoices | Recurring costs and goods received not invoiced are proposed, and duplicates of manual accruals are stopped |
-| Audit evidence | Spread across email, spreadsheets and the ERP | One append-only log of every check, lookup and decision |
+| Audit evidence | Spread across email, spreadsheets and the ERP | One log of every check, lookup and decision that cannot be edited |
 
-*Time and volume figures describe the synthetic demo data set, not measured results.*
+*Figures come from the synthetic demo data set, not from a live client.*
 
 ## What the controls check
 
@@ -86,7 +86,7 @@ Keyboard shortcuts: **Ctrl+K** opens the command palette; in the inbox, **J** an
         |
         v
  +------------------+
- |  Rules engine    |  21 deterministic checks across five control families
+ |  Rules engine    |  21 rule-based checks across five areas
  |  engine.py       |
  +------------------+
         |
@@ -101,20 +101,20 @@ Keyboard shortcuts: **Ctrl+K** opens the command palette; in the inbox, **J** an
         v
  +------------------+
  |  Policy layer    |  Allowed actions only, no release of flagged journals, two approvers
- |                  |  above EUR 50,000, enhanced review below 75% confidence
+ |                  |  above EUR 50,000, closer review below 75% confidence
  +------------------+
         |
         v
    Controller decision  --->  audit log  --->  close report
 ```
 
-**Rules first, AI second.** Whether a control fails must be consistent and explainable, so deterministic rules decide it. The agent does the slow part: working out why, who should fix it, what the correcting entry is and how to explain the movement.
+**Rules first, AI second.** Whether a control fails must be consistent and explainable, so fixed rules decide it. The agent does the slow part: working out why, who should fix it, what the correcting entry is and how to explain the movement.
 
 **Two agent modes, one output format:**
 - **Live:** Claude investigates each exception through the read-only tools, using a tool-use loop.
-- **Offline:** a deterministic playbook calls the same tools and returns the same fields. The public demo uses this mode, so it runs at no cost and without an API key.
+- **Offline:** a rule-based version calls the same tools and returns the same fields. The public demo uses this mode, so it runs at no cost and without an API key.
 
-The browser engine (`docs/engine.js`) is a port of the Python engine and offline agent. An automated parity test runs both on the same data and confirms that every check, finding and recommendation matches.
+The browser engine (`docs/engine.js`) is a copy of the Python engine and offline agent written in JavaScript. An automated test runs both on the same data and confirms that every check, finding and recommendation matches.
 
 ## Security and control guardrails
 
@@ -160,9 +160,9 @@ To use your own data, fill in `docs/close-data-template.xlsx` (sheets Tasks, Rec
 `pytest -q` runs 45 tests:
 
 - **Engine:** every planted scenario is detected, and clean records pass.
-- **Agent:** recommendations, owners, draft journals and the guardrails (dual approval, no release of flagged journals, prompt-injection quarantine).
+- **Agent:** recommendations, owners, draft journals and the guardrails (dual approval, no release of flagged journals, withholding suspicious journal text).
 - **Excel:** the template round trip reproduces the data exactly, and the pipeline runs on an uploaded workbook.
-- **Parity:** the browser engine and the Python engine produce identical results.
+- **Browser and Python match:** the browser engine and the Python engine produce identical results.
 - **Browser end to end:** headless Chromium opens the app, checks every tab, the object page sections, segregation of duties, dual approval, overrides, threshold changes, Excel upload and the mobile layout (requires Node with Playwright; skipped otherwise).
 
 ## Test data
@@ -190,7 +190,7 @@ src/close_copilot/
   agent.py       the Claude agent, the offline agent and the policy layer
   excel_io.py    Excel template import and export
   pipeline.py    end-to-end processing and the controller briefing
-tests/           engine, agent, Excel, parity and browser tests
+tests/           engine, agent, Excel, matching and browser tests
 docs/
   index.html     the web application (hosted on GitHub Pages)
   app.js         screens, approvals, comments, upload and audit log

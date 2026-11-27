@@ -26,7 +26,7 @@ SHEETS = {
                  "invoice_amount", "basis", "grn", "received_on", "value"],
 }
 README = [
-    "Month-End Close Copilot data template",
+    "R2R Control Centre data template",
     "Fill one sheet per data set. Keep the column headers exactly as they are.",
     "Dates use YYYY-MM-DD; entry times use YYYY-MM-DD HH:MM. Lists (depends_on, approved_by, history) are comma separated; notes use |.",
     "Yes or no columns accept Y or N. Amounts are in EUR; liabilities and credits on balance sheet accounts are negative.",

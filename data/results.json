@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-11-27 00:35 UTC",
+  "generated_at": "2026-11-27 06:41 UTC",
   "agent_mode": "offline",
   "company": {
     "name": "Harbourline Foods Ltd",
@@ -93,7 +93,7 @@
     "Close readiness is 60% at WD2. 15 of 36 tasks are complete; 2 are overdue and 3 are blocked.",
     "14 of 24 reconciliations are clear. 10 need action, with EUR 100,086.69 of unexplained differences.",
     "8 of 60 manual journals are held, 4 for segregation of duties.",
-    "The Copilot has drafted 9 journals (EUR 124,096.69), none posted. Their net effect on profit is EUR -50,284.19.",
+    "The agent has drafted 9 journals (EUR 124,096.69), none posted. Their net effect on profit is EUR -50,284.19.",
     "Highest priority: JE-2611-060 (self-approved journal); JE-2611-014 (self-approved journal); JE-2611-038 (unbalanced journal)."
   ],
   "queue": [
@@ -1420,7 +1420,7 @@
       "headline": "no support attached",
       "agent": {
         "summary": "JE-2611-022 (EUR 45,000.00, Accrue due diligence fees, Project Alder) lacks evidence for an entry of this size.",
-        "root_cause": "Findings: no support attached, round-sum entry. The Copilot's accrual review (ACR-04, ACR-08) relies on this journal. Also flagged: round-sum entry.",
+        "root_cause": "Findings: no support attached, round-sum entry. The agent's accrual review (ACR-04, ACR-08) relies on this journal. Also flagged: round-sum entry.",
         "recommendation": "Return to preparer",
         "route_to": "Tomas Duffy",
         "recommended_action": "Ask Tomas Duffy to attach the supporting documents, and explain how the round amount was estimated.",
