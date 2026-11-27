@@ -330,6 +330,9 @@ class CloseEngine:
     # --------------------------------------------------------------- all
     def run(self) -> list[ItemResult]:
         d = self.data
-        return ([self.evaluate_task(t) for t in d["tasks"]] + [self.evaluate_rec(x) for x in d["reconciliations"]]
-                + [self.evaluate_journal(j) for j in d["journals"]] + [self.evaluate_flux(f) for f in d["flux"]]
-                + [self.evaluate_accrual(a) for a in d["accruals"]])
+        results = ([self.evaluate_task(t) for t in d["tasks"]] + [self.evaluate_rec(x) for x in d["reconciliations"]]
+                   + [self.evaluate_journal(j) for j in d["journals"]] + [self.evaluate_flux(f) for f in d["flux"]]
+                   + [self.evaluate_accrual(a) for a in d["accruals"]])
+        for r in results:      # most severe first; the sort is stable, so equal severities keep rule order
+            r.findings.sort(key=lambda f: -SEVERITY_RANK[f.severity])
+        return results

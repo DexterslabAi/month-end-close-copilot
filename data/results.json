@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-11-27 00:12 UTC",
+  "generated_at": "2026-11-27 00:35 UTC",
   "agent_mode": "offline",
   "company": {
     "name": "Harbourline Foods Ltd",
@@ -2985,12 +2985,12 @@
       "headline": "variance against prior month",
       "agent": {
         "summary": "Professional fees increased by EUR 52,700 (+136.9%) against October and is EUR 51,200 above budget.",
-        "root_cause": "The movement is mainly in due diligence, Project Alder (EUR +45,000). JE-2611-022 is under review (round-sum entry, no support attached); the commentary should not be finalised until it is resolved.",
+        "root_cause": "The movement is mainly in due diligence, Project Alder (EUR +45,000). JE-2611-022 is under review (no support attached, round-sum entry); the commentary should not be finalised until it is resolved.",
         "recommendation": "Request owner input",
         "route_to": "Niamh Walsh",
         "recommended_action": "Ask Niamh Walsh to confirm the cause before the commentary is finalised.",
         "confidence": 0.7,
-        "draft": "Professional fees increased by EUR 52,700 (+136.9%) against October and is EUR 51,200 above budget. The movement is mainly in due diligence, Project Alder (EUR +45,000). JE-2611-022 is under review (round-sum entry, no support attached); the commentary should not be finalised until it is resolved.",
+        "draft": "Professional fees increased by EUR 52,700 (+136.9%) against October and is EUR 51,200 above budget. The movement is mainly in due diligence, Project Alder (EUR +45,000). JE-2611-022 is under review (no support attached, round-sum entry); the commentary should not be finalised until it is resolved.",
         "bridge": [
           {
             "label": "Due diligence, Project Alder (JE-2611-022)",

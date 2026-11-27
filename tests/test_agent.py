@@ -91,4 +91,4 @@ def test_pipeline_summary():
     r = run()
     k = r["kpis"]
     assert r["agent_mode"] == "offline" and k["queue"] == 42 and k["readiness"] == 60
-    assert len(r["briefing"]) == 5 and all("—" not in line and "–" not in line for line in r["briefing"])
+    assert len(r["briefing"]) == 5 and all("\u2014" not in line and "\u2013" not in line for line in r["briefing"])

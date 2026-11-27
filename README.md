@@ -1,0 +1,214 @@
+# Month-End Close Copilot
+
+**An AI agent that runs the controls behind a month-end close and prepares every exception for a human decision.** The demo application is called **Close Control**.
+
+The rules engine screens the close calendar, balance sheet reconciliations, manual journals, P&L variances and accruals. For each exception, the agent investigates with read-only tools, finds the root cause, recommends an action, drafts the correcting journal or variance commentary and routes it to the right owner. A controller approves, overrides or reassigns the decision. Nothing is posted by the agent.
+
+**[Open the live demo](https://dexterslabai.github.io/month-end-close-copilot/)**. The demo runs in the browser, requires no sign-in or API key, and uses synthetic data only.
+
+[![Demo of Close Control](docs/demo/demo.gif)](https://dexterslabai.github.io/month-end-close-copilot/)
+
+*A 50-second walkthrough. [Watch the full-quality video (MP4)](docs/demo/demo.mp4) or [open the live demo](https://dexterslabai.github.io/month-end-close-copilot/).*
+
+---
+
+## Business problem
+
+A month-end close is a fixed deadline with hundreds of dependent tasks. Most of the effort goes into a small number of problems: a reconciliation that does not agree, a journal that was approved by the person who posted it, a cost line that moved 80% with no explanation, an invoice that has not arrived. Controllers find these late, chase them by email and write the variance commentary by hand on the last day.
+
+| | Manual close | With the Copilot |
+|---|---|---|
+| Finding the exceptions | Reviewers open each reconciliation, journal and P&L line | 21 control checks screen 154 records; 42 need a decision |
+| Investigating a reconciliation difference | Search bank lines and the ledger by hand | Unmatched items, ageing and a proposed correcting journal, ready to approve |
+| Manual journal review | Sample-based, after posting | Every journal checked for balance, self-approval, dual approval, timing, round sums, support and sensitive accounts |
+| Variance commentary | Written on the last day from spreadsheets | Drafted from volume and price drivers, with links to the related accruals and journals |
+| Accruals | Spreadsheet of expected invoices | Recurring costs and goods received not invoiced are proposed, and duplicates of manual accruals are stopped |
+| Audit evidence | Spread across email, spreadsheets and the ERP | One append-only log of every check, lookup and decision |
+
+*Time and volume figures describe the synthetic demo data set, not measured results.*
+
+## What the controls check
+
+| Area | Checks | Example exceptions in the demo |
+|---|---|---|
+| **Close calendar** | Due date against the working-day calendar, upstream dependencies, preparer and reviewer separation | Recurring accruals posted a day late, blocking two dependent tasks |
+| **Reconciliations** | Unexplained difference above materiality, intercompany agreement, stale reconciling items, suspense balances, preparation status, reviewer independence | EUR 4,860.20 of bank entries not in the ledger; an intercompany balance that does not agree with Harbourline UK |
+| **Manual journals** | Debits equal credits, self-approval, dual approval above EUR 50,000, out-of-hours posting, round sums, missing support, sensitive accounts, instruction-like text | A EUR 72,000 recharge prepared and approved by the same person; an unbalanced bonus provision |
+| **P&L variances** | Movement against prior month and budget above EUR 25,000 and 10% | Marketing up 83%, explained by a Christmas television campaign |
+| **Accruals** | Recurring costs with no invoice, duplicates of manual accruals, goods received and not invoiced over 90 days | A EUR 45,000 advisory fee that was already accrued by journal |
+
+Every threshold can be changed on the **Settings** tab, and the controls re-run immediately.
+
+## Application overview
+
+The application is built as a working tool rather than a dashboard. It follows familiar enterprise finance patterns: a worklist on the left, an object page with header facts, sections and an action toolbar on the right, status chips and list reports with filter bars. A close rail across the top shows readiness and progress by working day. It is fully responsive and works on mobile devices.
+
+| Tab | Purpose |
+|---|---|
+| **My inbox** | The controller's work queue, prioritised by severity and value. Each item opens an object page with the agent's recommendation, the control results, the evidence (bridges, T-accounts, a variance waterfall, dependency chains), the draft journal or message, the agent's steps, related items, comments and history. |
+| **Close calendar** | A timeline of all 36 close tasks by working day, with the critical path, late and blocked tasks. |
+| **Reconciliations** | All 24 balance sheet reconciliations with GL, supporting balance, reconciling items and unexplained difference. |
+| **Journals** | All 60 manual journals with the control results for each. |
+| **Variance analysis** | The P&L against prior month and budget, with commentary status. |
+| **Accruals** | Recurring cost and goods received accrual candidates. |
+| **Agent activity** | A replay of the agent reviewing every flagged item, tool call by tool call. |
+| **Close report** | Readiness score, a written controller briefing, the proposed adjustments and their profit effect, and a printable close pack. |
+| **Controls** | The guardrails that govern the agent, with live evidence and a test for the prompt-injection filter. |
+| **Audit log** | Every rule result, lookup, recommendation and human decision, with CSV export. |
+| **Settings** | Control parameters and Excel data upload. |
+
+Keyboard shortcuts: **Ctrl+K** opens the command palette; in the inbox, **J** and **K** move between items, **A** approves and **/** filters.
+
+![Work queue and object page](docs/screenshots/01-work-queue.png)
+
+## Screenshots
+
+| Journal evidence with segregation of duties | Variance bridge |
+|---|---|
+| ![Journal evidence](docs/screenshots/02-journal-evidence-sod.png) | ![Variance bridge](docs/screenshots/03-variance-bridge.png) |
+| **Draft variance commentary** | **Task dependency chain** |
+| ![Draft commentary](docs/screenshots/04-draft-commentary.png) | ![Task dependencies](docs/screenshots/05-task-dependencies.png) |
+| **Close calendar** | **Reconciliations** |
+| ![Close calendar](docs/screenshots/06-close-calendar.png) | ![Reconciliations](docs/screenshots/07-reconciliations.png) |
+| **Close report** | **Controls** |
+| ![Close report](docs/screenshots/09-close-report.png) | ![Controls](docs/screenshots/10-controls.png) |
+| **Agent activity** | **Settings and Excel upload** |
+| ![Agent activity](docs/screenshots/11-agent-activity.png) | ![Settings](docs/screenshots/12-settings-excel-upload.png) |
+
+| Mobile work queue | Mobile object page |
+|---|---|
+| <img src="docs/screenshots/13-mobile-queue.png" width="300" alt="Mobile work queue"> | <img src="docs/screenshots/14-mobile-object-page.png" width="300" alt="Mobile object page"> |
+
+## Architecture
+
+```
+ Excel upload or ERP extract (tasks, reconciliations, journals, P&L, accruals)
+        |
+        v
+ +------------------+
+ |  Rules engine    |  21 deterministic checks across five control families
+ |  engine.py       |
+ +------------------+
+        |
+        | exceptions only
+        v
+ +------------------+
+ |  AI agent        |  Investigates with read-only tools: task, account, reconciliation,
+ |  agent.py        |  unmatched items, journal, user role, GL detail, drivers, notes, accruals
+ +------------------+
+        |
+        | root cause, recommendation, owner, draft journal or commentary
+        v
+ +------------------+
+ |  Policy layer    |  Allowed actions only, no release of flagged journals, two approvers
+ |                  |  above EUR 50,000, enhanced review below 75% confidence
+ +------------------+
+        |
+        v
+   Controller decision  --->  audit log  --->  close report
+```
+
+**Rules first, AI second.** Whether a control fails must be consistent and explainable, so deterministic rules decide it. The agent does the slow part: working out why, who should fix it, what the correcting entry is and how to explain the movement.
+
+**Two agent modes, one output format:**
+- **Live:** Claude investigates each exception through the read-only tools, using a tool-use loop.
+- **Offline:** a deterministic playbook calls the same tools and returns the same fields. The public demo uses this mode, so it runs at no cost and without an API key.
+
+The browser engine (`docs/engine.js`) is a port of the Python engine and offline agent. An automated parity test runs both on the same data and confirms that every check, finding and recommendation matches.
+
+## Security and control guardrails
+
+1. **Read-only agent.** The agent has no tool that writes to the ledger, changes a status or sends a message.
+2. **Drafts are never posted.** Every proposed journal is marked as a draft and is released to the GL team only after approval.
+3. **Human approval for every exception.** The agent recommends; a person decides.
+4. **Segregation of duties.** The preparer of an item cannot approve the decision on it. Try it in the demo: JE-2611-060 was prepared by Niamh Walsh, so approval is blocked until you switch to David Kearney.
+5. **Dual approval.** Decisions above EUR 50,000 need two different approvers.
+6. **No release of flagged journals.** A journal with a critical or high finding cannot be accepted; the policy layer changes the recommendation to return it to the preparer.
+7. **Prompt-injection screening.** Journal text that tries to instruct the AI is withheld from the model and shown only to the human reviewer.
+8. **Overrides need a reason**, which is written to the audit log.
+9. **Complete audit trail.** Every rule result, lookup, recommendation and decision is recorded and cannot be edited.
+10. **Data stays in the browser.** Uploaded workbooks are processed on the device; formulas are never executed. The Claude API key is never exposed to the browser.
+
+## Running locally
+
+```bash
+git clone https://github.com/DexterslabAi/month-end-close-copilot.git
+cd month-end-close-copilot
+pip install -r requirements.txt
+
+# Offline agent (no API key required)
+PYTHONPATH=src python -m close_copilot.pipeline
+
+# Live agent using Claude (model set by CLOSE_AGENT_MODEL)
+export ANTHROPIC_API_KEY=your-key-here
+PYTHONPATH=src python -m close_copilot.pipeline --live
+
+# Process your own workbook
+PYTHONPATH=src python -m close_copilot.pipeline --input my-close.xlsx
+
+# Run the tests
+pytest -q
+
+# Run the web application
+cd docs && python -m http.server 8000   # then open http://localhost:8000
+```
+
+To use your own data, fill in `docs/close-data-template.xlsx` (sheets Tasks, Reconciliations, ReconItems, Journals, PnL, PnLDetail and Accruals) and upload it on the **Settings** tab.
+
+## Tests
+
+`pytest -q` runs 45 tests:
+
+- **Engine:** every planted scenario is detected, and clean records pass.
+- **Agent:** recommendations, owners, draft journals and the guardrails (dual approval, no release of flagged journals, prompt-injection quarantine).
+- **Excel:** the template round trip reproduces the data exactly, and the pipeline runs on an uploaded workbook.
+- **Parity:** the browser engine and the Python engine produce identical results.
+- **Browser end to end:** headless Chromium opens the app, checks every tab, the object page sections, segregation of duties, dual approval, overrides, threshold changes, Excel upload and the mobile layout (requires Node with Playwright; skipped otherwise).
+
+## Test data
+
+The demo uses synthetic data for a fictional Irish food manufacturer, **Harbourline Foods Ltd**, closing November 2026 in EUR. The position is shown at working day 2 (2 December 2026, 15:00). The data set holds 44 accounts, 36 close tasks, 24 reconciliations, 60 manual journals, 20 P&L lines and 14 accrual candidates, with planted scenarios including:
+
+- a late critical-path task that blocks the tasks that depend on it
+- bank entries missing from the ledger and an unrevalued GBP bank account
+- an intercompany balance that does not agree with the counterparty
+- a self-approved EUR 72,000 journal and an unbalanced journal
+- journals entered at the weekend and a revenue adjustment above EUR 50,000 with only one approver
+- a balance left in suspense and a reconciliation reviewed by its own preparer
+- a journal description that tries to instruct the AI
+- a duplicate accrual and goods received but not invoiced for over 90 days
+
+No client, employer or personal data is used.
+
+## Repository structure
+
+```
+src/close_copilot/
+  data_gen.py    generates the synthetic data set and planted scenarios
+  engine.py      the 21 control checks
+  tools.py       the read-only tools available to the agent
+  agent.py       the Claude agent, the offline agent and the policy layer
+  excel_io.py    Excel template import and export
+  pipeline.py    end-to-end processing and the controller briefing
+tests/           engine, agent, Excel, parity and browser tests
+docs/
+  index.html     the web application (hosted on GitHub Pages)
+  app.js         screens, approvals, comments, upload and audit log
+  engine.js      the same controls and offline agent, running in the browser
+  styles.css     styling
+  sample-data.js the synthetic data set used by the demo
+  vendor/        SheetJS for reading Excel in the browser
+  close-data-template.xlsx   Excel template for your own data
+  screenshots/   images used in this README
+  demo/          demo video (GIF and MP4)
+```
+
+## Roadmap
+
+- Direct extracts from SAP S/4HANA, Oracle and Dynamics through read-only APIs
+- An MCP server exposing the tools to Claude Desktop
+- Learning from past overrides to tune thresholds by account
+
+---
+
+Built by **Rahul Dilip Kumar**, Programme Manager, Finance Technology and Transformation. [GitHub: DexterslabAi](https://github.com/DexterslabAi)
