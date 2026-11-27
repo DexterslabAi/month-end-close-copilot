@@ -1,0 +1,393 @@
+[
+  {
+    "account": "4000",
+    "prior": 2912400,
+    "current": 3318650,
+    "budget": 3250000,
+    "categories": [
+      {
+        "category": "Retail customer invoices",
+        "prior": 2912400,
+        "current": 3318650
+      }
+    ],
+    "driver": {
+      "label": "Cases sold",
+      "unit": "cases",
+      "prior": 41200,
+      "current": 47900,
+      "rate_label": "average price per case"
+    },
+    "notes": [
+      "Christmas trading began on 9 November.",
+      "Promotional pricing applied to seasonal ranges from 16 November."
+    ]
+  },
+  {
+    "account": "4010",
+    "prior": 842100,
+    "current": 806300,
+    "budget": 830000,
+    "categories": [
+      {
+        "category": "Food service invoices",
+        "prior": 842100,
+        "current": 806300
+      }
+    ],
+    "driver": null,
+    "notes": []
+  },
+  {
+    "account": "4100",
+    "prior": 188400,
+    "current": 274900,
+    "budget": 240000,
+    "categories": [
+      {
+        "category": "Volume rebates",
+        "prior": 150200,
+        "current": 162400
+      },
+      {
+        "category": "Christmas promotional funding",
+        "prior": 38200,
+        "current": 112500
+      }
+    ],
+    "driver": null,
+    "notes": [
+      "Seasonal promotions with two major retail customers ran from 16 November."
+    ]
+  },
+  {
+    "account": "5000",
+    "prior": 1342800,
+    "current": 1528600,
+    "budget": 1470000,
+    "categories": [
+      {
+        "category": "Raw material consumption",
+        "prior": 1342800,
+        "current": 1528600
+      }
+    ],
+    "driver": {
+      "label": "Raw material consumed",
+      "unit": "tonnes",
+      "prior": 1860,
+      "current": 2045,
+      "rate_label": "average cost per tonne"
+    },
+    "notes": [
+      "Dairy input prices rose by 3% from 1 November under the revised supply contract."
+    ]
+  },
+  {
+    "account": "5010",
+    "prior": 214600,
+    "current": 236100,
+    "budget": 228000,
+    "categories": [
+      {
+        "category": "Packaging consumption",
+        "prior": 214600,
+        "current": 236100
+      }
+    ],
+    "driver": null,
+    "notes": []
+  },
+  {
+    "account": "5100",
+    "prior": 612000,
+    "current": 628400,
+    "budget": 620000,
+    "categories": [
+      {
+        "category": "Production payroll",
+        "prior": 612000,
+        "current": 628400
+      }
+    ],
+    "driver": null,
+    "notes": []
+  },
+  {
+    "account": "5200",
+    "prior": 198300,
+    "current": 259800,
+    "budget": 230000,
+    "categories": [
+      {
+        "category": "Haulage",
+        "prior": 176500,
+        "current": 214900
+      },
+      {
+        "category": "Fuel surcharge",
+        "prior": 21800,
+        "current": 44900
+      }
+    ],
+    "driver": {
+      "label": "Pallets delivered",
+      "unit": "pallets",
+      "prior": 9850,
+      "current": 11420,
+      "rate_label": "average cost per pallet"
+    },
+    "notes": [
+      "Hauliers applied a revised fuel surcharge from 1 November."
+    ]
+  },
+  {
+    "account": "6000",
+    "prior": 486200,
+    "current": 492750,
+    "budget": 495000,
+    "categories": [
+      {
+        "category": "Administration payroll",
+        "prior": 486200,
+        "current": 492750
+      }
+    ],
+    "driver": null,
+    "notes": []
+  },
+  {
+    "account": "6050",
+    "prior": 42600,
+    "current": 96800,
+    "budget": 90000,
+    "categories": [
+      {
+        "category": "Agency staff",
+        "prior": 42600,
+        "current": 96800
+      }
+    ],
+    "driver": {
+      "label": "Agency hours",
+      "unit": "hours",
+      "prior": 1520,
+      "current": 3410,
+      "rate_label": "average cost per hour"
+    },
+    "notes": [
+      "Seasonal agency staff were engaged for Christmas production from 9 November."
+    ]
+  },
+  {
+    "account": "6100",
+    "prior": 118000,
+    "current": 118000,
+    "budget": 118000,
+    "categories": [
+      {
+        "category": "Rent and rates",
+        "prior": 118000,
+        "current": 118000
+      }
+    ],
+    "driver": null,
+    "notes": []
+  },
+  {
+    "account": "6150",
+    "prior": 96450,
+    "current": 52830,
+    "budget": 98000,
+    "categories": [
+      {
+        "category": "Electricity, Lumen Energy",
+        "prior": 58400,
+        "current": 0
+      },
+      {
+        "category": "Gas, Calder Gas Networks",
+        "prior": 22800,
+        "current": 37200
+      },
+      {
+        "category": "Water and waste",
+        "prior": 15250,
+        "current": 15630
+      }
+    ],
+    "driver": null,
+    "notes": [
+      "Gas usage rises with winter heating from November."
+    ]
+  },
+  {
+    "account": "6200",
+    "prior": 64300,
+    "current": 104950,
+    "budget": 68000,
+    "categories": [
+      {
+        "category": "Monthly software subscriptions",
+        "prior": 64300,
+        "current": 66550
+      },
+      {
+        "category": "Annual licence, Northwind Cloud (JE-2611-052)",
+        "prior": 0,
+        "current": 38400
+      }
+    ],
+    "driver": null,
+    "notes": []
+  },
+  {
+    "account": "6250",
+    "prior": 92000,
+    "current": 168450,
+    "budget": 105000,
+    "categories": [
+      {
+        "category": "Digital and social",
+        "prior": 52000,
+        "current": 55200
+      },
+      {
+        "category": "Trade marketing",
+        "prior": 40000,
+        "current": 18450
+      },
+      {
+        "category": "Christmas television campaign",
+        "prior": 0,
+        "current": 94800
+      }
+    ],
+    "driver": null,
+    "notes": [
+      "The Christmas television campaign was brought forward from December to November. The budget phases it in December."
+    ]
+  },
+  {
+    "account": "6300",
+    "prior": 38500,
+    "current": 91200,
+    "budget": 40000,
+    "categories": [
+      {
+        "category": "Audit and tax advisory",
+        "prior": 38500,
+        "current": 46200
+      },
+      {
+        "category": "Due diligence, Project Alder (JE-2611-022)",
+        "prior": 0,
+        "current": 45000
+      }
+    ],
+    "driver": null,
+    "notes": []
+  },
+  {
+    "account": "6350",
+    "prior": 31200,
+    "current": 31200,
+    "budget": 31200,
+    "categories": [
+      {
+        "category": "Insurance premiums",
+        "prior": 31200,
+        "current": 31200
+      }
+    ],
+    "driver": null,
+    "notes": []
+  },
+  {
+    "account": "6400",
+    "prior": 54800,
+    "current": 88350,
+    "budget": 58000,
+    "categories": [
+      {
+        "category": "Planned maintenance",
+        "prior": 42300,
+        "current": 44100
+      },
+      {
+        "category": "Reactive repairs",
+        "prior": 12500,
+        "current": 44250
+      }
+    ],
+    "driver": null,
+    "notes": []
+  },
+  {
+    "account": "6500",
+    "prior": 142000,
+    "current": 143150,
+    "budget": 142000,
+    "categories": [
+      {
+        "category": "Depreciation charge",
+        "prior": 142000,
+        "current": 143150
+      }
+    ],
+    "driver": null,
+    "notes": []
+  },
+  {
+    "account": "6600",
+    "prior": 18400,
+    "current": 21950,
+    "budget": 20000,
+    "categories": [
+      {
+        "category": "Travel and subsistence",
+        "prior": 18400,
+        "current": 21950
+      }
+    ],
+    "driver": null,
+    "notes": []
+  },
+  {
+    "account": "7000",
+    "prior": 6100,
+    "current": 7020,
+    "budget": 6500,
+    "categories": [
+      {
+        "category": "Bank charges and interest",
+        "prior": 6100,
+        "current": 7020
+      }
+    ],
+    "driver": null,
+    "notes": []
+  },
+  {
+    "account": "7100",
+    "prior": -3100,
+    "current": 24600,
+    "budget": 0,
+    "categories": [
+      {
+        "category": "Revaluation of GBP balances",
+        "prior": -3100,
+        "current": 22290
+      },
+      {
+        "category": "Realised FX on payments",
+        "prior": 0,
+        "current": 2310
+      }
+    ],
+    "driver": null,
+    "notes": [
+      "Sterling weakened against the euro in November (EUR/GBP 0.8505 to 0.8612)."
+    ]
+  }
+]

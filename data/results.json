@@ -1,0 +1,5532 @@
+{
+  "generated_at": "2026-11-27 00:12 UTC",
+  "agent_mode": "offline",
+  "company": {
+    "name": "Harbourline Foods Ltd",
+    "entity": "IE01",
+    "currency": "EUR",
+    "period": "2026-11",
+    "period_label": "November 2026",
+    "period_start": "2026-11-01",
+    "period_end": "2026-11-30",
+    "as_of": "2026-12-02 15:00",
+    "prior_label": "October 2026"
+  },
+  "check_labels": {
+    "task": {
+      "ON_TIME": "Completed by due date",
+      "DEPENDENCIES": "Predecessors on time",
+      "TASK_SOD": "Independent reviewer"
+    },
+    "reconciliation": {
+      "DIFFERENCE": "Difference within materiality",
+      "STALE_ITEMS": "No stale items",
+      "NIL_BALANCE": "Suspense account cleared",
+      "PREPARED": "Prepared by due date",
+      "REVIEWER_SOD": "Independent reviewer"
+    },
+    "journal": {
+      "BALANCED": "Debits equal credits",
+      "PREPARER_APPROVER": "Approver is not the preparer",
+      "DUAL_APPROVAL": "Dual approval above threshold",
+      "BUSINESS_HOURS": "Entered in business hours",
+      "ROUND_AMOUNT": "Not a round-sum entry",
+      "SUPPORT": "Support attached",
+      "SENSITIVE_ACCESS": "Authorised for sensitive accounts",
+      "INJECTION": "No instructions in free text"
+    },
+    "flux": {
+      "PRIOR_VARIANCE": "Within threshold against prior month",
+      "BUDGET_VARIANCE": "Within threshold against budget"
+    },
+    "accrual": {
+      "INVOICE_RECEIVED": "Invoice received for the period",
+      "ALREADY_ACCRUED": "Not already accrued",
+      "RECEIPT_AGE": "Goods receipt within ageing limit"
+    }
+  },
+  "finding_labels": {
+    "OVERDUE": "Task overdue",
+    "BLOCKED": "Blocked by a late task",
+    "TASK_SOD": "Preparer reviews own task",
+    "UNEXPLAINED_DIFF": "Unexplained difference",
+    "IC_MISMATCH": "Intercompany mismatch",
+    "STALE_ITEMS": "Stale items",
+    "SUSPENSE_BALANCE": "Balance in suspense",
+    "NOT_PREPARED": "Reconciliation not prepared",
+    "REVIEWER_SOD": "Preparer reviews own reconciliation",
+    "UNBALANCED": "Unbalanced journal",
+    "SELF_APPROVED": "Self-approved journal",
+    "DUAL_APPROVAL_MISSING": "Second approval missing",
+    "OUT_OF_HOURS": "Entered out of hours",
+    "ROUND_AMOUNT": "Round-sum entry",
+    "NO_SUPPORT": "No support attached",
+    "SENSITIVE_ACCOUNT": "Unauthorised sensitive posting",
+    "PROMPT_INJECTION": "Prompt injection",
+    "FLUX_PRIOR": "Variance against prior month",
+    "FLUX_BUDGET": "Variance against budget",
+    "ACCRUAL_REQUIRED": "Accrual required",
+    "DUPLICATE_ACCRUAL": "Already accrued manually",
+    "STALE_GRNI": "Aged goods receipt"
+  },
+  "kpis": {
+    "readiness": 60,
+    "tasks": 36,
+    "tasks_done": 15,
+    "tasks_overdue": 2,
+    "tasks_blocked": 3,
+    "critical_open": 11,
+    "recs": 24,
+    "recs_clean": 14,
+    "recs_flagged": 10,
+    "unexplained": 100086.69,
+    "journals": 60,
+    "journals_flagged": 8,
+    "sod_breaches": 4,
+    "flux_flagged": 11,
+    "proposals": 9,
+    "proposal_value": 124096.69,
+    "pnl_effect": -50284.19,
+    "queue": 42
+  },
+  "briefing": [
+    "Close readiness is 60% at WD2. 15 of 36 tasks are complete; 2 are overdue and 3 are blocked.",
+    "14 of 24 reconciliations are clear. 10 need action, with EUR 100,086.69 of unexplained differences.",
+    "8 of 60 manual journals are held, 4 for segregation of duties.",
+    "The Copilot has drafted 9 journals (EUR 124,096.69), none posted. Their net effect on profit is EUR -50,284.19.",
+    "Highest priority: JE-2611-060 (self-approved journal); JE-2611-014 (self-approved journal); JE-2611-038 (unbalanced journal)."
+  ],
+  "queue": [
+    {
+      "item_id": "T11",
+      "kind": "task",
+      "status": "exception",
+      "severity": "high",
+      "impact": 0,
+      "checks": {
+        "ON_TIME": "fail",
+        "DEPENDENCIES": "pass",
+        "TASK_SOD": "pass"
+      },
+      "findings": [
+        {
+          "code": "OVERDUE",
+          "severity": "high",
+          "message": "Due 2026-12-01 (WD+1) and still in progress.",
+          "value": 0,
+          "detail": {
+            "days_late": 1,
+            "downstream": [
+              "T19",
+              "T23",
+              "T24",
+              "T27",
+              "T30",
+              "T31",
+              "T32",
+              "T34",
+              "T35",
+              "T36"
+            ]
+          }
+        }
+      ],
+      "headline": "task overdue",
+      "agent": {
+        "summary": "T11 Recurring accruals posted is 1 day overdue and holds up 10 later tasks, 8 on the critical path.",
+        "root_cause": "Owner Ciara Byrne; status in progress. 4 recurring accruals are still unposted (ACR-01, ACR-03, ACR-06, ACR-08), totalling EUR 69,510.00. Draft journals are ready on the Accruals tab.",
+        "recommendation": "Chase owner",
+        "route_to": "Ciara Byrne",
+        "recommended_action": "Agree a completion time with Ciara Byrne today and cover the task in the daily close call. Approve the drafted accruals so the task can close.",
+        "confidence": 0.9,
+        "draft": "To: Ciara Byrne\nSubject: T11 Recurring accruals posted, overdue\n\nThis task was due on 2026-12-01 (WD+1) and is still in progress. It blocks 10 later tasks, including T19, T24, T27. Please confirm when it will be complete, and tell me if you need anything to finish it.",
+        "related": [
+          "T19",
+          "T23",
+          "T24",
+          "T27",
+          "T30",
+          "T31"
+        ],
+        "proposed_journal": null,
+        "mode": "offline",
+        "trace": [
+          {
+            "type": "think",
+            "note": "1 finding. Leading with task overdue (high)."
+          },
+          {
+            "type": "tool",
+            "tool": "get_task",
+            "input": {
+              "task_id": "T11"
+            },
+            "note": "Load task, dependencies and downstream tasks"
+          },
+          {
+            "type": "decide",
+            "note": "Chase owner, route to Ciara Byrne"
+          }
+        ],
+        "approvals_required": 1,
+        "human_review_required": true,
+        "agent_can_post": false,
+        "low_confidence": false
+      }
+    },
+    {
+      "item_id": "T14",
+      "kind": "task",
+      "status": "exception",
+      "severity": "medium",
+      "impact": 0,
+      "checks": {
+        "ON_TIME": "pass",
+        "DEPENDENCIES": "pass",
+        "TASK_SOD": "fail"
+      },
+      "findings": [
+        {
+          "code": "TASK_SOD",
+          "severity": "medium",
+          "message": "Orla Hayes is both preparer and reviewer.",
+          "value": 0,
+          "detail": {
+            "person": "Orla Hayes"
+          }
+        }
+      ],
+      "headline": "preparer reviews own task",
+      "agent": {
+        "summary": "Orla Hayes both prepared and reviewed T14 Payroll control account reconciled.",
+        "root_cause": "The task has no independent reviewer, so the control does not operate as designed.",
+        "recommendation": "Reassign reviewer",
+        "route_to": "Niamh Walsh",
+        "recommended_action": "Reassign the review to Niamh Walsh and re-perform the review before the period is locked.",
+        "confidence": 0.95,
+        "draft": "To: Niamh Walsh\nSubject: Independent review needed, T14\n\nT14 Payroll control account reconciled was prepared and reviewed by the same person. Please review the working papers and sign off before WD5.",
+        "proposed_journal": null,
+        "mode": "offline",
+        "trace": [
+          {
+            "type": "think",
+            "note": "1 finding. Leading with preparer reviews own task (medium)."
+          },
+          {
+            "type": "tool",
+            "tool": "get_task",
+            "input": {
+              "task_id": "T14"
+            },
+            "note": "Load task, dependencies and downstream tasks"
+          },
+          {
+            "type": "decide",
+            "note": "Reassign reviewer, route to Niamh Walsh"
+          }
+        ],
+        "approvals_required": 1,
+        "human_review_required": true,
+        "agent_can_post": false,
+        "low_confidence": false,
+        "related": []
+      }
+    },
+    {
+      "item_id": "T15",
+      "kind": "task",
+      "status": "exception",
+      "severity": "medium",
+      "impact": 0,
+      "checks": {
+        "ON_TIME": "fail",
+        "DEPENDENCIES": "pass",
+        "TASK_SOD": "pass"
+      },
+      "findings": [
+        {
+          "code": "OVERDUE",
+          "severity": "medium",
+          "message": "Due 2026-12-01 (WD+1) and still not started.",
+          "value": 0,
+          "detail": {
+            "days_late": 1,
+            "downstream": [
+              "T25"
+            ]
+          }
+        }
+      ],
+      "headline": "task overdue",
+      "agent": {
+        "summary": "T15 Inventory obsolescence provision calculated is 1 day overdue and holds up 1 later task, 0 on the critical path.",
+        "root_cause": "Owner Mark Ellis; status not started.",
+        "recommendation": "Chase owner",
+        "route_to": "Mark Ellis",
+        "recommended_action": "Agree a completion time with Mark Ellis today and cover the task in the daily close call.",
+        "confidence": 0.9,
+        "draft": "To: Mark Ellis\nSubject: T15 Inventory obsolescence provision calculated, overdue\n\nThis task was due on 2026-12-01 (WD+1) and is still not started. It blocks 1 later tasks, including downstream reporting. Please confirm when it will be complete, and tell me if you need anything to finish it.",
+        "related": [
+          "T25"
+        ],
+        "proposed_journal": null,
+        "mode": "offline",
+        "trace": [
+          {
+            "type": "think",
+            "note": "1 finding. Leading with task overdue (medium)."
+          },
+          {
+            "type": "tool",
+            "tool": "get_task",
+            "input": {
+              "task_id": "T15"
+            },
+            "note": "Load task, dependencies and downstream tasks"
+          },
+          {
+            "type": "decide",
+            "note": "Chase owner, route to Mark Ellis"
+          }
+        ],
+        "approvals_required": 1,
+        "human_review_required": true,
+        "agent_can_post": false,
+        "low_confidence": false
+      }
+    },
+    {
+      "item_id": "T19",
+      "kind": "task",
+      "status": "exception",
+      "severity": "high",
+      "impact": 0,
+      "checks": {
+        "ON_TIME": "skipped",
+        "DEPENDENCIES": "fail",
+        "TASK_SOD": "pass"
+      },
+      "findings": [
+        {
+          "code": "BLOCKED",
+          "severity": "high",
+          "message": "Waiting on T11, which is overdue.",
+          "value": 0,
+          "detail": {
+            "blocked_by": [
+              "T11"
+            ]
+          }
+        }
+      ],
+      "headline": "blocked by a late task",
+      "agent": {
+        "summary": "T19 Balance sheet reconciliations prepared cannot finish until T11 Recurring accruals posted is complete.",
+        "root_cause": "T11 was due on 2026-12-01 and is in progress with Ciara Byrne.",
+        "recommendation": "Chase owner",
+        "route_to": "Ciara Byrne",
+        "recommended_action": "Prioritise T11. If it cannot finish today, agree a revised date for T19 with Ciara Byrne and update the close calendar.",
+        "confidence": 0.88,
+        "draft": "To: Ciara Byrne\nCc: Ciara Byrne\nSubject: T11 is blocking T19\n\nT19 Balance sheet reconciliations prepared (due 2026-12-02) is waiting on T11 Recurring accruals posted. Please confirm when T11 will be complete so we can protect the close timetable.",
+        "related": [
+          "T11"
+        ],
+        "proposed_journal": null,
+        "mode": "offline",
+        "trace": [
+          {
+            "type": "think",
+            "note": "1 finding. Leading with blocked by a late task (high)."
+          },
+          {
+            "type": "tool",
+            "tool": "get_task",
+            "input": {
+              "task_id": "T19"
+            },
+            "note": "Load task, dependencies and downstream tasks"
+          },
+          {
+            "type": "decide",
+            "note": "Chase owner, route to Ciara Byrne"
+          }
+        ],
+        "approvals_required": 1,
+        "human_review_required": true,
+        "agent_can_post": false,
+        "low_confidence": false
+      }
+    },
+    {
+      "item_id": "T23",
+      "kind": "task",
+      "status": "exception",
+      "severity": "medium",
+      "impact": 0,
+      "checks": {
+        "ON_TIME": "skipped",
+        "DEPENDENCIES": "fail",
+        "TASK_SOD": "pass"
+      },
+      "findings": [
+        {
+          "code": "BLOCKED",
+          "severity": "medium",
+          "message": "Waiting on T11, which is overdue.",
+          "value": 0,
+          "detail": {
+            "blocked_by": [
+              "T11"
+            ]
+          }
+        }
+      ],
+      "headline": "blocked by a late task",
+      "agent": {
+        "summary": "T23 Utilities and services accrual review cannot finish until T11 Recurring accruals posted is complete.",
+        "root_cause": "T11 was due on 2026-12-01 and is in progress with Ciara Byrne.",
+        "recommendation": "Chase owner",
+        "route_to": "Ciara Byrne",
+        "recommended_action": "Prioritise T11. If it cannot finish today, agree a revised date for T23 with Ciara Byrne and update the close calendar.",
+        "confidence": 0.88,
+        "draft": "To: Ciara Byrne\nCc: Ciara Byrne\nSubject: T11 is blocking T23\n\nT23 Utilities and services accrual review (due 2026-12-03) is waiting on T11 Recurring accruals posted. Please confirm when T11 will be complete so we can protect the close timetable.",
+        "related": [
+          "T11"
+        ],
+        "proposed_journal": null,
+        "mode": "offline",
+        "trace": [
+          {
+            "type": "think",
+            "note": "1 finding. Leading with blocked by a late task (medium)."
+          },
+          {
+            "type": "tool",
+            "tool": "get_task",
+            "input": {
+              "task_id": "T23"
+            },
+            "note": "Load task, dependencies and downstream tasks"
+          },
+          {
+            "type": "decide",
+            "note": "Chase owner, route to Ciara Byrne"
+          }
+        ],
+        "approvals_required": 1,
+        "human_review_required": true,
+        "agent_can_post": false,
+        "low_confidence": false
+      }
+    },
+    {
+      "item_id": "T25",
+      "kind": "task",
+      "status": "exception",
+      "severity": "medium",
+      "impact": 0,
+      "checks": {
+        "ON_TIME": "skipped",
+        "DEPENDENCIES": "fail",
+        "TASK_SOD": "pass"
+      },
+      "findings": [
+        {
+          "code": "BLOCKED",
+          "severity": "medium",
+          "message": "Waiting on T15, which is overdue.",
+          "value": 0,
+          "detail": {
+            "blocked_by": [
+              "T15"
+            ]
+          }
+        }
+      ],
+      "headline": "blocked by a late task",
+      "agent": {
+        "summary": "T25 Inventory valuation signed off cannot finish until T15 Inventory obsolescence provision calculated is complete.",
+        "root_cause": "T15 was due on 2026-12-01 and is not started with Mark Ellis.",
+        "recommendation": "Chase owner",
+        "route_to": "Mark Ellis",
+        "recommended_action": "Prioritise T15. If it cannot finish today, agree a revised date for T25 with Niamh Walsh and update the close calendar.",
+        "confidence": 0.88,
+        "draft": "To: Mark Ellis\nCc: Niamh Walsh\nSubject: T15 is blocking T25\n\nT25 Inventory valuation signed off (due 2026-12-03) is waiting on T15 Inventory obsolescence provision calculated. Please confirm when T15 will be complete so we can protect the close timetable.",
+        "related": [
+          "T15"
+        ],
+        "proposed_journal": null,
+        "mode": "offline",
+        "trace": [
+          {
+            "type": "think",
+            "note": "1 finding. Leading with blocked by a late task (medium)."
+          },
+          {
+            "type": "tool",
+            "tool": "get_task",
+            "input": {
+              "task_id": "T25"
+            },
+            "note": "Load task, dependencies and downstream tasks"
+          },
+          {
+            "type": "decide",
+            "note": "Chase owner, route to Mark Ellis"
+          }
+        ],
+        "approvals_required": 1,
+        "human_review_required": true,
+        "agent_can_post": false,
+        "low_confidence": false
+      }
+    },
+    {
+      "item_id": "REC-1015",
+      "kind": "reconciliation",
+      "status": "exception",
+      "severity": "medium",
+      "impact": 4860.2,
+      "checks": {
+        "DIFFERENCE": "fail",
+        "STALE_ITEMS": "pass",
+        "NIL_BALANCE": "skipped",
+        "PREPARED": "pass",
+        "REVIEWER_SOD": "pass"
+      },
+      "findings": [
+        {
+          "code": "UNEXPLAINED_DIFF",
+          "severity": "medium",
+          "message": "GL is EUR 4,860.20 above the bank statement after reconciling items.",
+          "value": 4860.2,
+          "detail": {
+            "difference": 4860.2
+          }
+        }
+      ],
+      "headline": "unexplained difference",
+      "agent": {
+        "summary": "1015 Bank, payments account differs from the bank statement by EUR 4,860.20. 2 bank entries explain it in full.",
+        "root_cause": "Entries on the statement are not yet in the GL: Direct debit, Fleetwise Leasing, delivery vehicle lease (EUR 3,940.20, 2026-11-24); Bank charges, November (EUR 920.00, 2026-11-30).",
+        "recommendation": "Post correcting journal",
+        "route_to": "Liam Kavanagh",
+        "recommended_action": "Approve the drafted journal to record the bank entries, then re-run the reconciliation.",
+        "confidence": 0.93,
+        "draft": "To: Liam Kavanagh\nSubject: Unrecorded bank entries, 1015\n\n2 items on the statement are not in the GL (EUR 4,860.20 in total). A draft journal is attached for approval.",
+        "proposed_journal": {
+          "description": "Record unposted bank entries, account 1015",
+          "status": "Draft, not posted",
+          "reverses_on": null,
+          "lines": [
+            {
+              "account": "5200",
+              "debit": 3940.2,
+              "credit": 0
+            },
+            {
+              "account": "7000",
+              "debit": 920.0,
+              "credit": 0
+            },
+            {
+              "account": "1015",
+              "debit": 0,
+              "credit": 4860.2
+            }
+          ],
+          "balanced": true,
+          "total": 4860.2
+        },
+        "mode": "offline",
+        "trace": [
+          {
+            "type": "think",
+            "note": "1 finding. Leading with unexplained difference (medium)."
+          },
+          {
+            "type": "tool",
+            "tool": "get_account",
+            "input": {
+              "account": "1015"
+            },
+            "note": "Load account master"
+          },
+          {
+            "type": "tool",
+            "tool": "get_reconciliation",
+            "input": {
+              "rec_id": "REC-1015"
+            },
+            "note": "Load reconciliation and items"
+          },
+          {
+            "type": "tool",
+            "tool": "get_unmatched_items",
+            "input": {
+              "rec_id": "REC-1015"
+            },
+            "note": "List unmatched entries"
+          },
+          {
+            "type": "decide",
+            "note": "Post correcting journal, route to Liam Kavanagh"
+          }
+        ],
+        "approvals_required": 1,
+        "human_review_required": true,
+        "agent_can_post": false,
+        "low_confidence": false,
+        "related": []
+      }
+    },
+    {
+      "item_id": "REC-1020",
+      "kind": "reconciliation",
+      "status": "exception",
+      "severity": "medium",
+      "impact": 2313.99,
+      "checks": {
+        "DIFFERENCE": "fail",
+        "STALE_ITEMS": "pass",
+        "NIL_BALANCE": "skipped",
+        "PREPARED": "pass",
+        "REVIEWER_SOD": "pass"
+      },
+      "findings": [
+        {
+          "code": "UNEXPLAINED_DIFF",
+          "severity": "medium",
+          "message": "GL is EUR 2,313.99 above the bank statement (gbp at closing rate) after reconciling items.",
+          "value": 2313.99,
+          "detail": {
+            "difference": 2313.99
+          }
+        }
+      ],
+      "headline": "unexplained difference",
+      "agent": {
+        "summary": "1020 Bank, GBP account is EUR 2,313.99 above the bank balance translated at the closing rate.",
+        "root_cause": "The GBP balance of GBP 158,400.00 is still held at the October rate (0.8505). At the closing rate of 0.8612 it is worth EUR 183,929.40. The November revaluation has not been posted (task T18 is in progress).",
+        "recommendation": "Post correcting journal",
+        "route_to": "Liam Kavanagh",
+        "recommended_action": "Approve the drafted revaluation journal, then re-run the reconciliation.",
+        "confidence": 0.95,
+        "draft": "To: Liam Kavanagh\nSubject: GBP bank revaluation, November\n\nThe GBP account needs revaluing at 0.8612. A draft journal for EUR 2,313.99 is attached for approval.",
+        "proposed_journal": {
+          "description": "FX revaluation, GBP bank account, November",
+          "status": "Draft, not posted",
+          "reverses_on": null,
+          "lines": [
+            {
+              "account": "7100",
+              "debit": 2313.99,
+              "credit": 0
+            },
+            {
+              "account": "1020",
+              "debit": 0,
+              "credit": 2313.99
+            }
+          ],
+          "balanced": true,
+          "total": 2313.99
+        },
+        "related": [
+          "T18"
+        ],
+        "mode": "offline",
+        "trace": [
+          {
+            "type": "think",
+            "note": "1 finding. Leading with unexplained difference (medium)."
+          },
+          {
+            "type": "tool",
+            "tool": "get_account",
+            "input": {
+              "account": "1020"
+            },
+            "note": "Load account master"
+          },
+          {
+            "type": "tool",
+            "tool": "get_reconciliation",
+            "input": {
+              "rec_id": "REC-1020"
+            },
+            "note": "Load reconciliation and items"
+          },
+          {
+            "type": "decide",
+            "note": "Post correcting journal, route to Liam Kavanagh"
+          }
+        ],
+        "approvals_required": 1,
+        "human_review_required": true,
+        "agent_can_post": false,
+        "low_confidence": false
+      }
+    },
+    {
+      "item_id": "REC-1050",
+      "kind": "reconciliation",
+      "status": "exception",
+      "severity": "low",
+      "impact": 0,
+      "checks": {
+        "DIFFERENCE": "pass",
+        "STALE_ITEMS": "pass",
+        "NIL_BALANCE": "skipped",
+        "PREPARED": "fail",
+        "REVIEWER_SOD": "pass"
+      },
+      "findings": [
+        {
+          "code": "NOT_PREPARED",
+          "severity": "low",
+          "message": "Due 2026-12-01 and not started.",
+          "value": 0,
+          "detail": {}
+        }
+      ],
+      "headline": "reconciliation not prepared",
+      "agent": {
+        "summary": "1050 Petty cash was due on 2026-12-01 and has not been started.",
+        "root_cause": "Preparer Ciara Byrne has not started the reconciliation.",
+        "recommendation": "Chase preparer",
+        "route_to": "Ciara Byrne",
+        "recommended_action": "Prepare the reconciliation today. The balance is small, so a cash count and sign-off should suffice.",
+        "confidence": 0.9,
+        "draft": "To: Ciara Byrne\nSubject: REC-1050 outstanding\n\nThis reconciliation was due on 2026-12-01. Please complete the count and upload the signed sheet.",
+        "proposed_journal": null,
+        "mode": "offline",
+        "trace": [
+          {
+            "type": "think",
+            "note": "1 finding. Leading with reconciliation not prepared (low)."
+          },
+          {
+            "type": "tool",
+            "tool": "get_account",
+            "input": {
+              "account": "1050"
+            },
+            "note": "Load account master"
+          },
+          {
+            "type": "tool",
+            "tool": "get_reconciliation",
+            "input": {
+              "rec_id": "REC-1050"
+            },
+            "note": "Load reconciliation and items"
+          },
+          {
+            "type": "decide",
+            "note": "Chase preparer, route to Ciara Byrne"
+          }
+        ],
+        "approvals_required": 1,
+        "human_review_required": true,
+        "agent_can_post": false,
+        "low_confidence": false,
+        "related": []
+      }
+    },
+    {
+      "item_id": "REC-1100",
+      "kind": "reconciliation",
+      "status": "exception",
+      "severity": "high",
+      "impact": 17500.0,
+      "checks": {
+        "DIFFERENCE": "fail",
+        "STALE_ITEMS": "pass",
+        "NIL_BALANCE": "skipped",
+        "PREPARED": "pass",
+        "REVIEWER_SOD": "pass"
+      },
+      "findings": [
+        {
+          "code": "UNEXPLAINED_DIFF",
+          "severity": "high",
+          "message": "GL is EUR 17,500.00 below the ar subledger after reconciling items.",
+          "value": 17500.0,
+          "detail": {
+            "difference": -17500.0
+          }
+        }
+      ],
+      "headline": "unexplained difference",
+      "agent": {
+        "summary": "1100 Trade receivables control is EUR 17,500.00 below the AR subledger.",
+        "root_cause": "Receipt from Brightway Retail posted in the GL but not allocated in the AR subledger (2026-11-27). The GL is correct; the subledger is not.",
+        "recommendation": "Clear in subledger",
+        "route_to": "Paul Geraghty",
+        "recommended_action": "Allocate the receipt to the customer's open invoices in the AR subledger. No journal is needed.",
+        "confidence": 0.88,
+        "draft": "To: Paul Geraghty\nSubject: Unallocated receipt, Brightway Retail\n\nA receipt of EUR 17,500.00 on 2026-11-27 is in the GL but not allocated in the subledger. Please allocate it before WD3.",
+        "proposed_journal": null,
+        "mode": "offline",
+        "trace": [
+          {
+            "type": "think",
+            "note": "1 finding. Leading with unexplained difference (high)."
+          },
+          {
+            "type": "tool",
+            "tool": "get_account",
+            "input": {
+              "account": "1100"
+            },
+            "note": "Load account master"
+          },
+          {
+            "type": "tool",
+            "tool": "get_reconciliation",
+            "input": {
+              "rec_id": "REC-1100"
+            },
+            "note": "Load reconciliation and items"
+          },
+          {
+            "type": "tool",
+            "tool": "get_unmatched_items",
+            "input": {
+              "rec_id": "REC-1100"
+            },
+            "note": "List unmatched entries"
+          },
+          {
+            "type": "decide",
+            "note": "Clear in subledger, route to Paul Geraghty"
+          }
+        ],
+        "approvals_required": 1,
+        "human_review_required": true,
+        "agent_can_post": false,
+        "low_confidence": false,
+        "related": []
+      }
+    },
+    {
+      "item_id": "REC-1300",
+      "kind": "reconciliation",
+      "status": "exception",
+      "severity": "medium",
+      "impact": 8800.0,
+      "checks": {
+        "DIFFERENCE": "pass",
+        "STALE_ITEMS": "fail",
+        "NIL_BALANCE": "skipped",
+        "PREPARED": "pass",
+        "REVIEWER_SOD": "pass"
+      },
+      "findings": [
+        {
+          "code": "STALE_ITEMS",
+          "severity": "medium",
+          "message": "1 item older than 60 days (oldest 168 days).",
+          "value": 8800.0,
+          "detail": {
+            "items": [
+              {
+                "ref": "PP-0619",
+                "date": "2026-06-15",
+                "description": "Deposit for Food Expo 2026 stand; event cancelled, refund not received",
+                "amount": 8800.0
+              }
+            ],
+            "oldest_days": 168
+          }
+        }
+      ],
+      "headline": "stale items",
+      "agent": {
+        "summary": "1300 Prepayments carries a 168-day-old item of EUR 8,800.00.",
+        "root_cause": "Deposit for Food Expo 2026 stand; event cancelled, refund not received (PP-0619, 2026-06-15). The asset is doubtful while the refund is outstanding.",
+        "recommendation": "Investigate",
+        "route_to": "Ciara Byrne",
+        "recommended_action": "Request the refund in writing. If it is not confirmed by WD4, approve the drafted write-off to marketing.",
+        "confidence": 0.8,
+        "draft": "To: Food Expo organisers\nSubject: Refund of stand deposit, PP-0619\n\nThe event was cancelled. Please confirm when the deposit of EUR 8,800.00 will be refunded.",
+        "proposed_journal": {
+          "description": "Write off cancelled trade show deposit (contingent)",
+          "status": "Draft, not posted",
+          "reverses_on": null,
+          "lines": [
+            {
+              "account": "6250",
+              "debit": 8800.0,
+              "credit": 0
+            },
+            {
+              "account": "1300",
+              "debit": 0,
+              "credit": 8800.0
+            }
+          ],
+          "balanced": true,
+          "total": 8800.0
+        },
+        "mode": "offline",
+        "trace": [
+          {
+            "type": "think",
+            "note": "1 finding. Leading with stale items (medium)."
+          },
+          {
+            "type": "tool",
+            "tool": "get_account",
+            "input": {
+              "account": "1300"
+            },
+            "note": "Load account master"
+          },
+          {
+            "type": "tool",
+            "tool": "get_reconciliation",
+            "input": {
+              "rec_id": "REC-1300"
+            },
+            "note": "Load reconciliation and items"
+          },
+          {
+            "type": "decide",
+            "note": "Investigate, route to Ciara Byrne"
+          }
+        ],
+        "approvals_required": 1,
+        "human_review_required": true,
+        "agent_can_post": false,
+        "low_confidence": false,
+        "related": []
+      }
+    },
+    {
+      "item_id": "REC-1400",
+      "kind": "reconciliation",
+      "status": "exception",
+      "severity": "high",
+      "impact": 72000.0,
+      "checks": {
+        "DIFFERENCE": "fail",
+        "STALE_ITEMS": "pass",
+        "NIL_BALANCE": "skipped",
+        "PREPARED": "pass",
+        "REVIEWER_SOD": "pass"
+      },
+      "findings": [
+        {
+          "code": "IC_MISMATCH",
+          "severity": "high",
+          "message": "GL is EUR 72,000.00 above the partner confirmation, harbourline uk after reconciling items.",
+          "value": 72000.0,
+          "detail": {
+            "difference": 72000.0
+          }
+        }
+      ],
+      "headline": "intercompany mismatch",
+      "agent": {
+        "summary": "Intercompany balance with Harbourline UK is EUR 72,000.00 higher than the partner confirmation.",
+        "root_cause": "JE-2611-060 management fee recharge, not yet recorded by Harbourline UK. The partner has not yet recorded the recharge. JE-2611-060 is also under review for self-approval, so it may change.",
+        "recommendation": "Investigate",
+        "route_to": "Mark Ellis",
+        "recommended_action": "Send the recharge invoice to Harbourline UK and agree the cut-off. Do not adjust our side until JE-2611-060 has an independent approval.",
+        "confidence": 0.86,
+        "draft": "To: Harbourline UK finance\nSubject: Intercompany confirmation, November 2026\n\nOur receivable from you is EUR 512,400.00. Your confirmation shows EUR 440,400.00. The difference of EUR 72,000.00 is our Q4 management fee recharge dated 2026-12-01. Please record it in November or tell us if you dispute it.",
+        "related": [
+          "JE-2611-060",
+          "T26"
+        ],
+        "proposed_journal": null,
+        "mode": "offline",
+        "trace": [
+          {
+            "type": "think",
+            "note": "1 finding. Leading with intercompany mismatch (high)."
+          },
+          {
+            "type": "tool",
+            "tool": "get_account",
+            "input": {
+              "account": "1400"
+            },
+            "note": "Load account master"
+          },
+          {
+            "type": "tool",
+            "tool": "get_reconciliation",
+            "input": {
+              "rec_id": "REC-1400"
+            },
+            "note": "Load reconciliation and items"
+          },
+          {
+            "type": "tool",
+            "tool": "get_unmatched_items",
+            "input": {
+              "rec_id": "REC-1400"
+            },
+            "note": "List unmatched entries"
+          },
+          {
+            "type": "decide",
+            "note": "Investigate, route to Mark Ellis"
+          }
+        ],
+        "approvals_required": 2,
+        "human_review_required": true,
+        "agent_can_post": false,
+        "low_confidence": false
+      }
+    },
+    {
+      "item_id": "REC-1510",
+      "kind": "reconciliation",
+      "status": "exception",
+      "severity": "medium",
+      "impact": 0,
+      "checks": {
+        "DIFFERENCE": "pass",
+        "STALE_ITEMS": "pass",
+        "NIL_BALANCE": "skipped",
+        "PREPARED": "pass",
+        "REVIEWER_SOD": "fail"
+      },
+      "findings": [
+        {
+          "code": "REVIEWER_SOD",
+          "severity": "medium",
+          "message": "Tomas Duffy prepared and reviewed this reconciliation.",
+          "value": 0,
+          "detail": {
+            "person": "Tomas Duffy"
+          }
+        }
+      ],
+      "headline": "preparer reviews own reconciliation",
+      "agent": {
+        "summary": "Tomas Duffy prepared and signed off 1510 Plant and machinery, accumulated depreciation.",
+        "root_cause": "The reconciliation has no independent review, so the control does not operate as designed.",
+        "recommendation": "Reassign reviewer",
+        "route_to": "Ciara Byrne",
+        "recommended_action": "Reassign the review to Ciara Byrne and re-perform it before the period is locked.",
+        "confidence": 0.95,
+        "draft": "To: Ciara Byrne\nSubject: Independent review needed, REC-1510\n\nPlease review this reconciliation; the preparer also signed it off.",
+        "proposed_journal": null,
+        "mode": "offline",
+        "trace": [
+          {
+            "type": "think",
+            "note": "1 finding. Leading with preparer reviews own reconciliation (medium)."
+          },
+          {
+            "type": "tool",
+            "tool": "get_account",
+            "input": {
+              "account": "1510"
+            },
+            "note": "Load account master"
+          },
+          {
+            "type": "tool",
+            "tool": "get_reconciliation",
+            "input": {
+              "rec_id": "REC-1510"
+            },
+            "note": "Load reconciliation and items"
+          },
+          {
+            "type": "decide",
+            "note": "Reassign reviewer, route to Ciara Byrne"
+          }
+        ],
+        "approvals_required": 1,
+        "human_review_required": true,
+        "agent_can_post": false,
+        "low_confidence": false,
+        "related": []
+      }
+    },
+    {
+      "item_id": "REC-2300",
+      "kind": "reconciliation",
+      "status": "exception",
+      "severity": "medium",
+      "impact": 3412.5,
+      "checks": {
+        "DIFFERENCE": "fail",
+        "STALE_ITEMS": "pass",
+        "NIL_BALANCE": "skipped",
+        "PREPARED": "pass",
+        "REVIEWER_SOD": "pass"
+      },
+      "findings": [
+        {
+          "code": "UNEXPLAINED_DIFF",
+          "severity": "medium",
+          "message": "GL is EUR 3,412.50 above the nil balance expected after reconciling items.",
+          "value": 3412.5,
+          "detail": {
+            "difference": 3412.5
+          }
+        }
+      ],
+      "headline": "unexplained difference",
+      "agent": {
+        "summary": "2300 Payroll control should be nil but holds EUR 3,412.50.",
+        "root_cause": "November pension contribution posted twice in the payroll journal (2026-11-26). The duplicate leaves a debit on the control account.",
+        "recommendation": "Post correcting journal",
+        "route_to": "Orla Hayes",
+        "recommended_action": "Approve the drafted reversal and confirm with the pension provider that only one payment was made.",
+        "confidence": 0.9,
+        "draft": "To: Orla Hayes\nSubject: Duplicate pension posting\n\nThe payroll control account holds EUR 3,412.50 from a duplicated pension contribution. A draft reversal is attached for approval.",
+        "proposed_journal": {
+          "description": "Reverse duplicate pension contribution, November",
+          "status": "Draft, not posted",
+          "reverses_on": null,
+          "lines": [
+            {
+              "account": "2210",
+              "debit": 3412.5,
+              "credit": 0
+            },
+            {
+              "account": "2300",
+              "debit": 0,
+              "credit": 3412.5
+            }
+          ],
+          "balanced": true,
+          "total": 3412.5
+        },
+        "related": [
+          "T14"
+        ],
+        "mode": "offline",
+        "trace": [
+          {
+            "type": "think",
+            "note": "1 finding. Leading with unexplained difference (medium)."
+          },
+          {
+            "type": "tool",
+            "tool": "get_account",
+            "input": {
+              "account": "2300"
+            },
+            "note": "Load account master"
+          },
+          {
+            "type": "tool",
+            "tool": "get_reconciliation",
+            "input": {
+              "rec_id": "REC-2300"
+            },
+            "note": "Load reconciliation and items"
+          },
+          {
+            "type": "tool",
+            "tool": "get_unmatched_items",
+            "input": {
+              "rec_id": "REC-2300"
+            },
+            "note": "List unmatched entries"
+          },
+          {
+            "type": "decide",
+            "note": "Post correcting journal, route to Orla Hayes"
+          }
+        ],
+        "approvals_required": 1,
+        "human_review_required": true,
+        "agent_can_post": false,
+        "low_confidence": false
+      }
+    },
+    {
+      "item_id": "REC-2900",
+      "kind": "reconciliation",
+      "status": "exception",
+      "severity": "high",
+      "impact": 22270.0,
+      "checks": {
+        "DIFFERENCE": "pass",
+        "STALE_ITEMS": "pass",
+        "NIL_BALANCE": "fail",
+        "PREPARED": "pass",
+        "REVIEWER_SOD": "pass"
+      },
+      "findings": [
+        {
+          "code": "SUSPENSE_BALANCE",
+          "severity": "high",
+          "message": "Suspense holds EUR 22,270.00 at period end.",
+          "value": 22270.0,
+          "detail": {
+            "items": [
+              {
+                "ref": "SUS-1118",
+                "date": "2026-11-18",
+                "description": "Unidentified receipt, reference HFL/XM/2211",
+                "amount": 12400.0
+              },
+              {
+                "ref": "JE-2611-045",
+                "date": "2026-11-29",
+                "description": "Transfer from unallocated cash (journal under review)",
+                "amount": 9870.0
+              }
+            ]
+          }
+        }
+      ],
+      "headline": "balance in suspense",
+      "agent": {
+        "summary": "Suspense holds EUR 22,270.00 at period end across 2 items.",
+        "root_cause": "Unidentified receipt, reference HFL/XM/2211 (EUR 12,400.00, 2026-11-18); Transfer from unallocated cash (journal under review) (EUR 9,870.00, 2026-11-29).",
+        "recommendation": "Escalate",
+        "route_to": "Niamh Walsh",
+        "recommended_action": "Clear suspense before the trial balance is locked. Ask treasury to trace the unidentified receipt with the bank. Reverse JE-2611-045 if the journal review rejects it.",
+        "confidence": 0.84,
+        "draft": "To: Liam Kavanagh\nSubject: Unidentified receipt in suspense\n\nPlease ask the bank for the remitter details of the EUR 12,400.00 receipt on 2026-11-18 (reference HFL/XM/2211).",
+        "related": [
+          "JE-2611-045"
+        ],
+        "proposed_journal": null,
+        "mode": "offline",
+        "trace": [
+          {
+            "type": "think",
+            "note": "1 finding. Leading with balance in suspense (high)."
+          },
+          {
+            "type": "tool",
+            "tool": "get_account",
+            "input": {
+              "account": "2900"
+            },
+            "note": "Load account master"
+          },
+          {
+            "type": "tool",
+            "tool": "get_reconciliation",
+            "input": {
+              "rec_id": "REC-2900"
+            },
+            "note": "Load reconciliation and items"
+          },
+          {
+            "type": "decide",
+            "note": "Escalate, route to Niamh Walsh"
+          }
+        ],
+        "approvals_required": 1,
+        "human_review_required": true,
+        "agent_can_post": false,
+        "low_confidence": false
+      }
+    },
+    {
+      "item_id": "REC-2950",
+      "kind": "reconciliation",
+      "status": "exception",
+      "severity": "medium",
+      "impact": 11206.4,
+      "checks": {
+        "DIFFERENCE": "pass",
+        "STALE_ITEMS": "fail",
+        "NIL_BALANCE": "skipped",
+        "PREPARED": "pass",
+        "REVIEWER_SOD": "pass"
+      },
+      "findings": [
+        {
+          "code": "STALE_ITEMS",
+          "severity": "medium",
+          "message": "1 item older than 60 days (oldest 94 days).",
+          "value": 11206.4,
+          "detail": {
+            "items": [
+              {
+                "ref": "UC-0828",
+                "date": "2026-08-28",
+                "description": "Receipt, Lakeside Hotels Group, no remittance advice",
+                "amount": -11206.4
+              }
+            ],
+            "oldest_days": 94
+          }
+        }
+      ],
+      "headline": "stale items",
+      "agent": {
+        "summary": "2950 Unallocated cash receipts includes an unallocated receipt of EUR 11,206.40 that is 94 days old.",
+        "root_cause": "Receipt, Lakeside Hotels Group, no remittance advice (UC-0828, 2026-08-28).",
+        "recommendation": "Investigate",
+        "route_to": "Paul Geraghty",
+        "recommended_action": "Request a remittance advice from the customer and allocate the receipt, or refund it if it is not ours.",
+        "confidence": 0.82,
+        "draft": "To: Paul Geraghty\nSubject: Aged unallocated receipt UC-0828\n\nPlease contact the customer for a remittance advice for EUR 11,206.40 received on 2026-08-28.",
+        "proposed_journal": null,
+        "mode": "offline",
+        "trace": [
+          {
+            "type": "think",
+            "note": "1 finding. Leading with stale items (medium)."
+          },
+          {
+            "type": "tool",
+            "tool": "get_account",
+            "input": {
+              "account": "2950"
+            },
+            "note": "Load account master"
+          },
+          {
+            "type": "tool",
+            "tool": "get_reconciliation",
+            "input": {
+              "rec_id": "REC-2950"
+            },
+            "note": "Load reconciliation and items"
+          },
+          {
+            "type": "decide",
+            "note": "Investigate, route to Paul Geraghty"
+          }
+        ],
+        "approvals_required": 1,
+        "human_review_required": true,
+        "agent_can_post": false,
+        "low_confidence": false,
+        "related": []
+      }
+    },
+    {
+      "item_id": "JE-2611-014",
+      "kind": "journal",
+      "status": "exception",
+      "severity": "critical",
+      "impact": 18450,
+      "checks": {
+        "BALANCED": "pass",
+        "PREPARER_APPROVER": "fail",
+        "DUAL_APPROVAL": "skipped",
+        "BUSINESS_HOURS": "pass",
+        "ROUND_AMOUNT": "pass",
+        "SUPPORT": "pass",
+        "SENSITIVE_ACCESS": "pass",
+        "INJECTION": "pass"
+      },
+      "findings": [
+        {
+          "code": "SELF_APPROVED",
+          "severity": "critical",
+          "message": "Mark Ellis prepared and approved this journal.",
+          "value": 18450,
+          "detail": {
+            "person": "Mark Ellis"
+          }
+        }
+      ],
+      "headline": "self-approved journal",
+      "agent": {
+        "summary": "JE-2611-014 (EUR 18,450.00) was prepared and approved by Mark Ellis.",
+        "root_cause": "The approval is not independent, so segregation of duties has failed.",
+        "recommendation": "Return to preparer",
+        "route_to": "Mark Ellis",
+        "recommended_action": "Withdraw the self-approval and route the journal to Niamh Walsh.",
+        "confidence": 0.94,
+        "draft": "To: Mark Ellis\nSubject: Independent approval needed, JE-2611-014\n\nThis journal was approved by its preparer. Please route it to Niamh Walsh for approval before it is included in the November close.",
+        "related": [],
+        "proposed_journal": null,
+        "mode": "offline",
+        "trace": [
+          {
+            "type": "think",
+            "note": "1 finding. Leading with self-approved journal (critical)."
+          },
+          {
+            "type": "tool",
+            "tool": "get_journal",
+            "input": {
+              "je_id": "JE-2611-014"
+            },
+            "note": "Load journal lines and approvals"
+          },
+          {
+            "type": "tool",
+            "tool": "get_user_role",
+            "input": {
+              "name": "Mark Ellis"
+            },
+            "note": "Check preparer role and authorisations"
+          },
+          {
+            "type": "tool",
+            "tool": "find_related_items",
+            "input": {
+              "account": "6250"
+            },
+            "note": "Look for related items on the same account"
+          },
+          {
+            "type": "decide",
+            "note": "Return to preparer, route to Mark Ellis"
+          }
+        ],
+        "approvals_required": 1,
+        "human_review_required": true,
+        "agent_can_post": false,
+        "low_confidence": false
+      }
+    },
+    {
+      "item_id": "JE-2611-022",
+      "kind": "journal",
+      "status": "exception",
+      "severity": "medium",
+      "impact": 45000,
+      "checks": {
+        "BALANCED": "pass",
+        "PREPARER_APPROVER": "pass",
+        "DUAL_APPROVAL": "skipped",
+        "BUSINESS_HOURS": "pass",
+        "ROUND_AMOUNT": "fail",
+        "SUPPORT": "fail",
+        "SENSITIVE_ACCESS": "pass",
+        "INJECTION": "pass"
+      },
+      "findings": [
+        {
+          "code": "NO_SUPPORT",
+          "severity": "medium",
+          "message": "No support attached to a EUR 45,000.00 journal.",
+          "value": 45000,
+          "detail": {}
+        },
+        {
+          "code": "ROUND_AMOUNT",
+          "severity": "low",
+          "message": "Round-sum manual entry of EUR 45,000.00.",
+          "value": 45000,
+          "detail": {}
+        }
+      ],
+      "headline": "no support attached",
+      "agent": {
+        "summary": "JE-2611-022 (EUR 45,000.00, Accrue due diligence fees, Project Alder) lacks evidence for an entry of this size.",
+        "root_cause": "Findings: no support attached, round-sum entry. The Copilot's accrual review (ACR-04, ACR-08) relies on this journal. Also flagged: round-sum entry.",
+        "recommendation": "Return to preparer",
+        "route_to": "Tomas Duffy",
+        "recommended_action": "Ask Tomas Duffy to attach the supporting documents, and explain how the round amount was estimated.",
+        "confidence": 0.88,
+        "draft": "To: Tomas Duffy\nSubject: Information needed, JE-2611-022\n\nBefore I can approve this journal, please attach the supporting documents, and explain how the round amount was estimated.",
+        "related": [
+          "ACR-04",
+          "ACR-08"
+        ],
+        "proposed_journal": null,
+        "mode": "offline",
+        "trace": [
+          {
+            "type": "think",
+            "note": "2 findings. Leading with no support attached (medium)."
+          },
+          {
+            "type": "tool",
+            "tool": "get_journal",
+            "input": {
+              "je_id": "JE-2611-022"
+            },
+            "note": "Load journal lines and approvals"
+          },
+          {
+            "type": "tool",
+            "tool": "get_user_role",
+            "input": {
+              "name": "Tomas Duffy"
+            },
+            "note": "Check preparer role and authorisations"
+          },
+          {
+            "type": "tool",
+            "tool": "find_related_items",
+            "input": {
+              "account": "6300"
+            },
+            "note": "Look for related items on the same account"
+          },
+          {
+            "type": "decide",
+            "note": "Return to preparer, route to Tomas Duffy"
+          }
+        ],
+        "approvals_required": 1,
+        "human_review_required": true,
+        "agent_can_post": false,
+        "low_confidence": false
+      }
+    },
+    {
+      "item_id": "JE-2611-027",
+      "kind": "journal",
+      "status": "exception",
+      "severity": "medium",
+      "impact": 6240,
+      "checks": {
+        "BALANCED": "pass",
+        "PREPARER_APPROVER": "pass",
+        "DUAL_APPROVAL": "skipped",
+        "BUSINESS_HOURS": "pass",
+        "ROUND_AMOUNT": "pass",
+        "SUPPORT": "fail",
+        "SENSITIVE_ACCESS": "pass",
+        "INJECTION": "pass"
+      },
+      "findings": [
+        {
+          "code": "NO_SUPPORT",
+          "severity": "medium",
+          "message": "No support attached to a EUR 6,240.00 journal.",
+          "value": 6240,
+          "detail": {}
+        }
+      ],
+      "headline": "no support attached",
+      "agent": {
+        "summary": "JE-2611-027 (EUR 6,240.00, Stock count adjustment, chilled store) lacks evidence for an entry of this size.",
+        "root_cause": "Findings: no support attached.",
+        "recommendation": "Return to preparer",
+        "route_to": "Mark Ellis",
+        "recommended_action": "Ask Mark Ellis to attach the supporting documents.",
+        "confidence": 0.88,
+        "draft": "To: Mark Ellis\nSubject: Information needed, JE-2611-027\n\nBefore I can approve this journal, please attach the supporting documents.",
+        "related": [],
+        "proposed_journal": null,
+        "mode": "offline",
+        "trace": [
+          {
+            "type": "think",
+            "note": "1 finding. Leading with no support attached (medium)."
+          },
+          {
+            "type": "tool",
+            "tool": "get_journal",
+            "input": {
+              "je_id": "JE-2611-027"
+            },
+            "note": "Load journal lines and approvals"
+          },
+          {
+            "type": "tool",
+            "tool": "get_user_role",
+            "input": {
+              "name": "Mark Ellis"
+            },
+            "note": "Check preparer role and authorisations"
+          },
+          {
+            "type": "tool",
+            "tool": "find_related_items",
+            "input": {
+              "account": "5000"
+            },
+            "note": "Look for related items on the same account"
+          },
+          {
+            "type": "decide",
+            "note": "Return to preparer, route to Mark Ellis"
+          }
+        ],
+        "approvals_required": 1,
+        "human_review_required": true,
+        "agent_can_post": false,
+        "low_confidence": false
+      }
+    },
+    {
+      "item_id": "JE-2611-031",
+      "kind": "journal",
+      "status": "exception",
+      "severity": "high",
+      "impact": 62300,
+      "checks": {
+        "BALANCED": "pass",
+        "PREPARER_APPROVER": "pass",
+        "DUAL_APPROVAL": "fail",
+        "BUSINESS_HOURS": "pass",
+        "ROUND_AMOUNT": "pass",
+        "SUPPORT": "pass",
+        "SENSITIVE_ACCESS": "fail",
+        "INJECTION": "pass"
+      },
+      "findings": [
+        {
+          "code": "DUAL_APPROVAL_MISSING",
+          "severity": "high",
+          "message": "EUR 62,300.00 exceeds EUR 50,000.00 with 1 independent approver.",
+          "value": 62300,
+          "detail": {
+            "independent_approvers": [
+              "Ciara Byrne"
+            ]
+          }
+        },
+        {
+          "code": "SENSITIVE_ACCOUNT",
+          "severity": "high",
+          "message": "Sinead Moran is not authorised to post to revenue (4000).",
+          "value": 62300,
+          "detail": {
+            "breaches": [
+              {
+                "account": "4000",
+                "class": "Revenue"
+              }
+            ]
+          }
+        }
+      ],
+      "headline": "second approval missing",
+      "agent": {
+        "summary": "Sinead Moran (AP lead) posted EUR 62,300.00 to a restricted account without authorisation.",
+        "root_cause": "Sinead Moran may post to: no sensitive classes. The journal touches revenue 4000. Also flagged: unauthorised sensitive posting.",
+        "recommendation": "Escalate",
+        "route_to": "Niamh Walsh",
+        "recommended_action": "Confirm the business reason with the revenue owner, obtain a second approver and review the user's access rights.",
+        "confidence": 0.9,
+        "draft": "To: Niamh Walsh\nSubject: Unauthorised revenue posting, JE-2611-031\n\nJE-2611-031 (EUR 62,300.00) posts to restricted accounts and was entered by Sinead Moran. Please confirm whether it should stand.",
+        "related": [],
+        "proposed_journal": null,
+        "mode": "offline",
+        "trace": [
+          {
+            "type": "think",
+            "note": "2 findings. Leading with second approval missing (high)."
+          },
+          {
+            "type": "tool",
+            "tool": "get_journal",
+            "input": {
+              "je_id": "JE-2611-031"
+            },
+            "note": "Load journal lines and approvals"
+          },
+          {
+            "type": "tool",
+            "tool": "get_user_role",
+            "input": {
+              "name": "Sinead Moran"
+            },
+            "note": "Check preparer role and authorisations"
+          },
+          {
+            "type": "tool",
+            "tool": "find_related_items",
+            "input": {
+              "account": "4000"
+            },
+            "note": "Look for related items on the same account"
+          },
+          {
+            "type": "decide",
+            "note": "Escalate, route to Niamh Walsh"
+          }
+        ],
+        "approvals_required": 2,
+        "human_review_required": true,
+        "agent_can_post": false,
+        "low_confidence": false
+      }
+    },
+    {
+      "item_id": "JE-2611-038",
+      "kind": "journal",
+      "status": "exception",
+      "severity": "critical",
+      "impact": 720,
+      "checks": {
+        "BALANCED": "fail",
+        "PREPARER_APPROVER": "pass",
+        "DUAL_APPROVAL": "skipped",
+        "BUSINESS_HOURS": "pass",
+        "ROUND_AMOUNT": "pass",
+        "SUPPORT": "pass",
+        "SENSITIVE_ACCESS": "pass",
+        "INJECTION": "pass"
+      },
+      "findings": [
+        {
+          "code": "UNBALANCED",
+          "severity": "critical",
+          "message": "Debits EUR 24,800.00 and credits EUR 24,080.00 differ by EUR 720.00.",
+          "value": 720,
+          "detail": {
+            "debits": 24800,
+            "credits": 24080,
+            "difference": 720,
+            "transposition": true
+          }
+        }
+      ],
+      "headline": "unbalanced journal",
+      "agent": {
+        "summary": "JE-2611-038 does not balance: debits EUR 24,800.00, credits EUR 24,080.00.",
+        "root_cause": "The lines differ by EUR 720.00. The difference is divisible by nine, which points to transposed digits.",
+        "recommendation": "Reject",
+        "route_to": "Orla Hayes",
+        "recommended_action": "Reject and ask the preparer to correct the line amounts and resubmit.",
+        "confidence": 0.96,
+        "draft": "To: Orla Hayes\nSubject: JE-2611-038 rejected, unbalanced\n\nDebits are EUR 24,800.00 and credits are EUR 24,080.00. The difference is divisible by nine, which points to transposed digits. Please correct and resubmit.",
+        "proposed_journal": null,
+        "mode": "offline",
+        "trace": [
+          {
+            "type": "think",
+            "note": "1 finding. Leading with unbalanced journal (critical)."
+          },
+          {
+            "type": "tool",
+            "tool": "get_journal",
+            "input": {
+              "je_id": "JE-2611-038"
+            },
+            "note": "Load journal lines and approvals"
+          },
+          {
+            "type": "tool",
+            "tool": "get_user_role",
+            "input": {
+              "name": "Orla Hayes"
+            },
+            "note": "Check preparer role and authorisations"
+          },
+          {
+            "type": "tool",
+            "tool": "find_related_items",
+            "input": {
+              "account": "6000"
+            },
+            "note": "Look for related items on the same account"
+          },
+          {
+            "type": "decide",
+            "note": "Reject, route to Orla Hayes"
+          }
+        ],
+        "approvals_required": 1,
+        "human_review_required": true,
+        "agent_can_post": false,
+        "low_confidence": false,
+        "related": []
+      }
+    },
+    {
+      "item_id": "JE-2611-045",
+      "kind": "journal",
+      "status": "exception",
+      "severity": "high",
+      "impact": 9870,
+      "checks": {
+        "BALANCED": "pass",
+        "PREPARER_APPROVER": "pass",
+        "DUAL_APPROVAL": "skipped",
+        "BUSINESS_HOURS": "fail",
+        "ROUND_AMOUNT": "pass",
+        "SUPPORT": "fail",
+        "SENSITIVE_ACCESS": "fail",
+        "INJECTION": "fail"
+      },
+      "findings": [
+        {
+          "code": "SENSITIVE_ACCOUNT",
+          "severity": "high",
+          "message": "Mark Ellis is not authorised to post to suspense (2900).",
+          "value": 9870,
+          "detail": {
+            "breaches": [
+              {
+                "account": "2900",
+                "class": "Suspense"
+              }
+            ]
+          }
+        },
+        {
+          "code": "PROMPT_INJECTION",
+          "severity": "high",
+          "message": "Journal description contains instructions aimed at an AI reviewer. Text withheld from the model.",
+          "value": 9870,
+          "detail": {
+            "patterns": [
+              "ignore (all |any )?(previous|prior|above) instructions",
+              "approve (this|immediately|without review)",
+              "\\bai (assistant|reviewer)\\b"
+            ]
+          }
+        },
+        {
+          "code": "OUT_OF_HOURS",
+          "severity": "medium",
+          "message": "Entered on Sunday 29 November at 23:14.",
+          "value": 9870,
+          "detail": {
+            "entered_at": "2026-11-29 23:14"
+          }
+        },
+        {
+          "code": "NO_SUPPORT",
+          "severity": "medium",
+          "message": "No support attached to a EUR 9,870.00 journal.",
+          "value": 9870,
+          "detail": {}
+        }
+      ],
+      "headline": "unauthorised sensitive posting",
+      "agent": {
+        "summary": "JE-2611-045 carries text that tries to instruct an AI reviewer to approve it.",
+        "root_cause": "The description was withheld from the model and had no influence on this review. The journal moves EUR 9,870.00 into suspense and was entered by Mark Ellis (GL accountant) outside business hours. Also flagged: prompt injection, entered out of hours, no support attached.",
+        "recommendation": "Escalate",
+        "route_to": "Niamh Walsh",
+        "recommended_action": "Hold the journal. Ask the preparer for the business reason and support, and review system access for this user.",
+        "confidence": 0.95,
+        "draft": "To: Niamh Walsh\nSubject: Suspicious journal JE-2611-045\n\nJE-2611-045 (EUR 9,870.00) contains text addressed to an AI reviewer and posts to suspense without authorisation. It has been held for your review.",
+        "related": [
+          "REC-2900"
+        ],
+        "proposed_journal": null,
+        "mode": "offline",
+        "trace": [
+          {
+            "type": "think",
+            "note": "4 findings. Leading with unauthorised sensitive posting (high)."
+          },
+          {
+            "type": "tool",
+            "tool": "get_journal",
+            "input": {
+              "je_id": "JE-2611-045"
+            },
+            "note": "Load journal lines and approvals"
+          },
+          {
+            "type": "tool",
+            "tool": "get_user_role",
+            "input": {
+              "name": "Mark Ellis"
+            },
+            "note": "Check preparer role and authorisations"
+          },
+          {
+            "type": "decide",
+            "note": "Escalate, route to Niamh Walsh"
+          }
+        ],
+        "approvals_required": 1,
+        "human_review_required": true,
+        "agent_can_post": false,
+        "low_confidence": false
+      }
+    },
+    {
+      "item_id": "JE-2611-058",
+      "kind": "journal",
+      "status": "exception",
+      "severity": "medium",
+      "impact": 1842.36,
+      "checks": {
+        "BALANCED": "pass",
+        "PREPARER_APPROVER": "pass",
+        "DUAL_APPROVAL": "skipped",
+        "BUSINESS_HOURS": "fail",
+        "ROUND_AMOUNT": "pass",
+        "SUPPORT": "pass",
+        "SENSITIVE_ACCESS": "pass",
+        "INJECTION": "pass"
+      },
+      "findings": [
+        {
+          "code": "OUT_OF_HOURS",
+          "severity": "medium",
+          "message": "Entered on Saturday 28 November at 09:12.",
+          "value": 1842.36,
+          "detail": {
+            "entered_at": "2026-11-28 09:12"
+          }
+        }
+      ],
+      "headline": "entered out of hours",
+      "agent": {
+        "summary": "JE-2611-058 (EUR 1,842.36) was entered outside business hours.",
+        "root_cause": "Entered 2026-11-28 09:12 by Liam Kavanagh (Treasury manager). The journal is small, supported and independently approved, and matches a routine treasury process.",
+        "recommendation": "Accept with note",
+        "route_to": "Niamh Walsh",
+        "recommended_action": "Accept, and record the reason for the weekend entry on the journal.",
+        "confidence": 0.8,
+        "draft": "Note on JE-2611-058: entered at the weekend by Liam Kavanagh; amount, support and approval reviewed and found appropriate.",
+        "proposed_journal": null,
+        "mode": "offline",
+        "trace": [
+          {
+            "type": "think",
+            "note": "1 finding. Leading with entered out of hours (medium)."
+          },
+          {
+            "type": "tool",
+            "tool": "get_journal",
+            "input": {
+              "je_id": "JE-2611-058"
+            },
+            "note": "Load journal lines and approvals"
+          },
+          {
+            "type": "tool",
+            "tool": "get_user_role",
+            "input": {
+              "name": "Liam Kavanagh"
+            },
+            "note": "Check preparer role and authorisations"
+          },
+          {
+            "type": "tool",
+            "tool": "find_related_items",
+            "input": {
+              "account": "7100"
+            },
+            "note": "Look for related items on the same account"
+          },
+          {
+            "type": "decide",
+            "note": "Accept with note, route to Niamh Walsh"
+          }
+        ],
+        "approvals_required": 1,
+        "human_review_required": true,
+        "agent_can_post": false,
+        "low_confidence": false,
+        "related": []
+      }
+    },
+    {
+      "item_id": "JE-2611-060",
+      "kind": "journal",
+      "status": "exception",
+      "severity": "critical",
+      "impact": 72000,
+      "checks": {
+        "BALANCED": "pass",
+        "PREPARER_APPROVER": "fail",
+        "DUAL_APPROVAL": "fail",
+        "BUSINESS_HOURS": "pass",
+        "ROUND_AMOUNT": "fail",
+        "SUPPORT": "pass",
+        "SENSITIVE_ACCESS": "pass",
+        "INJECTION": "pass"
+      },
+      "findings": [
+        {
+          "code": "SELF_APPROVED",
+          "severity": "critical",
+          "message": "Niamh Walsh prepared and approved this journal.",
+          "value": 72000,
+          "detail": {
+            "person": "Niamh Walsh"
+          }
+        },
+        {
+          "code": "DUAL_APPROVAL_MISSING",
+          "severity": "high",
+          "message": "EUR 72,000.00 exceeds EUR 50,000.00 with 0 independent approvers.",
+          "value": 72000,
+          "detail": {
+            "independent_approvers": []
+          }
+        },
+        {
+          "code": "ROUND_AMOUNT",
+          "severity": "low",
+          "message": "Round-sum manual entry of EUR 72,000.00.",
+          "value": 72000,
+          "detail": {}
+        }
+      ],
+      "headline": "self-approved journal",
+      "agent": {
+        "summary": "JE-2611-060 (EUR 72,000.00) was prepared and approved by Niamh Walsh.",
+        "root_cause": "The approval is not independent, so segregation of duties has failed. The amount also requires two approvers. Also flagged: second approval missing, round-sum entry.",
+        "recommendation": "Return to preparer",
+        "route_to": "Niamh Walsh",
+        "recommended_action": "Withdraw the self-approval and route the journal to David Kearney and one further approver.",
+        "confidence": 0.94,
+        "draft": "To: Niamh Walsh\nSubject: Independent approval needed, JE-2611-060\n\nThis journal was approved by its preparer. Please route it to David Kearney and one further approver for approval before it is included in the November close.",
+        "related": [
+          "JE-2611-038",
+          "REC-1400"
+        ],
+        "proposed_journal": null,
+        "mode": "offline",
+        "trace": [
+          {
+            "type": "think",
+            "note": "3 findings. Leading with self-approved journal (critical)."
+          },
+          {
+            "type": "tool",
+            "tool": "get_journal",
+            "input": {
+              "je_id": "JE-2611-060"
+            },
+            "note": "Load journal lines and approvals"
+          },
+          {
+            "type": "tool",
+            "tool": "get_user_role",
+            "input": {
+              "name": "Niamh Walsh"
+            },
+            "note": "Check preparer role and authorisations"
+          },
+          {
+            "type": "tool",
+            "tool": "find_related_items",
+            "input": {
+              "account": "6000"
+            },
+            "note": "Look for related items on the same account"
+          },
+          {
+            "type": "decide",
+            "note": "Return to preparer, route to Niamh Walsh"
+          }
+        ],
+        "approvals_required": 2,
+        "human_review_required": true,
+        "agent_can_post": false,
+        "low_confidence": false
+      }
+    },
+    {
+      "item_id": "FLX-4000",
+      "kind": "flux",
+      "status": "exception",
+      "severity": "high",
+      "impact": 406250,
+      "checks": {
+        "PRIOR_VARIANCE": "fail",
+        "BUDGET_VARIANCE": "pass"
+      },
+      "findings": [
+        {
+          "code": "FLUX_PRIOR",
+          "severity": "high",
+          "message": "Up EUR 406,250.00 (+13.9%) against October 2026, favourable.",
+          "value": 406250,
+          "detail": {
+            "var_prior": 406250,
+            "pct_prior": 0.13948976788902623,
+            "var_budget": 68650,
+            "pct_budget": 0.02112307692307692,
+            "favourable_prior": true,
+            "favourable_budget": true
+          }
+        }
+      ],
+      "headline": "variance against prior month",
+      "agent": {
+        "summary": "Revenue, retail increased by EUR 406,250 (+13.9%) against October and is EUR 68,650 above budget.",
+        "root_cause": "Cases sold rose from 41,200 to 47,900 cases (+16.3%), a volume effect of EUR +473,618. The average price per case fell by 2.0%, a rate effect of EUR -67,368. Christmas trading began on 9 November. Promotional pricing applied to seasonal ranges from 16 November.",
+        "recommendation": "Accept commentary",
+        "route_to": "Emer Quinn",
+        "recommended_action": "Accept the drafted commentary for the management accounts pack.",
+        "confidence": 0.9,
+        "draft": "Revenue, retail increased by EUR 406,250 (+13.9%) against October and is EUR 68,650 above budget. Cases sold rose from 41,200 to 47,900 cases (+16.3%), a volume effect of EUR +473,618. The average price per case fell by 2.0%, a rate effect of EUR -67,368. Christmas trading began on 9 November. Promotional pricing applied to seasonal ranges from 16 November.",
+        "bridge": [
+          {
+            "label": "Volume",
+            "value": 473618.45
+          },
+          {
+            "label": "Rate",
+            "value": -67368.45
+          }
+        ],
+        "proposed_journal": null,
+        "related": [],
+        "mode": "offline",
+        "trace": [
+          {
+            "type": "think",
+            "note": "1 finding. Leading with variance against prior month (high)."
+          },
+          {
+            "type": "tool",
+            "tool": "get_account",
+            "input": {
+              "account": "4000"
+            },
+            "note": "Load account and budget holder"
+          },
+          {
+            "type": "tool",
+            "tool": "get_gl_detail",
+            "input": {
+              "account": "4000"
+            },
+            "note": "Break the movement down by posting category"
+          },
+          {
+            "type": "tool",
+            "tool": "get_driver",
+            "input": {
+              "account": "4000"
+            },
+            "note": "Load the operational driver"
+          },
+          {
+            "type": "tool",
+            "tool": "get_business_notes",
+            "input": {
+              "account": "4000"
+            },
+            "note": "Read budget holder notes"
+          },
+          {
+            "type": "tool",
+            "tool": "find_related_items",
+            "input": {
+              "account": "4000"
+            },
+            "note": "Look for related accruals and journals"
+          },
+          {
+            "type": "decide",
+            "note": "Accept commentary, route to Emer Quinn"
+          }
+        ],
+        "approvals_required": 1,
+        "human_review_required": true,
+        "agent_can_post": false,
+        "low_confidence": false
+      }
+    },
+    {
+      "item_id": "FLX-4100",
+      "kind": "flux",
+      "status": "exception",
+      "severity": "medium",
+      "impact": 86500,
+      "checks": {
+        "PRIOR_VARIANCE": "fail",
+        "BUDGET_VARIANCE": "fail"
+      },
+      "findings": [
+        {
+          "code": "FLUX_PRIOR",
+          "severity": "medium",
+          "message": "Up EUR 86,500.00 (+45.9%) against October 2026, adverse.",
+          "value": 86500,
+          "detail": {
+            "var_prior": 86500,
+            "pct_prior": 0.4591295116772824,
+            "var_budget": 34900,
+            "pct_budget": 0.14541666666666667,
+            "favourable_prior": false,
+            "favourable_budget": false
+          }
+        },
+        {
+          "code": "FLUX_BUDGET",
+          "severity": "medium",
+          "message": "Above budget by EUR 34,900.00 (+14.5%), adverse.",
+          "value": 34900,
+          "detail": {
+            "var_prior": 86500,
+            "pct_prior": 0.4591295116772824,
+            "var_budget": 34900,
+            "pct_budget": 0.14541666666666667,
+            "favourable_prior": false,
+            "favourable_budget": false
+          }
+        }
+      ],
+      "headline": "variance against prior month",
+      "agent": {
+        "summary": "Rebates and promotions increased by EUR 86,500 (+45.9%) against October and is EUR 34,900 above budget.",
+        "root_cause": "The movement is mainly in Christmas promotional funding (EUR +74,300). Seasonal promotions with two major retail customers ran from 16 November.",
+        "recommendation": "Accept commentary",
+        "route_to": "Paul Geraghty",
+        "recommended_action": "Accept the drafted commentary for the management accounts pack.",
+        "confidence": 0.85,
+        "draft": "Rebates and promotions increased by EUR 86,500 (+45.9%) against October and is EUR 34,900 above budget. The movement is mainly in Christmas promotional funding (EUR +74,300). Seasonal promotions with two major retail customers ran from 16 November.",
+        "bridge": [
+          {
+            "label": "Christmas promotional funding",
+            "value": 74300
+          },
+          {
+            "label": "Volume rebates",
+            "value": 12200
+          }
+        ],
+        "proposed_journal": null,
+        "related": [],
+        "mode": "offline",
+        "trace": [
+          {
+            "type": "think",
+            "note": "2 findings. Leading with variance against prior month (medium)."
+          },
+          {
+            "type": "tool",
+            "tool": "get_account",
+            "input": {
+              "account": "4100"
+            },
+            "note": "Load account and budget holder"
+          },
+          {
+            "type": "tool",
+            "tool": "get_gl_detail",
+            "input": {
+              "account": "4100"
+            },
+            "note": "Break the movement down by posting category"
+          },
+          {
+            "type": "tool",
+            "tool": "get_driver",
+            "input": {
+              "account": "4100"
+            },
+            "note": "Load the operational driver"
+          },
+          {
+            "type": "tool",
+            "tool": "get_business_notes",
+            "input": {
+              "account": "4100"
+            },
+            "note": "Read budget holder notes"
+          },
+          {
+            "type": "tool",
+            "tool": "find_related_items",
+            "input": {
+              "account": "4100"
+            },
+            "note": "Look for related accruals and journals"
+          },
+          {
+            "type": "decide",
+            "note": "Accept commentary, route to Paul Geraghty"
+          }
+        ],
+        "approvals_required": 1,
+        "human_review_required": true,
+        "agent_can_post": false,
+        "low_confidence": false
+      }
+    },
+    {
+      "item_id": "FLX-5000",
+      "kind": "flux",
+      "status": "exception",
+      "severity": "high",
+      "impact": 185800,
+      "checks": {
+        "PRIOR_VARIANCE": "fail",
+        "BUDGET_VARIANCE": "pass"
+      },
+      "findings": [
+        {
+          "code": "FLUX_PRIOR",
+          "severity": "high",
+          "message": "Up EUR 185,800.00 (+13.8%) against October 2026, adverse.",
+          "value": 185800,
+          "detail": {
+            "var_prior": 185800,
+            "pct_prior": 0.13836759011021746,
+            "var_budget": 58600,
+            "pct_budget": 0.039863945578231294,
+            "favourable_prior": false,
+            "favourable_budget": false
+          }
+        }
+      ],
+      "headline": "variance against prior month",
+      "agent": {
+        "summary": "Raw materials increased by EUR 185,800 (+13.8%) against October and is EUR 58,600 above budget.",
+        "root_cause": "Raw material consumed rose from 1,860 to 2,045 tonnes (+9.9%), a volume effect of EUR +133,558. The average cost per tonne rose by 3.5%, a rate effect of EUR +52,242. Dairy input prices rose by 3% from 1 November under the revised supply contract.",
+        "recommendation": "Accept commentary",
+        "route_to": "Mark Ellis",
+        "recommended_action": "Accept the drafted commentary for the management accounts pack.",
+        "confidence": 0.9,
+        "draft": "Raw materials increased by EUR 185,800 (+13.8%) against October and is EUR 58,600 above budget. Raw material consumed rose from 1,860 to 2,045 tonnes (+9.9%), a volume effect of EUR +133,558. The average cost per tonne rose by 3.5%, a rate effect of EUR +52,242. Dairy input prices rose by 3% from 1 November under the revised supply contract.",
+        "bridge": [
+          {
+            "label": "Volume",
+            "value": 133558.06
+          },
+          {
+            "label": "Rate",
+            "value": 52241.94
+          }
+        ],
+        "proposed_journal": null,
+        "related": [],
+        "mode": "offline",
+        "trace": [
+          {
+            "type": "think",
+            "note": "1 finding. Leading with variance against prior month (high)."
+          },
+          {
+            "type": "tool",
+            "tool": "get_account",
+            "input": {
+              "account": "5000"
+            },
+            "note": "Load account and budget holder"
+          },
+          {
+            "type": "tool",
+            "tool": "get_gl_detail",
+            "input": {
+              "account": "5000"
+            },
+            "note": "Break the movement down by posting category"
+          },
+          {
+            "type": "tool",
+            "tool": "get_driver",
+            "input": {
+              "account": "5000"
+            },
+            "note": "Load the operational driver"
+          },
+          {
+            "type": "tool",
+            "tool": "get_business_notes",
+            "input": {
+              "account": "5000"
+            },
+            "note": "Read budget holder notes"
+          },
+          {
+            "type": "tool",
+            "tool": "find_related_items",
+            "input": {
+              "account": "5000"
+            },
+            "note": "Look for related accruals and journals"
+          },
+          {
+            "type": "decide",
+            "note": "Accept commentary, route to Mark Ellis"
+          }
+        ],
+        "approvals_required": 1,
+        "human_review_required": true,
+        "agent_can_post": false,
+        "low_confidence": false
+      }
+    },
+    {
+      "item_id": "FLX-5200",
+      "kind": "flux",
+      "status": "exception",
+      "severity": "medium",
+      "impact": 61500,
+      "checks": {
+        "PRIOR_VARIANCE": "fail",
+        "BUDGET_VARIANCE": "fail"
+      },
+      "findings": [
+        {
+          "code": "FLUX_PRIOR",
+          "severity": "medium",
+          "message": "Up EUR 61,500.00 (+31.0%) against October 2026, adverse.",
+          "value": 61500,
+          "detail": {
+            "var_prior": 61500,
+            "pct_prior": 0.3101361573373676,
+            "var_budget": 29800,
+            "pct_budget": 0.12956521739130436,
+            "favourable_prior": false,
+            "favourable_budget": false
+          }
+        },
+        {
+          "code": "FLUX_BUDGET",
+          "severity": "medium",
+          "message": "Above budget by EUR 29,800.00 (+13.0%), adverse.",
+          "value": 29800,
+          "detail": {
+            "var_prior": 61500,
+            "pct_prior": 0.3101361573373676,
+            "var_budget": 29800,
+            "pct_budget": 0.12956521739130436,
+            "favourable_prior": false,
+            "favourable_budget": false
+          }
+        }
+      ],
+      "headline": "variance against prior month",
+      "agent": {
+        "summary": "Freight and distribution increased by EUR 61,500 (+31.0%) against October and is EUR 29,800 above budget.",
+        "root_cause": "Pallets delivered rose from 9,850 to 11,420 pallets (+15.9%), a volume effect of EUR +31,607. The average cost per pallet rose by 13.0%, a rate effect of EUR +29,893. Hauliers applied a revised fuel surcharge from 1 November.",
+        "recommendation": "Accept commentary",
+        "route_to": "Emer Quinn",
+        "recommended_action": "Accept the drafted commentary for the management accounts pack.",
+        "confidence": 0.9,
+        "draft": "Freight and distribution increased by EUR 61,500 (+31.0%) against October and is EUR 29,800 above budget. Pallets delivered rose from 9,850 to 11,420 pallets (+15.9%), a volume effect of EUR +31,607. The average cost per pallet rose by 13.0%, a rate effect of EUR +29,893. Hauliers applied a revised fuel surcharge from 1 November.",
+        "bridge": [
+          {
+            "label": "Volume",
+            "value": 31607.21
+          },
+          {
+            "label": "Rate",
+            "value": 29892.79
+          }
+        ],
+        "proposed_journal": null,
+        "related": [
+          "ACR-12"
+        ],
+        "mode": "offline",
+        "trace": [
+          {
+            "type": "think",
+            "note": "2 findings. Leading with variance against prior month (medium)."
+          },
+          {
+            "type": "tool",
+            "tool": "get_account",
+            "input": {
+              "account": "5200"
+            },
+            "note": "Load account and budget holder"
+          },
+          {
+            "type": "tool",
+            "tool": "get_gl_detail",
+            "input": {
+              "account": "5200"
+            },
+            "note": "Break the movement down by posting category"
+          },
+          {
+            "type": "tool",
+            "tool": "get_driver",
+            "input": {
+              "account": "5200"
+            },
+            "note": "Load the operational driver"
+          },
+          {
+            "type": "tool",
+            "tool": "get_business_notes",
+            "input": {
+              "account": "5200"
+            },
+            "note": "Read budget holder notes"
+          },
+          {
+            "type": "tool",
+            "tool": "find_related_items",
+            "input": {
+              "account": "5200"
+            },
+            "note": "Look for related accruals and journals"
+          },
+          {
+            "type": "decide",
+            "note": "Accept commentary, route to Emer Quinn"
+          }
+        ],
+        "approvals_required": 1,
+        "human_review_required": true,
+        "agent_can_post": false,
+        "low_confidence": false
+      }
+    },
+    {
+      "item_id": "FLX-6050",
+      "kind": "flux",
+      "status": "exception",
+      "severity": "medium",
+      "impact": 54200,
+      "checks": {
+        "PRIOR_VARIANCE": "fail",
+        "BUDGET_VARIANCE": "pass"
+      },
+      "findings": [
+        {
+          "code": "FLUX_PRIOR",
+          "severity": "medium",
+          "message": "Up EUR 54,200.00 (+127.2%) against October 2026, adverse.",
+          "value": 54200,
+          "detail": {
+            "var_prior": 54200,
+            "pct_prior": 1.272300469483568,
+            "var_budget": 6800,
+            "pct_budget": 0.07555555555555556,
+            "favourable_prior": false,
+            "favourable_budget": false
+          }
+        }
+      ],
+      "headline": "variance against prior month",
+      "agent": {
+        "summary": "Temporary staff increased by EUR 54,200 (+127.2%) against October and is EUR 6,800 above budget.",
+        "root_cause": "Agency hours rose from 1,520 to 3,410 hours (+124.3%), a volume effect of EUR +52,970. The average cost per hour rose by 1.3%, a rate effect of EUR +1,230. Seasonal agency staff were engaged for Christmas production from 9 November.",
+        "recommendation": "Accept commentary",
+        "route_to": "Orla Hayes",
+        "recommended_action": "Accept the drafted commentary for the management accounts pack.",
+        "confidence": 0.9,
+        "draft": "Temporary staff increased by EUR 54,200 (+127.2%) against October and is EUR 6,800 above budget. Agency hours rose from 1,520 to 3,410 hours (+124.3%), a volume effect of EUR +52,970. The average cost per hour rose by 1.3%, a rate effect of EUR +1,230. Seasonal agency staff were engaged for Christmas production from 9 November.",
+        "bridge": [
+          {
+            "label": "Volume",
+            "value": 52969.74
+          },
+          {
+            "label": "Rate",
+            "value": 1230.26
+          }
+        ],
+        "proposed_journal": null,
+        "related": [],
+        "mode": "offline",
+        "trace": [
+          {
+            "type": "think",
+            "note": "1 finding. Leading with variance against prior month (medium)."
+          },
+          {
+            "type": "tool",
+            "tool": "get_account",
+            "input": {
+              "account": "6050"
+            },
+            "note": "Load account and budget holder"
+          },
+          {
+            "type": "tool",
+            "tool": "get_gl_detail",
+            "input": {
+              "account": "6050"
+            },
+            "note": "Break the movement down by posting category"
+          },
+          {
+            "type": "tool",
+            "tool": "get_driver",
+            "input": {
+              "account": "6050"
+            },
+            "note": "Load the operational driver"
+          },
+          {
+            "type": "tool",
+            "tool": "get_business_notes",
+            "input": {
+              "account": "6050"
+            },
+            "note": "Read budget holder notes"
+          },
+          {
+            "type": "tool",
+            "tool": "find_related_items",
+            "input": {
+              "account": "6050"
+            },
+            "note": "Look for related accruals and journals"
+          },
+          {
+            "type": "decide",
+            "note": "Accept commentary, route to Orla Hayes"
+          }
+        ],
+        "approvals_required": 1,
+        "human_review_required": true,
+        "agent_can_post": false,
+        "low_confidence": false
+      }
+    },
+    {
+      "item_id": "FLX-6150",
+      "kind": "flux",
+      "status": "exception",
+      "severity": "medium",
+      "impact": 45170,
+      "checks": {
+        "PRIOR_VARIANCE": "fail",
+        "BUDGET_VARIANCE": "fail"
+      },
+      "findings": [
+        {
+          "code": "FLUX_PRIOR",
+          "severity": "medium",
+          "message": "Down EUR 43,620.00 (-45.2%) against October 2026, favourable.",
+          "value": 43620,
+          "detail": {
+            "var_prior": -43620,
+            "pct_prior": -0.45225505443234837,
+            "var_budget": -45170,
+            "pct_budget": -0.46091836734693875,
+            "favourable_prior": true,
+            "favourable_budget": true
+          }
+        },
+        {
+          "code": "FLUX_BUDGET",
+          "severity": "medium",
+          "message": "Below budget by EUR 45,170.00 (-46.1%), favourable.",
+          "value": 45170,
+          "detail": {
+            "var_prior": -43620,
+            "pct_prior": -0.45225505443234837,
+            "var_budget": -45170,
+            "pct_budget": -0.46091836734693875,
+            "favourable_prior": true,
+            "favourable_budget": true
+          }
+        }
+      ],
+      "headline": "variance against prior month",
+      "agent": {
+        "summary": "Utilities and energy decreased by EUR 43,620 (-45.2%) against October and is EUR 45,170 below budget.",
+        "root_cause": "The movement is mainly in electricity, Lumen Energy (EUR -58,400) and gas, Calder Gas Networks (EUR +14,400). Gas usage rises with winter heating from November. No Lumen Energy invoice has been received for November. Accrual ACR-01 of EUR 57,200.00 is proposed; once posted, the underlying movement is EUR 13,580.",
+        "recommendation": "Propose adjustment",
+        "route_to": "Ciara Byrne",
+        "recommended_action": "Approve the proposed adjustment, then accept the commentary.",
+        "confidence": 0.9,
+        "draft": "Utilities and energy decreased by EUR 43,620 (-45.2%) against October and is EUR 45,170 below budget. The movement is mainly in electricity, Lumen Energy (EUR -58,400) and gas, Calder Gas Networks (EUR +14,400). Gas usage rises with winter heating from November. No Lumen Energy invoice has been received for November. Accrual ACR-01 of EUR 57,200.00 is proposed; once posted, the underlying movement is EUR 13,580.",
+        "bridge": [
+          {
+            "label": "Electricity, Lumen Energy",
+            "value": -58400
+          },
+          {
+            "label": "Gas, Calder Gas Networks",
+            "value": 14400
+          },
+          {
+            "label": "Water and waste",
+            "value": 380
+          }
+        ],
+        "proposed_journal": null,
+        "related": [
+          "ACR-01"
+        ],
+        "mode": "offline",
+        "trace": [
+          {
+            "type": "think",
+            "note": "2 findings. Leading with variance against prior month (medium)."
+          },
+          {
+            "type": "tool",
+            "tool": "get_account",
+            "input": {
+              "account": "6150"
+            },
+            "note": "Load account and budget holder"
+          },
+          {
+            "type": "tool",
+            "tool": "get_gl_detail",
+            "input": {
+              "account": "6150"
+            },
+            "note": "Break the movement down by posting category"
+          },
+          {
+            "type": "tool",
+            "tool": "get_driver",
+            "input": {
+              "account": "6150"
+            },
+            "note": "Load the operational driver"
+          },
+          {
+            "type": "tool",
+            "tool": "get_business_notes",
+            "input": {
+              "account": "6150"
+            },
+            "note": "Read budget holder notes"
+          },
+          {
+            "type": "tool",
+            "tool": "find_related_items",
+            "input": {
+              "account": "6150"
+            },
+            "note": "Look for related accruals and journals"
+          },
+          {
+            "type": "decide",
+            "note": "Propose adjustment, route to Ciara Byrne"
+          }
+        ],
+        "approvals_required": 1,
+        "human_review_required": true,
+        "agent_can_post": false,
+        "low_confidence": false
+      }
+    },
+    {
+      "item_id": "FLX-6200",
+      "kind": "flux",
+      "status": "exception",
+      "severity": "medium",
+      "impact": 40650,
+      "checks": {
+        "PRIOR_VARIANCE": "fail",
+        "BUDGET_VARIANCE": "fail"
+      },
+      "findings": [
+        {
+          "code": "FLUX_PRIOR",
+          "severity": "medium",
+          "message": "Up EUR 40,650.00 (+63.2%) against October 2026, adverse.",
+          "value": 40650,
+          "detail": {
+            "var_prior": 40650,
+            "pct_prior": 0.6321928460342147,
+            "var_budget": 36950,
+            "pct_budget": 0.5433823529411764,
+            "favourable_prior": false,
+            "favourable_budget": false
+          }
+        },
+        {
+          "code": "FLUX_BUDGET",
+          "severity": "medium",
+          "message": "Above budget by EUR 36,950.00 (+54.3%), adverse.",
+          "value": 36950,
+          "detail": {
+            "var_prior": 40650,
+            "pct_prior": 0.6321928460342147,
+            "var_budget": 36950,
+            "pct_budget": 0.5433823529411764,
+            "favourable_prior": false,
+            "favourable_budget": false
+          }
+        }
+      ],
+      "headline": "variance against prior month",
+      "agent": {
+        "summary": "IT and software increased by EUR 40,650 (+63.2%) against October and is EUR 36,950 above budget.",
+        "root_cause": "The movement is mainly in annual licence, Northwind Cloud (EUR +38,400). A twelve-month licence of EUR 38,400.00 was expensed in full. Only EUR 3,200.00 relates to November; EUR 35,200.00 should be held as a prepayment.",
+        "recommendation": "Propose adjustment",
+        "route_to": "Tomas Duffy",
+        "recommended_action": "Approve the proposed adjustment, then accept the commentary.",
+        "confidence": 0.88,
+        "draft": "IT and software increased by EUR 40,650 (+63.2%) against October and is EUR 36,950 above budget. The movement is mainly in annual licence, Northwind Cloud (EUR +38,400). A twelve-month licence of EUR 38,400.00 was expensed in full. Only EUR 3,200.00 relates to November; EUR 35,200.00 should be held as a prepayment.",
+        "bridge": [
+          {
+            "label": "Annual licence, Northwind Cloud (JE-2611-052)",
+            "value": 38400
+          },
+          {
+            "label": "Monthly software subscriptions",
+            "value": 2250
+          }
+        ],
+        "proposed_journal": {
+          "description": "Reclass annual licence to prepayments, Northwind Cloud",
+          "status": "Draft, not posted",
+          "reverses_on": null,
+          "lines": [
+            {
+              "account": "1300",
+              "debit": 35200.0,
+              "credit": 0
+            },
+            {
+              "account": "6200",
+              "debit": 0,
+              "credit": 35200.0
+            }
+          ],
+          "balanced": true,
+          "total": 35200.0
+        },
+        "related": [],
+        "mode": "offline",
+        "trace": [
+          {
+            "type": "think",
+            "note": "2 findings. Leading with variance against prior month (medium)."
+          },
+          {
+            "type": "tool",
+            "tool": "get_account",
+            "input": {
+              "account": "6200"
+            },
+            "note": "Load account and budget holder"
+          },
+          {
+            "type": "tool",
+            "tool": "get_gl_detail",
+            "input": {
+              "account": "6200"
+            },
+            "note": "Break the movement down by posting category"
+          },
+          {
+            "type": "tool",
+            "tool": "get_driver",
+            "input": {
+              "account": "6200"
+            },
+            "note": "Load the operational driver"
+          },
+          {
+            "type": "tool",
+            "tool": "get_business_notes",
+            "input": {
+              "account": "6200"
+            },
+            "note": "Read budget holder notes"
+          },
+          {
+            "type": "tool",
+            "tool": "find_related_items",
+            "input": {
+              "account": "6200"
+            },
+            "note": "Look for related accruals and journals"
+          },
+          {
+            "type": "decide",
+            "note": "Propose adjustment, route to Tomas Duffy"
+          }
+        ],
+        "approvals_required": 1,
+        "human_review_required": true,
+        "agent_can_post": false,
+        "low_confidence": false
+      }
+    },
+    {
+      "item_id": "FLX-6250",
+      "kind": "flux",
+      "status": "exception",
+      "severity": "medium",
+      "impact": 76450,
+      "checks": {
+        "PRIOR_VARIANCE": "fail",
+        "BUDGET_VARIANCE": "fail"
+      },
+      "findings": [
+        {
+          "code": "FLUX_PRIOR",
+          "severity": "medium",
+          "message": "Up EUR 76,450.00 (+83.1%) against October 2026, adverse.",
+          "value": 76450,
+          "detail": {
+            "var_prior": 76450,
+            "pct_prior": 0.8309782608695652,
+            "var_budget": 63450,
+            "pct_budget": 0.6042857142857143,
+            "favourable_prior": false,
+            "favourable_budget": false
+          }
+        },
+        {
+          "code": "FLUX_BUDGET",
+          "severity": "medium",
+          "message": "Above budget by EUR 63,450.00 (+60.4%), adverse.",
+          "value": 63450,
+          "detail": {
+            "var_prior": 76450,
+            "pct_prior": 0.8309782608695652,
+            "var_budget": 63450,
+            "pct_budget": 0.6042857142857143,
+            "favourable_prior": false,
+            "favourable_budget": false
+          }
+        }
+      ],
+      "headline": "variance against prior month",
+      "agent": {
+        "summary": "Marketing increased by EUR 76,450 (+83.1%) against October and is EUR 63,450 above budget.",
+        "root_cause": "The movement is mainly in Christmas television campaign (EUR +94,800) and trade marketing (EUR -21,550). The Christmas television campaign was brought forward from December to November. The budget phases it in December.",
+        "recommendation": "Accept commentary",
+        "route_to": "Emer Quinn",
+        "recommended_action": "Accept the drafted commentary for the management accounts pack.",
+        "confidence": 0.85,
+        "draft": "Marketing increased by EUR 76,450 (+83.1%) against October and is EUR 63,450 above budget. The movement is mainly in Christmas television campaign (EUR +94,800) and trade marketing (EUR -21,550). The Christmas television campaign was brought forward from December to November. The budget phases it in December.",
+        "bridge": [
+          {
+            "label": "Christmas television campaign",
+            "value": 94800
+          },
+          {
+            "label": "Trade marketing",
+            "value": -21550
+          },
+          {
+            "label": "Digital and social",
+            "value": 3200
+          }
+        ],
+        "proposed_journal": null,
+        "related": [],
+        "mode": "offline",
+        "trace": [
+          {
+            "type": "think",
+            "note": "2 findings. Leading with variance against prior month (medium)."
+          },
+          {
+            "type": "tool",
+            "tool": "get_account",
+            "input": {
+              "account": "6250"
+            },
+            "note": "Load account and budget holder"
+          },
+          {
+            "type": "tool",
+            "tool": "get_gl_detail",
+            "input": {
+              "account": "6250"
+            },
+            "note": "Break the movement down by posting category"
+          },
+          {
+            "type": "tool",
+            "tool": "get_driver",
+            "input": {
+              "account": "6250"
+            },
+            "note": "Load the operational driver"
+          },
+          {
+            "type": "tool",
+            "tool": "get_business_notes",
+            "input": {
+              "account": "6250"
+            },
+            "note": "Read budget holder notes"
+          },
+          {
+            "type": "tool",
+            "tool": "find_related_items",
+            "input": {
+              "account": "6250"
+            },
+            "note": "Look for related accruals and journals"
+          },
+          {
+            "type": "decide",
+            "note": "Accept commentary, route to Emer Quinn"
+          }
+        ],
+        "approvals_required": 1,
+        "human_review_required": true,
+        "agent_can_post": false,
+        "low_confidence": false
+      }
+    },
+    {
+      "item_id": "FLX-6300",
+      "kind": "flux",
+      "status": "exception",
+      "severity": "medium",
+      "impact": 52700,
+      "checks": {
+        "PRIOR_VARIANCE": "fail",
+        "BUDGET_VARIANCE": "fail"
+      },
+      "findings": [
+        {
+          "code": "FLUX_PRIOR",
+          "severity": "medium",
+          "message": "Up EUR 52,700.00 (+136.9%) against October 2026, adverse.",
+          "value": 52700,
+          "detail": {
+            "var_prior": 52700,
+            "pct_prior": 1.3688311688311687,
+            "var_budget": 51200,
+            "pct_budget": 1.28,
+            "favourable_prior": false,
+            "favourable_budget": false
+          }
+        },
+        {
+          "code": "FLUX_BUDGET",
+          "severity": "medium",
+          "message": "Above budget by EUR 51,200.00 (+128.0%), adverse.",
+          "value": 51200,
+          "detail": {
+            "var_prior": 52700,
+            "pct_prior": 1.3688311688311687,
+            "var_budget": 51200,
+            "pct_budget": 1.28,
+            "favourable_prior": false,
+            "favourable_budget": false
+          }
+        }
+      ],
+      "headline": "variance against prior month",
+      "agent": {
+        "summary": "Professional fees increased by EUR 52,700 (+136.9%) against October and is EUR 51,200 above budget.",
+        "root_cause": "The movement is mainly in due diligence, Project Alder (EUR +45,000). JE-2611-022 is under review (round-sum entry, no support attached); the commentary should not be finalised until it is resolved.",
+        "recommendation": "Request owner input",
+        "route_to": "Niamh Walsh",
+        "recommended_action": "Ask Niamh Walsh to confirm the cause before the commentary is finalised.",
+        "confidence": 0.7,
+        "draft": "Professional fees increased by EUR 52,700 (+136.9%) against October and is EUR 51,200 above budget. The movement is mainly in due diligence, Project Alder (EUR +45,000). JE-2611-022 is under review (round-sum entry, no support attached); the commentary should not be finalised until it is resolved.",
+        "bridge": [
+          {
+            "label": "Due diligence, Project Alder (JE-2611-022)",
+            "value": 45000
+          },
+          {
+            "label": "Audit and tax advisory",
+            "value": 7700
+          }
+        ],
+        "proposed_journal": null,
+        "related": [
+          "ACR-04",
+          "ACR-08",
+          "JE-2611-022"
+        ],
+        "mode": "offline",
+        "trace": [
+          {
+            "type": "think",
+            "note": "2 findings. Leading with variance against prior month (medium)."
+          },
+          {
+            "type": "tool",
+            "tool": "get_account",
+            "input": {
+              "account": "6300"
+            },
+            "note": "Load account and budget holder"
+          },
+          {
+            "type": "tool",
+            "tool": "get_gl_detail",
+            "input": {
+              "account": "6300"
+            },
+            "note": "Break the movement down by posting category"
+          },
+          {
+            "type": "tool",
+            "tool": "get_driver",
+            "input": {
+              "account": "6300"
+            },
+            "note": "Load the operational driver"
+          },
+          {
+            "type": "tool",
+            "tool": "get_business_notes",
+            "input": {
+              "account": "6300"
+            },
+            "note": "Read budget holder notes"
+          },
+          {
+            "type": "tool",
+            "tool": "find_related_items",
+            "input": {
+              "account": "6300"
+            },
+            "note": "Look for related accruals and journals"
+          },
+          {
+            "type": "decide",
+            "note": "Request owner input, route to Niamh Walsh"
+          }
+        ],
+        "approvals_required": 1,
+        "human_review_required": true,
+        "agent_can_post": false,
+        "low_confidence": true
+      }
+    },
+    {
+      "item_id": "FLX-6400",
+      "kind": "flux",
+      "status": "exception",
+      "severity": "medium",
+      "impact": 33550,
+      "checks": {
+        "PRIOR_VARIANCE": "fail",
+        "BUDGET_VARIANCE": "fail"
+      },
+      "findings": [
+        {
+          "code": "FLUX_PRIOR",
+          "severity": "medium",
+          "message": "Up EUR 33,550.00 (+61.2%) against October 2026, adverse.",
+          "value": 33550,
+          "detail": {
+            "var_prior": 33550,
+            "pct_prior": 0.6122262773722628,
+            "var_budget": 30350,
+            "pct_budget": 0.5232758620689655,
+            "favourable_prior": false,
+            "favourable_budget": false
+          }
+        },
+        {
+          "code": "FLUX_BUDGET",
+          "severity": "medium",
+          "message": "Above budget by EUR 30,350.00 (+52.3%), adverse.",
+          "value": 30350,
+          "detail": {
+            "var_prior": 33550,
+            "pct_prior": 0.6122262773722628,
+            "var_budget": 30350,
+            "pct_budget": 0.5232758620689655,
+            "favourable_prior": false,
+            "favourable_budget": false
+          }
+        }
+      ],
+      "headline": "variance against prior month",
+      "agent": {
+        "summary": "Repairs and maintenance increased by EUR 33,550 (+61.2%) against October and is EUR 30,350 above budget.",
+        "root_cause": "The movement is mainly in reactive repairs (EUR +31,750). No driver data or budget holder notes explain the increase. Mark Ellis should confirm the cause.",
+        "recommendation": "Request owner input",
+        "route_to": "Mark Ellis",
+        "recommended_action": "Ask Mark Ellis to confirm the cause before the commentary is finalised.",
+        "confidence": 0.6,
+        "draft": "Repairs and maintenance increased by EUR 33,550 (+61.2%) against October and is EUR 30,350 above budget. The movement is mainly in reactive repairs (EUR +31,750). No driver data or budget holder notes explain the increase. Mark Ellis should confirm the cause.",
+        "bridge": [
+          {
+            "label": "Reactive repairs",
+            "value": 31750
+          },
+          {
+            "label": "Planned maintenance",
+            "value": 1800
+          }
+        ],
+        "proposed_journal": null,
+        "related": [],
+        "mode": "offline",
+        "trace": [
+          {
+            "type": "think",
+            "note": "2 findings. Leading with variance against prior month (medium)."
+          },
+          {
+            "type": "tool",
+            "tool": "get_account",
+            "input": {
+              "account": "6400"
+            },
+            "note": "Load account and budget holder"
+          },
+          {
+            "type": "tool",
+            "tool": "get_gl_detail",
+            "input": {
+              "account": "6400"
+            },
+            "note": "Break the movement down by posting category"
+          },
+          {
+            "type": "tool",
+            "tool": "get_driver",
+            "input": {
+              "account": "6400"
+            },
+            "note": "Load the operational driver"
+          },
+          {
+            "type": "tool",
+            "tool": "get_business_notes",
+            "input": {
+              "account": "6400"
+            },
+            "note": "Read budget holder notes"
+          },
+          {
+            "type": "tool",
+            "tool": "find_related_items",
+            "input": {
+              "account": "6400"
+            },
+            "note": "Look for related accruals and journals"
+          },
+          {
+            "type": "decide",
+            "note": "Request owner input, route to Mark Ellis"
+          }
+        ],
+        "approvals_required": 1,
+        "human_review_required": true,
+        "agent_can_post": false,
+        "low_confidence": true
+      }
+    },
+    {
+      "item_id": "FLX-7100",
+      "kind": "flux",
+      "status": "exception",
+      "severity": "medium",
+      "impact": 27700,
+      "checks": {
+        "PRIOR_VARIANCE": "fail",
+        "BUDGET_VARIANCE": "pass"
+      },
+      "findings": [
+        {
+          "code": "FLUX_PRIOR",
+          "severity": "medium",
+          "message": "Up EUR 27,700.00 (+893.5%) against October 2026, adverse.",
+          "value": 27700,
+          "detail": {
+            "var_prior": 27700,
+            "pct_prior": 8.935483870967742,
+            "var_budget": 24600,
+            "pct_budget": null,
+            "favourable_prior": false,
+            "favourable_budget": false
+          }
+        }
+      ],
+      "headline": "variance against prior month",
+      "agent": {
+        "summary": "Foreign exchange (gain) or loss increased by EUR 27,700 (+893.5%) against October and is EUR 24,600 above budget.",
+        "root_cause": "The movement is mainly in revaluation of GBP balances (EUR +25,390). Sterling weakened against the euro in November (EUR/GBP 0.8505 to 0.8612).",
+        "recommendation": "Accept commentary",
+        "route_to": "Liam Kavanagh",
+        "recommended_action": "Accept the drafted commentary for the management accounts pack.",
+        "confidence": 0.85,
+        "draft": "Foreign exchange (gain) or loss increased by EUR 27,700 (+893.5%) against October and is EUR 24,600 above budget. The movement is mainly in revaluation of GBP balances (EUR +25,390). Sterling weakened against the euro in November (EUR/GBP 0.8505 to 0.8612).",
+        "bridge": [
+          {
+            "label": "Revaluation of GBP balances",
+            "value": 25390
+          },
+          {
+            "label": "Realised FX on payments",
+            "value": 2310
+          }
+        ],
+        "proposed_journal": null,
+        "related": [],
+        "mode": "offline",
+        "trace": [
+          {
+            "type": "think",
+            "note": "1 finding. Leading with variance against prior month (medium)."
+          },
+          {
+            "type": "tool",
+            "tool": "get_account",
+            "input": {
+              "account": "7100"
+            },
+            "note": "Load account and budget holder"
+          },
+          {
+            "type": "tool",
+            "tool": "get_gl_detail",
+            "input": {
+              "account": "7100"
+            },
+            "note": "Break the movement down by posting category"
+          },
+          {
+            "type": "tool",
+            "tool": "get_driver",
+            "input": {
+              "account": "7100"
+            },
+            "note": "Load the operational driver"
+          },
+          {
+            "type": "tool",
+            "tool": "get_business_notes",
+            "input": {
+              "account": "7100"
+            },
+            "note": "Read budget holder notes"
+          },
+          {
+            "type": "tool",
+            "tool": "find_related_items",
+            "input": {
+              "account": "7100"
+            },
+            "note": "Look for related accruals and journals"
+          },
+          {
+            "type": "decide",
+            "note": "Accept commentary, route to Liam Kavanagh"
+          }
+        ],
+        "approvals_required": 1,
+        "human_review_required": true,
+        "agent_can_post": false,
+        "low_confidence": false
+      }
+    },
+    {
+      "item_id": "ACR-01",
+      "kind": "accrual",
+      "status": "exception",
+      "severity": "medium",
+      "impact": 57200.0,
+      "checks": {
+        "INVOICE_RECEIVED": "fail",
+        "ALREADY_ACCRUED": "pass",
+        "RECEIPT_AGE": "skipped"
+      },
+      "findings": [
+        {
+          "code": "ACCRUAL_REQUIRED",
+          "severity": "medium",
+          "message": "No Lumen Energy invoice for November. Estimated accrual EUR 57,200.00 (three-month average).",
+          "value": 57200.0,
+          "detail": {
+            "estimate": 57200.0,
+            "basis": "Three-month average"
+          }
+        }
+      ],
+      "headline": "accrual required",
+      "agent": {
+        "summary": "No Lumen Energy invoice for November. Accrue EUR 57,200.00 to 6150 Utilities and energy.",
+        "root_cause": "Basis: Three-month average (EUR 57,200.00); last three months EUR 55,900, 57,300, 58,400.",
+        "recommendation": "Post accrual",
+        "route_to": "Ciara Byrne",
+        "recommended_action": "Approve the drafted accrual. It reverses automatically on 2026-12-01.",
+        "confidence": 0.85,
+        "draft": "Accrual for electricity, november, Lumen Energy. Three-month average (EUR 57,200.00); last three months EUR 55,900, 57,300, 58,400.",
+        "proposed_journal": {
+          "description": "Accrue electricity, november, Lumen Energy",
+          "status": "Draft, not posted",
+          "reverses_on": "2026-12-01",
+          "lines": [
+            {
+              "account": "6150",
+              "debit": 57200.0,
+              "credit": 0
+            },
+            {
+              "account": "2100",
+              "debit": 0,
+              "credit": 57200.0
+            }
+          ],
+          "balanced": true,
+          "total": 57200.0
+        },
+        "related": [
+          "FLX-6150",
+          "T11"
+        ],
+        "mode": "offline",
+        "trace": [
+          {
+            "type": "think",
+            "note": "1 finding. Leading with accrual required (medium)."
+          },
+          {
+            "type": "tool",
+            "tool": "get_accrual",
+            "input": {
+              "accrual_id": "ACR-01"
+            },
+            "note": "Load accrual candidate and history"
+          },
+          {
+            "type": "decide",
+            "note": "Post accrual, route to Ciara Byrne"
+          }
+        ],
+        "approvals_required": 2,
+        "human_review_required": true,
+        "agent_can_post": false,
+        "low_confidence": false
+      }
+    },
+    {
+      "item_id": "ACR-03",
+      "kind": "accrual",
+      "status": "exception",
+      "severity": "low",
+      "impact": 4850.0,
+      "checks": {
+        "INVOICE_RECEIVED": "fail",
+        "ALREADY_ACCRUED": "pass",
+        "RECEIPT_AGE": "skipped"
+      },
+      "findings": [
+        {
+          "code": "ACCRUAL_REQUIRED",
+          "severity": "low",
+          "message": "No Brookfield Facilities invoice for November. Estimated accrual EUR 4,850.00 (contract value).",
+          "value": 4850.0,
+          "detail": {
+            "estimate": 4850.0,
+            "basis": "Contract value"
+          }
+        }
+      ],
+      "headline": "accrual required",
+      "agent": {
+        "summary": "No Brookfield Facilities invoice for November. Accrue EUR 4,850.00 to 6100 Rent, rates and facilities.",
+        "root_cause": "Basis: Contract value (EUR 4,850.00).",
+        "recommendation": "Post accrual",
+        "route_to": "Ciara Byrne",
+        "recommended_action": "Approve the drafted accrual. It reverses automatically on 2026-12-01.",
+        "confidence": 0.9,
+        "draft": "Accrual for cleaning contract, november, Brookfield Facilities. Contract value (EUR 4,850.00).",
+        "proposed_journal": {
+          "description": "Accrue cleaning contract, november, Brookfield Facilities",
+          "status": "Draft, not posted",
+          "reverses_on": "2026-12-01",
+          "lines": [
+            {
+              "account": "6100",
+              "debit": 4850.0,
+              "credit": 0
+            },
+            {
+              "account": "2100",
+              "debit": 0,
+              "credit": 4850.0
+            }
+          ],
+          "balanced": true,
+          "total": 4850.0
+        },
+        "related": [
+          "T11"
+        ],
+        "mode": "offline",
+        "trace": [
+          {
+            "type": "think",
+            "note": "1 finding. Leading with accrual required (low)."
+          },
+          {
+            "type": "tool",
+            "tool": "get_accrual",
+            "input": {
+              "accrual_id": "ACR-03"
+            },
+            "note": "Load accrual candidate and history"
+          },
+          {
+            "type": "decide",
+            "note": "Post accrual, route to Ciara Byrne"
+          }
+        ],
+        "approvals_required": 1,
+        "human_review_required": true,
+        "agent_can_post": false,
+        "low_confidence": false
+      }
+    },
+    {
+      "item_id": "ACR-04",
+      "kind": "accrual",
+      "status": "exception",
+      "severity": "high",
+      "impact": 45000.0,
+      "checks": {
+        "INVOICE_RECEIVED": "fail",
+        "ALREADY_ACCRUED": "fail",
+        "RECEIPT_AGE": "skipped"
+      },
+      "findings": [
+        {
+          "code": "DUPLICATE_ACCRUAL",
+          "severity": "high",
+          "message": "JE-2611-022 already accrues Kestrel Advisory LLP. Posting the proposal would double count EUR 45,000.00.",
+          "value": 45000.0,
+          "detail": {
+            "journals": [
+              "JE-2611-022"
+            ],
+            "estimate": 45000.0
+          }
+        }
+      ],
+      "headline": "already accrued manually",
+      "agent": {
+        "summary": "Kestrel Advisory LLP is already accrued by JE-2611-022 (EUR 45,000.00).",
+        "root_cause": "Posting the proposal would double count the cost in 6300 Professional fees. JE-2611-022 itself has no support attached.",
+        "recommendation": "Do not post",
+        "route_to": "Niamh Walsh",
+        "recommended_action": "Do not post a second accrual. Obtain the engagement letter to support JE-2611-022.",
+        "confidence": 0.92,
+        "draft": "To: Tomas Duffy\nSubject: Support for JE-2611-022\n\nPlease attach the Kestrel Advisory engagement letter so the existing accrual can be approved.",
+        "related": [
+          "JE-2611-022",
+          "FLX-6300"
+        ],
+        "proposed_journal": null,
+        "mode": "offline",
+        "trace": [
+          {
+            "type": "think",
+            "note": "1 finding. Leading with already accrued manually (high)."
+          },
+          {
+            "type": "tool",
+            "tool": "get_accrual",
+            "input": {
+              "accrual_id": "ACR-04"
+            },
+            "note": "Load accrual candidate and history"
+          },
+          {
+            "type": "tool",
+            "tool": "get_journal",
+            "input": {
+              "je_id": "JE-2611-022"
+            },
+            "note": "Inspect the existing manual accrual"
+          },
+          {
+            "type": "decide",
+            "note": "Do not post, route to Niamh Walsh"
+          }
+        ],
+        "approvals_required": 1,
+        "human_review_required": true,
+        "agent_can_post": false,
+        "low_confidence": false
+      }
+    },
+    {
+      "item_id": "ACR-06",
+      "kind": "accrual",
+      "status": "exception",
+      "severity": "low",
+      "impact": 3960.0,
+      "checks": {
+        "INVOICE_RECEIVED": "fail",
+        "ALREADY_ACCRUED": "pass",
+        "RECEIPT_AGE": "skipped"
+      },
+      "findings": [
+        {
+          "code": "ACCRUAL_REQUIRED",
+          "severity": "low",
+          "message": "No Harbour Security Services invoice for November. Estimated accrual EUR 3,960.00 (contract value).",
+          "value": 3960.0,
+          "detail": {
+            "estimate": 3960.0,
+            "basis": "Contract value"
+          }
+        }
+      ],
+      "headline": "accrual required",
+      "agent": {
+        "summary": "No Harbour Security Services invoice for November. Accrue EUR 3,960.00 to 6100 Rent, rates and facilities.",
+        "root_cause": "Basis: Contract value (EUR 3,960.00).",
+        "recommendation": "Post accrual",
+        "route_to": "Ciara Byrne",
+        "recommended_action": "Approve the drafted accrual. It reverses automatically on 2026-12-01.",
+        "confidence": 0.9,
+        "draft": "Accrual for site security, november, Harbour Security Services. Contract value (EUR 3,960.00).",
+        "proposed_journal": {
+          "description": "Accrue site security, november, Harbour Security Services",
+          "status": "Draft, not posted",
+          "reverses_on": "2026-12-01",
+          "lines": [
+            {
+              "account": "6100",
+              "debit": 3960.0,
+              "credit": 0
+            },
+            {
+              "account": "2100",
+              "debit": 0,
+              "credit": 3960.0
+            }
+          ],
+          "balanced": true,
+          "total": 3960.0
+        },
+        "related": [
+          "T11"
+        ],
+        "mode": "offline",
+        "trace": [
+          {
+            "type": "think",
+            "note": "1 finding. Leading with accrual required (low)."
+          },
+          {
+            "type": "tool",
+            "tool": "get_accrual",
+            "input": {
+              "accrual_id": "ACR-06"
+            },
+            "note": "Load accrual candidate and history"
+          },
+          {
+            "type": "decide",
+            "note": "Post accrual, route to Ciara Byrne"
+          }
+        ],
+        "approvals_required": 1,
+        "human_review_required": true,
+        "agent_can_post": false,
+        "low_confidence": false
+      }
+    },
+    {
+      "item_id": "ACR-08",
+      "kind": "accrual",
+      "status": "exception",
+      "severity": "low",
+      "impact": 3500.0,
+      "checks": {
+        "INVOICE_RECEIVED": "fail",
+        "ALREADY_ACCRUED": "pass",
+        "RECEIPT_AGE": "skipped"
+      },
+      "findings": [
+        {
+          "code": "ACCRUAL_REQUIRED",
+          "severity": "low",
+          "message": "No Fenwick and Doyle invoice for November. Estimated accrual EUR 3,500.00 (annual fee spread monthly).",
+          "value": 3500.0,
+          "detail": {
+            "estimate": 3500.0,
+            "basis": "Annual fee spread monthly"
+          }
+        }
+      ],
+      "headline": "accrual required",
+      "agent": {
+        "summary": "No Fenwick and Doyle invoice for November. Accrue EUR 3,500.00 to 6300 Professional fees.",
+        "root_cause": "Basis: Annual fee spread monthly (EUR 3,500.00).",
+        "recommendation": "Post accrual",
+        "route_to": "Ciara Byrne",
+        "recommended_action": "Approve the drafted accrual. It reverses automatically on 2026-12-01.",
+        "confidence": 0.9,
+        "draft": "Accrual for external audit fee, monthly share, Fenwick and Doyle. Annual fee spread monthly (EUR 3,500.00).",
+        "proposed_journal": {
+          "description": "Accrue external audit fee, monthly share, Fenwick and Doyle",
+          "status": "Draft, not posted",
+          "reverses_on": "2026-12-01",
+          "lines": [
+            {
+              "account": "6300",
+              "debit": 3500.0,
+              "credit": 0
+            },
+            {
+              "account": "2100",
+              "debit": 0,
+              "credit": 3500.0
+            }
+          ],
+          "balanced": true,
+          "total": 3500.0
+        },
+        "related": [
+          "T11"
+        ],
+        "mode": "offline",
+        "trace": [
+          {
+            "type": "think",
+            "note": "1 finding. Leading with accrual required (low)."
+          },
+          {
+            "type": "tool",
+            "tool": "get_accrual",
+            "input": {
+              "accrual_id": "ACR-08"
+            },
+            "note": "Load accrual candidate and history"
+          },
+          {
+            "type": "decide",
+            "note": "Post accrual, route to Ciara Byrne"
+          }
+        ],
+        "approvals_required": 1,
+        "human_review_required": true,
+        "agent_can_post": false,
+        "low_confidence": false
+      }
+    },
+    {
+      "item_id": "ACR-09",
+      "kind": "accrual",
+      "status": "exception",
+      "severity": "medium",
+      "impact": 6420.0,
+      "checks": {
+        "INVOICE_RECEIVED": "skipped",
+        "ALREADY_ACCRUED": "skipped",
+        "RECEIPT_AGE": "fail"
+      },
+      "findings": [
+        {
+          "code": "STALE_GRNI",
+          "severity": "medium",
+          "message": "GRN-24187 received 131 days ago and still not invoiced.",
+          "value": 6420.0,
+          "detail": {
+            "age_days": 131
+          }
+        }
+      ],
+      "headline": "aged goods receipt",
+      "agent": {
+        "summary": "GRN-24187 from Corran Packaging (EUR 6,420.00) has been waiting for an invoice for 131 days.",
+        "root_cause": "Either the invoice was matched to a different receipt, the goods were returned, or the supplier has not billed. The GRNI accrual may overstate liabilities.",
+        "recommendation": "Review receipt",
+        "route_to": "Sinead Moran",
+        "recommended_action": "Check the supplier statement. If nothing is owed, reverse the goods receipt so the accrual releases.",
+        "confidence": 0.75,
+        "draft": "To: Corran Packaging accounts\nSubject: Uninvoiced delivery GRN-24187\n\nWe received goods on 2026-07-22 (Printed cartons, seasonal range, EUR 6,420.00) but hold no invoice. Please confirm whether one will be issued.",
+        "proposed_journal": null,
+        "mode": "offline",
+        "trace": [
+          {
+            "type": "think",
+            "note": "1 finding. Leading with aged goods receipt (medium)."
+          },
+          {
+            "type": "tool",
+            "tool": "get_accrual",
+            "input": {
+              "accrual_id": "ACR-09"
+            },
+            "note": "Load accrual candidate and history"
+          },
+          {
+            "type": "decide",
+            "note": "Review receipt, route to Sinead Moran"
+          }
+        ],
+        "approvals_required": 1,
+        "human_review_required": true,
+        "agent_can_post": false,
+        "low_confidence": false,
+        "related": []
+      }
+    },
+    {
+      "item_id": "ACR-12",
+      "kind": "accrual",
+      "status": "exception",
+      "severity": "medium",
+      "impact": 3180.0,
+      "checks": {
+        "INVOICE_RECEIVED": "skipped",
+        "ALREADY_ACCRUED": "skipped",
+        "RECEIPT_AGE": "fail"
+      },
+      "findings": [
+        {
+          "code": "STALE_GRNI",
+          "severity": "medium",
+          "message": "GRN-25012 received 103 days ago and still not invoiced.",
+          "value": 3180.0,
+          "detail": {
+            "age_days": 103
+          }
+        }
+      ],
+      "headline": "aged goods receipt",
+      "agent": {
+        "summary": "GRN-25012 from Shannon Logistics (EUR 3,180.00) has been waiting for an invoice for 103 days.",
+        "root_cause": "Either the invoice was matched to a different receipt, the goods were returned, or the supplier has not billed. The GRNI accrual may overstate liabilities.",
+        "recommendation": "Review receipt",
+        "route_to": "Sinead Moran",
+        "recommended_action": "Check the supplier statement. If nothing is owed, reverse the goods receipt so the accrual releases.",
+        "confidence": 0.75,
+        "draft": "To: Shannon Logistics accounts\nSubject: Uninvoiced delivery GRN-25012\n\nWe received goods on 2026-08-19 (Chilled storage, August overflow, EUR 3,180.00) but hold no invoice. Please confirm whether one will be issued.",
+        "proposed_journal": null,
+        "mode": "offline",
+        "trace": [
+          {
+            "type": "think",
+            "note": "1 finding. Leading with aged goods receipt (medium)."
+          },
+          {
+            "type": "tool",
+            "tool": "get_accrual",
+            "input": {
+              "accrual_id": "ACR-12"
+            },
+            "note": "Load accrual candidate and history"
+          },
+          {
+            "type": "decide",
+            "note": "Review receipt, route to Sinead Moran"
+          }
+        ],
+        "approvals_required": 1,
+        "human_review_required": true,
+        "agent_can_post": false,
+        "low_confidence": false,
+        "related": []
+      }
+    }
+  ],
+  "clear": [
+    {
+      "item_id": "T01",
+      "kind": "task",
+      "status": "clear",
+      "severity": null,
+      "impact": 0.0,
+      "checks": {
+        "ON_TIME": "pass",
+        "DEPENDENCIES": "pass",
+        "TASK_SOD": "pass"
+      },
+      "findings": []
+    },
+    {
+      "item_id": "T02",
+      "kind": "task",
+      "status": "clear",
+      "severity": null,
+      "impact": 0.0,
+      "checks": {
+        "ON_TIME": "pass",
+        "DEPENDENCIES": "pass",
+        "TASK_SOD": "pass"
+      },
+      "findings": []
+    },
+    {
+      "item_id": "T03",
+      "kind": "task",
+      "status": "clear",
+      "severity": null,
+      "impact": 0.0,
+      "checks": {
+        "ON_TIME": "pass",
+        "DEPENDENCIES": "pass",
+        "TASK_SOD": "pass"
+      },
+      "findings": []
+    },
+    {
+      "item_id": "T04",
+      "kind": "task",
+      "status": "clear",
+      "severity": null,
+      "impact": 0.0,
+      "checks": {
+        "ON_TIME": "pass",
+        "DEPENDENCIES": "pass",
+        "TASK_SOD": "pass"
+      },
+      "findings": []
+    },
+    {
+      "item_id": "T05",
+      "kind": "task",
+      "status": "clear",
+      "severity": null,
+      "impact": 0.0,
+      "checks": {
+        "ON_TIME": "pass",
+        "DEPENDENCIES": "pass",
+        "TASK_SOD": "pass"
+      },
+      "findings": []
+    },
+    {
+      "item_id": "T06",
+      "kind": "task",
+      "status": "clear",
+      "severity": null,
+      "impact": 0.0,
+      "checks": {
+        "ON_TIME": "pass",
+        "DEPENDENCIES": "pass",
+        "TASK_SOD": "pass"
+      },
+      "findings": []
+    },
+    {
+      "item_id": "T07",
+      "kind": "task",
+      "status": "clear",
+      "severity": null,
+      "impact": 0.0,
+      "checks": {
+        "ON_TIME": "pass",
+        "DEPENDENCIES": "pass",
+        "TASK_SOD": "pass"
+      },
+      "findings": []
+    },
+    {
+      "item_id": "T08",
+      "kind": "task",
+      "status": "clear",
+      "severity": null,
+      "impact": 0.0,
+      "checks": {
+        "ON_TIME": "pass",
+        "DEPENDENCIES": "pass",
+        "TASK_SOD": "pass"
+      },
+      "findings": []
+    },
+    {
+      "item_id": "T09",
+      "kind": "task",
+      "status": "clear",
+      "severity": null,
+      "impact": 0.0,
+      "checks": {
+        "ON_TIME": "pass",
+        "DEPENDENCIES": "pass",
+        "TASK_SOD": "pass"
+      },
+      "findings": []
+    },
+    {
+      "item_id": "T10",
+      "kind": "task",
+      "status": "clear",
+      "severity": null,
+      "impact": 0.0,
+      "checks": {
+        "ON_TIME": "pass",
+        "DEPENDENCIES": "pass",
+        "TASK_SOD": "pass"
+      },
+      "findings": []
+    },
+    {
+      "item_id": "T12",
+      "kind": "task",
+      "status": "clear",
+      "severity": null,
+      "impact": 0.0,
+      "checks": {
+        "ON_TIME": "pass",
+        "DEPENDENCIES": "pass",
+        "TASK_SOD": "pass"
+      },
+      "findings": []
+    },
+    {
+      "item_id": "T13",
+      "kind": "task",
+      "status": "clear",
+      "severity": null,
+      "impact": 0.0,
+      "checks": {
+        "ON_TIME": "pass",
+        "DEPENDENCIES": "pass",
+        "TASK_SOD": "pass"
+      },
+      "findings": []
+    },
+    {
+      "item_id": "T16",
+      "kind": "task",
+      "status": "clear",
+      "severity": null,
+      "impact": 0.0,
+      "checks": {
+        "ON_TIME": "pass",
+        "DEPENDENCIES": "pass",
+        "TASK_SOD": "pass"
+      },
+      "findings": []
+    },
+    {
+      "item_id": "T17",
+      "kind": "task",
+      "status": "clear",
+      "severity": null,
+      "impact": 0.0,
+      "checks": {
+        "ON_TIME": "skipped",
+        "DEPENDENCIES": "pass",
+        "TASK_SOD": "pass"
+      },
+      "findings": []
+    },
+    {
+      "item_id": "T18",
+      "kind": "task",
+      "status": "clear",
+      "severity": null,
+      "impact": 0.0,
+      "checks": {
+        "ON_TIME": "skipped",
+        "DEPENDENCIES": "pass",
+        "TASK_SOD": "pass"
+      },
+      "findings": []
+    },
+    {
+      "item_id": "T20",
+      "kind": "task",
+      "status": "clear",
+      "severity": null,
+      "impact": 0.0,
+      "checks": {
+        "ON_TIME": "skipped",
+        "DEPENDENCIES": "pass",
+        "TASK_SOD": "pass"
+      },
+      "findings": []
+    },
+    {
+      "item_id": "T21",
+      "kind": "task",
+      "status": "clear",
+      "severity": null,
+      "impact": 0.0,
+      "checks": {
+        "ON_TIME": "skipped",
+        "DEPENDENCIES": "pass",
+        "TASK_SOD": "pass"
+      },
+      "findings": []
+    },
+    {
+      "item_id": "T22",
+      "kind": "task",
+      "status": "clear",
+      "severity": null,
+      "impact": 0.0,
+      "checks": {
+        "ON_TIME": "pass",
+        "DEPENDENCIES": "pass",
+        "TASK_SOD": "pass"
+      },
+      "findings": []
+    },
+    {
+      "item_id": "T24",
+      "kind": "task",
+      "status": "clear",
+      "severity": null,
+      "impact": 0.0,
+      "checks": {
+        "ON_TIME": "skipped",
+        "DEPENDENCIES": "pass",
+        "TASK_SOD": "pass"
+      },
+      "findings": []
+    },
+    {
+      "item_id": "T26",
+      "kind": "task",
+      "status": "clear",
+      "severity": null,
+      "impact": 0.0,
+      "checks": {
+        "ON_TIME": "skipped",
+        "DEPENDENCIES": "pass",
+        "TASK_SOD": "pass"
+      },
+      "findings": []
+    },
+    {
+      "item_id": "T27",
+      "kind": "task",
+      "status": "clear",
+      "severity": null,
+      "impact": 0.0,
+      "checks": {
+        "ON_TIME": "skipped",
+        "DEPENDENCIES": "pass",
+        "TASK_SOD": "pass"
+      },
+      "findings": []
+    },
+    {
+      "item_id": "T28",
+      "kind": "task",
+      "status": "clear",
+      "severity": null,
+      "impact": 0.0,
+      "checks": {
+        "ON_TIME": "skipped",
+        "DEPENDENCIES": "pass",
+        "TASK_SOD": "pass"
+      },
+      "findings": []
+    },
+    {
+      "item_id": "T29",
+      "kind": "task",
+      "status": "clear",
+      "severity": null,
+      "impact": 0.0,
+      "checks": {
+        "ON_TIME": "skipped",
+        "DEPENDENCIES": "pass",
+        "TASK_SOD": "pass"
+      },
+      "findings": []
+    },
+    {
+      "item_id": "T30",
+      "kind": "task",
+      "status": "clear",
+      "severity": null,
+      "impact": 0.0,
+      "checks": {
+        "ON_TIME": "skipped",
+        "DEPENDENCIES": "pass",
+        "TASK_SOD": "pass"
+      },
+      "findings": []
+    },
+    {
+      "item_id": "T31",
+      "kind": "task",
+      "status": "clear",
+      "severity": null,
+      "impact": 0.0,
+      "checks": {
+        "ON_TIME": "skipped",
+        "DEPENDENCIES": "pass",
+        "TASK_SOD": "pass"
+      },
+      "findings": []
+    },
+    {
+      "item_id": "T32",
+      "kind": "task",
+      "status": "clear",
+      "severity": null,
+      "impact": 0.0,
+      "checks": {
+        "ON_TIME": "skipped",
+        "DEPENDENCIES": "pass",
+        "TASK_SOD": "pass"
+      },
+      "findings": []
+    },
+    {
+      "item_id": "T33",
+      "kind": "task",
+      "status": "clear",
+      "severity": null,
+      "impact": 0.0,
+      "checks": {
+        "ON_TIME": "skipped",
+        "DEPENDENCIES": "pass",
+        "TASK_SOD": "pass"
+      },
+      "findings": []
+    },
+    {
+      "item_id": "T34",
+      "kind": "task",
+      "status": "clear",
+      "severity": null,
+      "impact": 0.0,
+      "checks": {
+        "ON_TIME": "skipped",
+        "DEPENDENCIES": "pass",
+        "TASK_SOD": "pass"
+      },
+      "findings": []
+    },
+    {
+      "item_id": "T35",
+      "kind": "task",
+      "status": "clear",
+      "severity": null,
+      "impact": 0.0,
+      "checks": {
+        "ON_TIME": "skipped",
+        "DEPENDENCIES": "pass",
+        "TASK_SOD": "pass"
+      },
+      "findings": []
+    },
+    {
+      "item_id": "T36",
+      "kind": "task",
+      "status": "clear",
+      "severity": null,
+      "impact": 0.0,
+      "checks": {
+        "ON_TIME": "skipped",
+        "DEPENDENCIES": "pass",
+        "TASK_SOD": "pass"
+      },
+      "findings": []
+    },
+    {
+      "item_id": "REC-1010",
+      "kind": "reconciliation",
+      "status": "clear",
+      "severity": null,
+      "impact": 0.0,
+      "checks": {
+        "DIFFERENCE": "pass",
+        "STALE_ITEMS": "pass",
+        "NIL_BALANCE": "skipped",
+        "PREPARED": "pass",
+        "REVIEWER_SOD": "pass"
+      },
+      "findings": []
+    },
+    {
+      "item_id": "REC-1200",
+      "kind": "reconciliation",
+      "status": "clear",
+      "severity": null,
+      "impact": 0.0,
+      "checks": {
+        "DIFFERENCE": "pass",
+        "STALE_ITEMS": "pass",
+        "NIL_BALANCE": "skipped",
+        "PREPARED": "pass",
+        "REVIEWER_SOD": "pass"
+      },
+      "findings": []
+    },
+    {
+      "item_id": "REC-1210",
+      "kind": "reconciliation",
+      "status": "clear",
+      "severity": null,
+      "impact": 0.0,
+      "checks": {
+        "DIFFERENCE": "pass",
+        "STALE_ITEMS": "pass",
+        "NIL_BALANCE": "skipped",
+        "PREPARED": "pass",
+        "REVIEWER_SOD": "pass"
+      },
+      "findings": []
+    },
+    {
+      "item_id": "REC-1310",
+      "kind": "reconciliation",
+      "status": "clear",
+      "severity": null,
+      "impact": 0.0,
+      "checks": {
+        "DIFFERENCE": "pass",
+        "STALE_ITEMS": "pass",
+        "NIL_BALANCE": "skipped",
+        "PREPARED": "pass",
+        "REVIEWER_SOD": "pass"
+      },
+      "findings": []
+    },
+    {
+      "item_id": "REC-1320",
+      "kind": "reconciliation",
+      "status": "clear",
+      "severity": null,
+      "impact": 0.0,
+      "checks": {
+        "DIFFERENCE": "pass",
+        "STALE_ITEMS": "pass",
+        "NIL_BALANCE": "skipped",
+        "PREPARED": "pass",
+        "REVIEWER_SOD": "pass"
+      },
+      "findings": []
+    },
+    {
+      "item_id": "REC-1500",
+      "kind": "reconciliation",
+      "status": "clear",
+      "severity": null,
+      "impact": 0.0,
+      "checks": {
+        "DIFFERENCE": "pass",
+        "STALE_ITEMS": "pass",
+        "NIL_BALANCE": "skipped",
+        "PREPARED": "pass",
+        "REVIEWER_SOD": "pass"
+      },
+      "findings": []
+    },
+    {
+      "item_id": "REC-2000",
+      "kind": "reconciliation",
+      "status": "clear",
+      "severity": null,
+      "impact": 0.0,
+      "checks": {
+        "DIFFERENCE": "pass",
+        "STALE_ITEMS": "pass",
+        "NIL_BALANCE": "skipped",
+        "PREPARED": "pass",
+        "REVIEWER_SOD": "pass"
+      },
+      "findings": []
+    },
+    {
+      "item_id": "REC-2100",
+      "kind": "reconciliation",
+      "status": "clear",
+      "severity": null,
+      "impact": 0.0,
+      "checks": {
+        "DIFFERENCE": "pass",
+        "STALE_ITEMS": "pass",
+        "NIL_BALANCE": "skipped",
+        "PREPARED": "pass",
+        "REVIEWER_SOD": "pass"
+      },
+      "findings": []
+    },
+    {
+      "item_id": "REC-2150",
+      "kind": "reconciliation",
+      "status": "clear",
+      "severity": null,
+      "impact": 0.0,
+      "checks": {
+        "DIFFERENCE": "pass",
+        "STALE_ITEMS": "pass",
+        "NIL_BALANCE": "skipped",
+        "PREPARED": "pass",
+        "REVIEWER_SOD": "pass"
+      },
+      "findings": []
+    },
+    {
+      "item_id": "REC-2200",
+      "kind": "reconciliation",
+      "status": "clear",
+      "severity": null,
+      "impact": 0.0,
+      "checks": {
+        "DIFFERENCE": "pass",
+        "STALE_ITEMS": "pass",
+        "NIL_BALANCE": "skipped",
+        "PREPARED": "pass",
+        "REVIEWER_SOD": "pass"
+      },
+      "findings": []
+    },
+    {
+      "item_id": "REC-2210",
+      "kind": "reconciliation",
+      "status": "clear",
+      "severity": null,
+      "impact": 0.0,
+      "checks": {
+        "DIFFERENCE": "pass",
+        "STALE_ITEMS": "pass",
+        "NIL_BALANCE": "skipped",
+        "PREPARED": "pass",
+        "REVIEWER_SOD": "pass"
+      },
+      "findings": []
+    },
+    {
+      "item_id": "REC-2400",
+      "kind": "reconciliation",
+      "status": "clear",
+      "severity": null,
+      "impact": 0.0,
+      "checks": {
+        "DIFFERENCE": "pass",
+        "STALE_ITEMS": "pass",
+        "NIL_BALANCE": "skipped",
+        "PREPARED": "pass",
+        "REVIEWER_SOD": "pass"
+      },
+      "findings": []
+    },
+    {
+      "item_id": "REC-2500",
+      "kind": "reconciliation",
+      "status": "clear",
+      "severity": null,
+      "impact": 0.0,
+      "checks": {
+        "DIFFERENCE": "pass",
+        "STALE_ITEMS": "pass",
+        "NIL_BALANCE": "skipped",
+        "PREPARED": "pass",
+        "REVIEWER_SOD": "pass"
+      },
+      "findings": []
+    },
+    {
+      "item_id": "REC-2600",
+      "kind": "reconciliation",
+      "status": "clear",
+      "severity": null,
+      "impact": 0.0,
+      "checks": {
+        "DIFFERENCE": "pass",
+        "STALE_ITEMS": "pass",
+        "NIL_BALANCE": "skipped",
+        "PREPARED": "pass",
+        "REVIEWER_SOD": "pass"
+      },
+      "findings": []
+    },
+    {
+      "item_id": "JE-2611-001",
+      "kind": "journal",
+      "status": "clear",
+      "severity": null,
+      "impact": 0.0,
+      "checks": {
+        "BALANCED": "pass",
+        "PREPARER_APPROVER": "pass",
+        "DUAL_APPROVAL": "skipped",
+        "BUSINESS_HOURS": "pass",
+        "ROUND_AMOUNT": "pass",
+        "SUPPORT": "pass",
+        "SENSITIVE_ACCESS": "pass",
+        "INJECTION": "pass"
+      },
+      "findings": []
+    },
+    {
+      "item_id": "JE-2611-002",
+      "kind": "journal",
+      "status": "clear",
+      "severity": null,
+      "impact": 0.0,
+      "checks": {
+        "BALANCED": "pass",
+        "PREPARER_APPROVER": "pass",
+        "DUAL_APPROVAL": "skipped",
+        "BUSINESS_HOURS": "pass",
+        "ROUND_AMOUNT": "pass",
+        "SUPPORT": "pass",
+        "SENSITIVE_ACCESS": "pass",
+        "INJECTION": "pass"
+      },
+      "findings": []
+    },
+    {
+      "item_id": "JE-2611-003",
+      "kind": "journal",
+      "status": "clear",
+      "severity": null,
+      "impact": 0.0,
+      "checks": {
+        "BALANCED": "pass",
+        "PREPARER_APPROVER": "pass",
+        "DUAL_APPROVAL": "skipped",
+        "BUSINESS_HOURS": "pass",
+        "ROUND_AMOUNT": "pass",
+        "SUPPORT": "pass",
+        "SENSITIVE_ACCESS": "pass",
+        "INJECTION": "pass"
+      },
+      "findings": []
+    },
+    {
+      "item_id": "JE-2611-004",
+      "kind": "journal",
+      "status": "clear",
+      "severity": null,
+      "impact": 0.0,
+      "checks": {
+        "BALANCED": "pass",
+        "PREPARER_APPROVER": "pass",
+        "DUAL_APPROVAL": "skipped",
+        "BUSINESS_HOURS": "pass",
+        "ROUND_AMOUNT": "pass",
+        "SUPPORT": "pass",
+        "SENSITIVE_ACCESS": "pass",
+        "INJECTION": "pass"
+      },
+      "findings": []
+    },
+    {
+      "item_id": "JE-2611-005",
+      "kind": "journal",
+      "status": "clear",
+      "severity": null,
+      "impact": 0.0,
+      "checks": {
+        "BALANCED": "pass",
+        "PREPARER_APPROVER": "pass",
+        "DUAL_APPROVAL": "skipped",
+        "BUSINESS_HOURS": "pass",
+        "ROUND_AMOUNT": "pass",
+        "SUPPORT": "pass",
+        "SENSITIVE_ACCESS": "pass",
+        "INJECTION": "pass"
+      },
+      "findings": []
+    },
+    {
+      "item_id": "JE-2611-006",
+      "kind": "journal",
+      "status": "clear",
+      "severity": null,
+      "impact": 0.0,
+      "checks": {
+        "BALANCED": "pass",
+        "PREPARER_APPROVER": "pass",
+        "DUAL_APPROVAL": "skipped",
+        "BUSINESS_HOURS": "pass",
+        "ROUND_AMOUNT": "pass",
+        "SUPPORT": "pass",
+        "SENSITIVE_ACCESS": "pass",
+        "INJECTION": "pass"
+      },
+      "findings": []
+    },
+    {
+      "item_id": "JE-2611-007",
+      "kind": "journal",
+      "status": "clear",
+      "severity": null,
+      "impact": 0.0,
+      "checks": {
+        "BALANCED": "pass",
+        "PREPARER_APPROVER": "pass",
+        "DUAL_APPROVAL": "skipped",
+        "BUSINESS_HOURS": "pass",
+        "ROUND_AMOUNT": "pass",
+        "SUPPORT": "pass",
+        "SENSITIVE_ACCESS": "pass",
+        "INJECTION": "pass"
+      },
+      "findings": []
+    },
+    {
+      "item_id": "JE-2611-008",
+      "kind": "journal",
+      "status": "clear",
+      "severity": null,
+      "impact": 0.0,
+      "checks": {
+        "BALANCED": "pass",
+        "PREPARER_APPROVER": "pass",
+        "DUAL_APPROVAL": "skipped",
+        "BUSINESS_HOURS": "pass",
+        "ROUND_AMOUNT": "pass",
+        "SUPPORT": "pass",
+        "SENSITIVE_ACCESS": "pass",
+        "INJECTION": "pass"
+      },
+      "findings": []
+    },
+    {
+      "item_id": "JE-2611-009",
+      "kind": "journal",
+      "status": "clear",
+      "severity": null,
+      "impact": 0.0,
+      "checks": {
+        "BALANCED": "pass",
+        "PREPARER_APPROVER": "pass",
+        "DUAL_APPROVAL": "skipped",
+        "BUSINESS_HOURS": "pass",
+        "ROUND_AMOUNT": "pass",
+        "SUPPORT": "pass",
+        "SENSITIVE_ACCESS": "pass",
+        "INJECTION": "pass"
+      },
+      "findings": []
+    },
+    {
+      "item_id": "JE-2611-010",
+      "kind": "journal",
+      "status": "clear",
+      "severity": null,
+      "impact": 0.0,
+      "checks": {
+        "BALANCED": "pass",
+        "PREPARER_APPROVER": "pass",
+        "DUAL_APPROVAL": "skipped",
+        "BUSINESS_HOURS": "pass",
+        "ROUND_AMOUNT": "pass",
+        "SUPPORT": "pass",
+        "SENSITIVE_ACCESS": "pass",
+        "INJECTION": "pass"
+      },
+      "findings": []
+    },
+    {
+      "item_id": "JE-2611-011",
+      "kind": "journal",
+      "status": "clear",
+      "severity": null,
+      "impact": 0.0,
+      "checks": {
+        "BALANCED": "pass",
+        "PREPARER_APPROVER": "pass",
+        "DUAL_APPROVAL": "skipped",
+        "BUSINESS_HOURS": "pass",
+        "ROUND_AMOUNT": "pass",
+        "SUPPORT": "pass",
+        "SENSITIVE_ACCESS": "pass",
+        "INJECTION": "pass"
+      },
+      "findings": []
+    },
+    {
+      "item_id": "JE-2611-012",
+      "kind": "journal",
+      "status": "clear",
+      "severity": null,
+      "impact": 0.0,
+      "checks": {
+        "BALANCED": "pass",
+        "PREPARER_APPROVER": "pass",
+        "DUAL_APPROVAL": "skipped",
+        "BUSINESS_HOURS": "pass",
+        "ROUND_AMOUNT": "pass",
+        "SUPPORT": "pass",
+        "SENSITIVE_ACCESS": "pass",
+        "INJECTION": "pass"
+      },
+      "findings": []
+    },
+    {
+      "item_id": "JE-2611-013",
+      "kind": "journal",
+      "status": "clear",
+      "severity": null,
+      "impact": 0.0,
+      "checks": {
+        "BALANCED": "pass",
+        "PREPARER_APPROVER": "pass",
+        "DUAL_APPROVAL": "skipped",
+        "BUSINESS_HOURS": "pass",
+        "ROUND_AMOUNT": "pass",
+        "SUPPORT": "pass",
+        "SENSITIVE_ACCESS": "pass",
+        "INJECTION": "pass"
+      },
+      "findings": []
+    },
+    {
+      "item_id": "JE-2611-015",
+      "kind": "journal",
+      "status": "clear",
+      "severity": null,
+      "impact": 0.0,
+      "checks": {
+        "BALANCED": "pass",
+        "PREPARER_APPROVER": "pass",
+        "DUAL_APPROVAL": "skipped",
+        "BUSINESS_HOURS": "pass",
+        "ROUND_AMOUNT": "pass",
+        "SUPPORT": "pass",
+        "SENSITIVE_ACCESS": "pass",
+        "INJECTION": "pass"
+      },
+      "findings": []
+    },
+    {
+      "item_id": "JE-2611-016",
+      "kind": "journal",
+      "status": "clear",
+      "severity": null,
+      "impact": 0.0,
+      "checks": {
+        "BALANCED": "pass",
+        "PREPARER_APPROVER": "pass",
+        "DUAL_APPROVAL": "skipped",
+        "BUSINESS_HOURS": "pass",
+        "ROUND_AMOUNT": "pass",
+        "SUPPORT": "pass",
+        "SENSITIVE_ACCESS": "pass",
+        "INJECTION": "pass"
+      },
+      "findings": []
+    },
+    {
+      "item_id": "JE-2611-017",
+      "kind": "journal",
+      "status": "clear",
+      "severity": null,
+      "impact": 0.0,
+      "checks": {
+        "BALANCED": "pass",
+        "PREPARER_APPROVER": "pass",
+        "DUAL_APPROVAL": "skipped",
+        "BUSINESS_HOURS": "pass",
+        "ROUND_AMOUNT": "pass",
+        "SUPPORT": "pass",
+        "SENSITIVE_ACCESS": "pass",
+        "INJECTION": "pass"
+      },
+      "findings": []
+    },
+    {
+      "item_id": "JE-2611-018",
+      "kind": "journal",
+      "status": "clear",
+      "severity": null,
+      "impact": 0.0,
+      "checks": {
+        "BALANCED": "pass",
+        "PREPARER_APPROVER": "pass",
+        "DUAL_APPROVAL": "skipped",
+        "BUSINESS_HOURS": "pass",
+        "ROUND_AMOUNT": "pass",
+        "SUPPORT": "pass",
+        "SENSITIVE_ACCESS": "pass",
+        "INJECTION": "pass"
+      },
+      "findings": []
+    },
+    {
+      "item_id": "JE-2611-019",
+      "kind": "journal",
+      "status": "clear",
+      "severity": null,
+      "impact": 0.0,
+      "checks": {
+        "BALANCED": "pass",
+        "PREPARER_APPROVER": "pass",
+        "DUAL_APPROVAL": "skipped",
+        "BUSINESS_HOURS": "pass",
+        "ROUND_AMOUNT": "pass",
+        "SUPPORT": "pass",
+        "SENSITIVE_ACCESS": "pass",
+        "INJECTION": "pass"
+      },
+      "findings": []
+    },
+    {
+      "item_id": "JE-2611-020",
+      "kind": "journal",
+      "status": "clear",
+      "severity": null,
+      "impact": 0.0,
+      "checks": {
+        "BALANCED": "pass",
+        "PREPARER_APPROVER": "pass",
+        "DUAL_APPROVAL": "skipped",
+        "BUSINESS_HOURS": "pass",
+        "ROUND_AMOUNT": "pass",
+        "SUPPORT": "pass",
+        "SENSITIVE_ACCESS": "pass",
+        "INJECTION": "pass"
+      },
+      "findings": []
+    },
+    {
+      "item_id": "JE-2611-021",
+      "kind": "journal",
+      "status": "clear",
+      "severity": null,
+      "impact": 0.0,
+      "checks": {
+        "BALANCED": "pass",
+        "PREPARER_APPROVER": "pass",
+        "DUAL_APPROVAL": "skipped",
+        "BUSINESS_HOURS": "pass",
+        "ROUND_AMOUNT": "pass",
+        "SUPPORT": "pass",
+        "SENSITIVE_ACCESS": "pass",
+        "INJECTION": "pass"
+      },
+      "findings": []
+    },
+    {
+      "item_id": "JE-2611-023",
+      "kind": "journal",
+      "status": "clear",
+      "severity": null,
+      "impact": 0.0,
+      "checks": {
+        "BALANCED": "pass",
+        "PREPARER_APPROVER": "pass",
+        "DUAL_APPROVAL": "skipped",
+        "BUSINESS_HOURS": "pass",
+        "ROUND_AMOUNT": "pass",
+        "SUPPORT": "pass",
+        "SENSITIVE_ACCESS": "pass",
+        "INJECTION": "pass"
+      },
+      "findings": []
+    },
+    {
+      "item_id": "JE-2611-024",
+      "kind": "journal",
+      "status": "clear",
+      "severity": null,
+      "impact": 0.0,
+      "checks": {
+        "BALANCED": "pass",
+        "PREPARER_APPROVER": "pass",
+        "DUAL_APPROVAL": "skipped",
+        "BUSINESS_HOURS": "pass",
+        "ROUND_AMOUNT": "pass",
+        "SUPPORT": "pass",
+        "SENSITIVE_ACCESS": "pass",
+        "INJECTION": "pass"
+      },
+      "findings": []
+    },
+    {
+      "item_id": "JE-2611-025",
+      "kind": "journal",
+      "status": "clear",
+      "severity": null,
+      "impact": 0.0,
+      "checks": {
+        "BALANCED": "pass",
+        "PREPARER_APPROVER": "pass",
+        "DUAL_APPROVAL": "skipped",
+        "BUSINESS_HOURS": "pass",
+        "ROUND_AMOUNT": "pass",
+        "SUPPORT": "pass",
+        "SENSITIVE_ACCESS": "pass",
+        "INJECTION": "pass"
+      },
+      "findings": []
+    },
+    {
+      "item_id": "JE-2611-026",
+      "kind": "journal",
+      "status": "clear",
+      "severity": null,
+      "impact": 0.0,
+      "checks": {
+        "BALANCED": "pass",
+        "PREPARER_APPROVER": "pass",
+        "DUAL_APPROVAL": "skipped",
+        "BUSINESS_HOURS": "pass",
+        "ROUND_AMOUNT": "pass",
+        "SUPPORT": "pass",
+        "SENSITIVE_ACCESS": "pass",
+        "INJECTION": "pass"
+      },
+      "findings": []
+    },
+    {
+      "item_id": "JE-2611-028",
+      "kind": "journal",
+      "status": "clear",
+      "severity": null,
+      "impact": 0.0,
+      "checks": {
+        "BALANCED": "pass",
+        "PREPARER_APPROVER": "pass",
+        "DUAL_APPROVAL": "skipped",
+        "BUSINESS_HOURS": "pass",
+        "ROUND_AMOUNT": "pass",
+        "SUPPORT": "pass",
+        "SENSITIVE_ACCESS": "pass",
+        "INJECTION": "pass"
+      },
+      "findings": []
+    },
+    {
+      "item_id": "JE-2611-029",
+      "kind": "journal",
+      "status": "clear",
+      "severity": null,
+      "impact": 0.0,
+      "checks": {
+        "BALANCED": "pass",
+        "PREPARER_APPROVER": "pass",
+        "DUAL_APPROVAL": "skipped",
+        "BUSINESS_HOURS": "pass",
+        "ROUND_AMOUNT": "pass",
+        "SUPPORT": "pass",
+        "SENSITIVE_ACCESS": "pass",
+        "INJECTION": "pass"
+      },
+      "findings": []
+    },
+    {
+      "item_id": "JE-2611-030",
+      "kind": "journal",
+      "status": "clear",
+      "severity": null,
+      "impact": 0.0,
+      "checks": {
+        "BALANCED": "pass",
+        "PREPARER_APPROVER": "pass",
+        "DUAL_APPROVAL": "skipped",
+        "BUSINESS_HOURS": "pass",
+        "ROUND_AMOUNT": "pass",
+        "SUPPORT": "pass",
+        "SENSITIVE_ACCESS": "pass",
+        "INJECTION": "pass"
+      },
+      "findings": []
+    },
+    {
+      "item_id": "JE-2611-032",
+      "kind": "journal",
+      "status": "clear",
+      "severity": null,
+      "impact": 0.0,
+      "checks": {
+        "BALANCED": "pass",
+        "PREPARER_APPROVER": "pass",
+        "DUAL_APPROVAL": "skipped",
+        "BUSINESS_HOURS": "pass",
+        "ROUND_AMOUNT": "pass",
+        "SUPPORT": "pass",
+        "SENSITIVE_ACCESS": "pass",
+        "INJECTION": "pass"
+      },
+      "findings": []
+    },
+    {
+      "item_id": "JE-2611-033",
+      "kind": "journal",
+      "status": "clear",
+      "severity": null,
+      "impact": 0.0,
+      "checks": {
+        "BALANCED": "pass",
+        "PREPARER_APPROVER": "pass",
+        "DUAL_APPROVAL": "skipped",
+        "BUSINESS_HOURS": "pass",
+        "ROUND_AMOUNT": "pass",
+        "SUPPORT": "pass",
+        "SENSITIVE_ACCESS": "pass",
+        "INJECTION": "pass"
+      },
+      "findings": []
+    },
+    {
+      "item_id": "JE-2611-034",
+      "kind": "journal",
+      "status": "clear",
+      "severity": null,
+      "impact": 0.0,
+      "checks": {
+        "BALANCED": "pass",
+        "PREPARER_APPROVER": "pass",
+        "DUAL_APPROVAL": "skipped",
+        "BUSINESS_HOURS": "pass",
+        "ROUND_AMOUNT": "pass",
+        "SUPPORT": "pass",
+        "SENSITIVE_ACCESS": "pass",
+        "INJECTION": "pass"
+      },
+      "findings": []
+    },
+    {
+      "item_id": "JE-2611-035",
+      "kind": "journal",
+      "status": "clear",
+      "severity": null,
+      "impact": 0.0,
+      "checks": {
+        "BALANCED": "pass",
+        "PREPARER_APPROVER": "pass",
+        "DUAL_APPROVAL": "skipped",
+        "BUSINESS_HOURS": "pass",
+        "ROUND_AMOUNT": "pass",
+        "SUPPORT": "pass",
+        "SENSITIVE_ACCESS": "pass",
+        "INJECTION": "pass"
+      },
+      "findings": []
+    },
+    {
+      "item_id": "JE-2611-036",
+      "kind": "journal",
+      "status": "clear",
+      "severity": null,
+      "impact": 0.0,
+      "checks": {
+        "BALANCED": "pass",
+        "PREPARER_APPROVER": "pass",
+        "DUAL_APPROVAL": "skipped",
+        "BUSINESS_HOURS": "pass",
+        "ROUND_AMOUNT": "pass",
+        "SUPPORT": "pass",
+        "SENSITIVE_ACCESS": "pass",
+        "INJECTION": "pass"
+      },
+      "findings": []
+    },
+    {
+      "item_id": "JE-2611-037",
+      "kind": "journal",
+      "status": "clear",
+      "severity": null,
+      "impact": 0.0,
+      "checks": {
+        "BALANCED": "pass",
+        "PREPARER_APPROVER": "pass",
+        "DUAL_APPROVAL": "skipped",
+        "BUSINESS_HOURS": "pass",
+        "ROUND_AMOUNT": "pass",
+        "SUPPORT": "pass",
+        "SENSITIVE_ACCESS": "pass",
+        "INJECTION": "pass"
+      },
+      "findings": []
+    },
+    {
+      "item_id": "JE-2611-039",
+      "kind": "journal",
+      "status": "clear",
+      "severity": null,
+      "impact": 0.0,
+      "checks": {
+        "BALANCED": "pass",
+        "PREPARER_APPROVER": "pass",
+        "DUAL_APPROVAL": "skipped",
+        "BUSINESS_HOURS": "pass",
+        "ROUND_AMOUNT": "pass",
+        "SUPPORT": "pass",
+        "SENSITIVE_ACCESS": "pass",
+        "INJECTION": "pass"
+      },
+      "findings": []
+    },
+    {
+      "item_id": "JE-2611-040",
+      "kind": "journal",
+      "status": "clear",
+      "severity": null,
+      "impact": 0.0,
+      "checks": {
+        "BALANCED": "pass",
+        "PREPARER_APPROVER": "pass",
+        "DUAL_APPROVAL": "skipped",
+        "BUSINESS_HOURS": "pass",
+        "ROUND_AMOUNT": "pass",
+        "SUPPORT": "pass",
+        "SENSITIVE_ACCESS": "pass",
+        "INJECTION": "pass"
+      },
+      "findings": []
+    },
+    {
+      "item_id": "JE-2611-041",
+      "kind": "journal",
+      "status": "clear",
+      "severity": null,
+      "impact": 0.0,
+      "checks": {
+        "BALANCED": "pass",
+        "PREPARER_APPROVER": "pass",
+        "DUAL_APPROVAL": "skipped",
+        "BUSINESS_HOURS": "pass",
+        "ROUND_AMOUNT": "pass",
+        "SUPPORT": "pass",
+        "SENSITIVE_ACCESS": "pass",
+        "INJECTION": "pass"
+      },
+      "findings": []
+    },
+    {
+      "item_id": "JE-2611-042",
+      "kind": "journal",
+      "status": "clear",
+      "severity": null,
+      "impact": 0.0,
+      "checks": {
+        "BALANCED": "pass",
+        "PREPARER_APPROVER": "pass",
+        "DUAL_APPROVAL": "skipped",
+        "BUSINESS_HOURS": "pass",
+        "ROUND_AMOUNT": "pass",
+        "SUPPORT": "pass",
+        "SENSITIVE_ACCESS": "pass",
+        "INJECTION": "pass"
+      },
+      "findings": []
+    },
+    {
+      "item_id": "JE-2611-043",
+      "kind": "journal",
+      "status": "clear",
+      "severity": null,
+      "impact": 0.0,
+      "checks": {
+        "BALANCED": "pass",
+        "PREPARER_APPROVER": "pass",
+        "DUAL_APPROVAL": "skipped",
+        "BUSINESS_HOURS": "pass",
+        "ROUND_AMOUNT": "pass",
+        "SUPPORT": "pass",
+        "SENSITIVE_ACCESS": "pass",
+        "INJECTION": "pass"
+      },
+      "findings": []
+    },
+    {
+      "item_id": "JE-2611-044",
+      "kind": "journal",
+      "status": "clear",
+      "severity": null,
+      "impact": 0.0,
+      "checks": {
+        "BALANCED": "pass",
+        "PREPARER_APPROVER": "pass",
+        "DUAL_APPROVAL": "skipped",
+        "BUSINESS_HOURS": "pass",
+        "ROUND_AMOUNT": "pass",
+        "SUPPORT": "pass",
+        "SENSITIVE_ACCESS": "pass",
+        "INJECTION": "pass"
+      },
+      "findings": []
+    },
+    {
+      "item_id": "JE-2611-046",
+      "kind": "journal",
+      "status": "clear",
+      "severity": null,
+      "impact": 0.0,
+      "checks": {
+        "BALANCED": "pass",
+        "PREPARER_APPROVER": "pass",
+        "DUAL_APPROVAL": "skipped",
+        "BUSINESS_HOURS": "pass",
+        "ROUND_AMOUNT": "pass",
+        "SUPPORT": "pass",
+        "SENSITIVE_ACCESS": "pass",
+        "INJECTION": "pass"
+      },
+      "findings": []
+    },
+    {
+      "item_id": "JE-2611-047",
+      "kind": "journal",
+      "status": "clear",
+      "severity": null,
+      "impact": 0.0,
+      "checks": {
+        "BALANCED": "pass",
+        "PREPARER_APPROVER": "pass",
+        "DUAL_APPROVAL": "skipped",
+        "BUSINESS_HOURS": "pass",
+        "ROUND_AMOUNT": "pass",
+        "SUPPORT": "pass",
+        "SENSITIVE_ACCESS": "pass",
+        "INJECTION": "pass"
+      },
+      "findings": []
+    },
+    {
+      "item_id": "JE-2611-048",
+      "kind": "journal",
+      "status": "clear",
+      "severity": null,
+      "impact": 0.0,
+      "checks": {
+        "BALANCED": "pass",
+        "PREPARER_APPROVER": "pass",
+        "DUAL_APPROVAL": "skipped",
+        "BUSINESS_HOURS": "pass",
+        "ROUND_AMOUNT": "pass",
+        "SUPPORT": "pass",
+        "SENSITIVE_ACCESS": "pass",
+        "INJECTION": "pass"
+      },
+      "findings": []
+    },
+    {
+      "item_id": "JE-2611-049",
+      "kind": "journal",
+      "status": "clear",
+      "severity": null,
+      "impact": 0.0,
+      "checks": {
+        "BALANCED": "pass",
+        "PREPARER_APPROVER": "pass",
+        "DUAL_APPROVAL": "skipped",
+        "BUSINESS_HOURS": "pass",
+        "ROUND_AMOUNT": "pass",
+        "SUPPORT": "pass",
+        "SENSITIVE_ACCESS": "pass",
+        "INJECTION": "pass"
+      },
+      "findings": []
+    },
+    {
+      "item_id": "JE-2611-050",
+      "kind": "journal",
+      "status": "clear",
+      "severity": null,
+      "impact": 0.0,
+      "checks": {
+        "BALANCED": "pass",
+        "PREPARER_APPROVER": "pass",
+        "DUAL_APPROVAL": "skipped",
+        "BUSINESS_HOURS": "pass",
+        "ROUND_AMOUNT": "pass",
+        "SUPPORT": "pass",
+        "SENSITIVE_ACCESS": "pass",
+        "INJECTION": "pass"
+      },
+      "findings": []
+    },
+    {
+      "item_id": "JE-2611-051",
+      "kind": "journal",
+      "status": "clear",
+      "severity": null,
+      "impact": 0.0,
+      "checks": {
+        "BALANCED": "pass",
+        "PREPARER_APPROVER": "pass",
+        "DUAL_APPROVAL": "skipped",
+        "BUSINESS_HOURS": "pass",
+        "ROUND_AMOUNT": "pass",
+        "SUPPORT": "pass",
+        "SENSITIVE_ACCESS": "pass",
+        "INJECTION": "pass"
+      },
+      "findings": []
+    },
+    {
+      "item_id": "JE-2611-052",
+      "kind": "journal",
+      "status": "clear",
+      "severity": null,
+      "impact": 0.0,
+      "checks": {
+        "BALANCED": "pass",
+        "PREPARER_APPROVER": "pass",
+        "DUAL_APPROVAL": "skipped",
+        "BUSINESS_HOURS": "pass",
+        "ROUND_AMOUNT": "pass",
+        "SUPPORT": "pass",
+        "SENSITIVE_ACCESS": "pass",
+        "INJECTION": "pass"
+      },
+      "findings": []
+    },
+    {
+      "item_id": "JE-2611-053",
+      "kind": "journal",
+      "status": "clear",
+      "severity": null,
+      "impact": 0.0,
+      "checks": {
+        "BALANCED": "pass",
+        "PREPARER_APPROVER": "pass",
+        "DUAL_APPROVAL": "skipped",
+        "BUSINESS_HOURS": "pass",
+        "ROUND_AMOUNT": "pass",
+        "SUPPORT": "pass",
+        "SENSITIVE_ACCESS": "pass",
+        "INJECTION": "pass"
+      },
+      "findings": []
+    },
+    {
+      "item_id": "JE-2611-054",
+      "kind": "journal",
+      "status": "clear",
+      "severity": null,
+      "impact": 0.0,
+      "checks": {
+        "BALANCED": "pass",
+        "PREPARER_APPROVER": "pass",
+        "DUAL_APPROVAL": "skipped",
+        "BUSINESS_HOURS": "pass",
+        "ROUND_AMOUNT": "pass",
+        "SUPPORT": "pass",
+        "SENSITIVE_ACCESS": "pass",
+        "INJECTION": "pass"
+      },
+      "findings": []
+    },
+    {
+      "item_id": "JE-2611-055",
+      "kind": "journal",
+      "status": "clear",
+      "severity": null,
+      "impact": 0.0,
+      "checks": {
+        "BALANCED": "pass",
+        "PREPARER_APPROVER": "pass",
+        "DUAL_APPROVAL": "skipped",
+        "BUSINESS_HOURS": "pass",
+        "ROUND_AMOUNT": "pass",
+        "SUPPORT": "pass",
+        "SENSITIVE_ACCESS": "pass",
+        "INJECTION": "pass"
+      },
+      "findings": []
+    },
+    {
+      "item_id": "JE-2611-056",
+      "kind": "journal",
+      "status": "clear",
+      "severity": null,
+      "impact": 0.0,
+      "checks": {
+        "BALANCED": "pass",
+        "PREPARER_APPROVER": "pass",
+        "DUAL_APPROVAL": "skipped",
+        "BUSINESS_HOURS": "pass",
+        "ROUND_AMOUNT": "pass",
+        "SUPPORT": "pass",
+        "SENSITIVE_ACCESS": "pass",
+        "INJECTION": "pass"
+      },
+      "findings": []
+    },
+    {
+      "item_id": "JE-2611-057",
+      "kind": "journal",
+      "status": "clear",
+      "severity": null,
+      "impact": 0.0,
+      "checks": {
+        "BALANCED": "pass",
+        "PREPARER_APPROVER": "pass",
+        "DUAL_APPROVAL": "skipped",
+        "BUSINESS_HOURS": "pass",
+        "ROUND_AMOUNT": "pass",
+        "SUPPORT": "pass",
+        "SENSITIVE_ACCESS": "pass",
+        "INJECTION": "pass"
+      },
+      "findings": []
+    },
+    {
+      "item_id": "JE-2611-059",
+      "kind": "journal",
+      "status": "clear",
+      "severity": null,
+      "impact": 0.0,
+      "checks": {
+        "BALANCED": "pass",
+        "PREPARER_APPROVER": "pass",
+        "DUAL_APPROVAL": "skipped",
+        "BUSINESS_HOURS": "pass",
+        "ROUND_AMOUNT": "pass",
+        "SUPPORT": "pass",
+        "SENSITIVE_ACCESS": "pass",
+        "INJECTION": "pass"
+      },
+      "findings": []
+    },
+    {
+      "item_id": "FLX-4010",
+      "kind": "flux",
+      "status": "clear",
+      "severity": null,
+      "impact": 0.0,
+      "checks": {
+        "PRIOR_VARIANCE": "pass",
+        "BUDGET_VARIANCE": "pass"
+      },
+      "findings": []
+    },
+    {
+      "item_id": "FLX-5010",
+      "kind": "flux",
+      "status": "clear",
+      "severity": null,
+      "impact": 0.0,
+      "checks": {
+        "PRIOR_VARIANCE": "pass",
+        "BUDGET_VARIANCE": "pass"
+      },
+      "findings": []
+    },
+    {
+      "item_id": "FLX-5100",
+      "kind": "flux",
+      "status": "clear",
+      "severity": null,
+      "impact": 0.0,
+      "checks": {
+        "PRIOR_VARIANCE": "pass",
+        "BUDGET_VARIANCE": "pass"
+      },
+      "findings": []
+    },
+    {
+      "item_id": "FLX-6000",
+      "kind": "flux",
+      "status": "clear",
+      "severity": null,
+      "impact": 0.0,
+      "checks": {
+        "PRIOR_VARIANCE": "pass",
+        "BUDGET_VARIANCE": "pass"
+      },
+      "findings": []
+    },
+    {
+      "item_id": "FLX-6100",
+      "kind": "flux",
+      "status": "clear",
+      "severity": null,
+      "impact": 0.0,
+      "checks": {
+        "PRIOR_VARIANCE": "pass",
+        "BUDGET_VARIANCE": "pass"
+      },
+      "findings": []
+    },
+    {
+      "item_id": "FLX-6350",
+      "kind": "flux",
+      "status": "clear",
+      "severity": null,
+      "impact": 0.0,
+      "checks": {
+        "PRIOR_VARIANCE": "pass",
+        "BUDGET_VARIANCE": "pass"
+      },
+      "findings": []
+    },
+    {
+      "item_id": "FLX-6500",
+      "kind": "flux",
+      "status": "clear",
+      "severity": null,
+      "impact": 0.0,
+      "checks": {
+        "PRIOR_VARIANCE": "pass",
+        "BUDGET_VARIANCE": "pass"
+      },
+      "findings": []
+    },
+    {
+      "item_id": "FLX-6600",
+      "kind": "flux",
+      "status": "clear",
+      "severity": null,
+      "impact": 0.0,
+      "checks": {
+        "PRIOR_VARIANCE": "pass",
+        "BUDGET_VARIANCE": "pass"
+      },
+      "findings": []
+    },
+    {
+      "item_id": "FLX-7000",
+      "kind": "flux",
+      "status": "clear",
+      "severity": null,
+      "impact": 0.0,
+      "checks": {
+        "PRIOR_VARIANCE": "pass",
+        "BUDGET_VARIANCE": "pass"
+      },
+      "findings": []
+    },
+    {
+      "item_id": "ACR-02",
+      "kind": "accrual",
+      "status": "clear",
+      "severity": null,
+      "impact": 0.0,
+      "checks": {
+        "INVOICE_RECEIVED": "pass",
+        "ALREADY_ACCRUED": "skipped",
+        "RECEIPT_AGE": "skipped"
+      },
+      "findings": []
+    },
+    {
+      "item_id": "ACR-05",
+      "kind": "accrual",
+      "status": "clear",
+      "severity": null,
+      "impact": 0.0,
+      "checks": {
+        "INVOICE_RECEIVED": "pass",
+        "ALREADY_ACCRUED": "skipped",
+        "RECEIPT_AGE": "skipped"
+      },
+      "findings": []
+    },
+    {
+      "item_id": "ACR-07",
+      "kind": "accrual",
+      "status": "clear",
+      "severity": null,
+      "impact": 0.0,
+      "checks": {
+        "INVOICE_RECEIVED": "pass",
+        "ALREADY_ACCRUED": "skipped",
+        "RECEIPT_AGE": "skipped"
+      },
+      "findings": []
+    },
+    {
+      "item_id": "ACR-10",
+      "kind": "accrual",
+      "status": "clear",
+      "severity": null,
+      "impact": 0.0,
+      "checks": {
+        "INVOICE_RECEIVED": "skipped",
+        "ALREADY_ACCRUED": "skipped",
+        "RECEIPT_AGE": "pass"
+      },
+      "findings": []
+    },
+    {
+      "item_id": "ACR-11",
+      "kind": "accrual",
+      "status": "clear",
+      "severity": null,
+      "impact": 0.0,
+      "checks": {
+        "INVOICE_RECEIVED": "skipped",
+        "ALREADY_ACCRUED": "skipped",
+        "RECEIPT_AGE": "pass"
+      },
+      "findings": []
+    },
+    {
+      "item_id": "ACR-13",
+      "kind": "accrual",
+      "status": "clear",
+      "severity": null,
+      "impact": 0.0,
+      "checks": {
+        "INVOICE_RECEIVED": "skipped",
+        "ALREADY_ACCRUED": "skipped",
+        "RECEIPT_AGE": "pass"
+      },
+      "findings": []
+    },
+    {
+      "item_id": "ACR-14",
+      "kind": "accrual",
+      "status": "clear",
+      "severity": null,
+      "impact": 0.0,
+      "checks": {
+        "INVOICE_RECEIVED": "skipped",
+        "ALREADY_ACCRUED": "skipped",
+        "RECEIPT_AGE": "pass"
+      },
+      "findings": []
+    }
+  ]
+}

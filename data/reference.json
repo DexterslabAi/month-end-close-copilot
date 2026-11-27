@@ -1,0 +1,362 @@
+{
+  "company": {
+    "name": "Harbourline Foods Ltd",
+    "entity": "IE01",
+    "currency": "EUR",
+    "period": "2026-11",
+    "period_label": "November 2026",
+    "period_start": "2026-11-01",
+    "period_end": "2026-11-30",
+    "as_of": "2026-12-02 15:00",
+    "prior_label": "October 2026"
+  },
+  "calendar": {
+    "-2": "2026-11-26",
+    "-1": "2026-11-27",
+    "0": "2026-11-30",
+    "1": "2026-12-01",
+    "2": "2026-12-02",
+    "3": "2026-12-03",
+    "4": "2026-12-04",
+    "5": "2026-12-07"
+  },
+  "people": {
+    "Niamh Walsh": "Financial controller",
+    "David Kearney": "Head of finance",
+    "Ciara Byrne": "Senior GL accountant",
+    "Tomas Duffy": "GL accountant",
+    "Mark Ellis": "GL accountant",
+    "Sinead Moran": "AP lead",
+    "Paul Geraghty": "AR lead",
+    "Orla Hayes": "Payroll manager",
+    "Liam Kavanagh": "Treasury manager",
+    "Grace Nolan": "Tax manager",
+    "Emer Quinn": "FP&A manager"
+  },
+  "accounts": [
+    {
+      "account": "1010",
+      "name": "Bank, AIB current account",
+      "statement": "BS",
+      "class": "Cash",
+      "owner": "Liam Kavanagh"
+    },
+    {
+      "account": "1015",
+      "name": "Bank, payments account",
+      "statement": "BS",
+      "class": "Cash",
+      "owner": "Liam Kavanagh"
+    },
+    {
+      "account": "1020",
+      "name": "Bank, GBP account",
+      "statement": "BS",
+      "class": "Cash",
+      "owner": "Liam Kavanagh"
+    },
+    {
+      "account": "1050",
+      "name": "Petty cash",
+      "statement": "BS",
+      "class": "Cash",
+      "owner": "Ciara Byrne"
+    },
+    {
+      "account": "1100",
+      "name": "Trade receivables control",
+      "statement": "BS",
+      "class": "Receivables",
+      "owner": "Paul Geraghty"
+    },
+    {
+      "account": "1200",
+      "name": "Inventory, raw materials",
+      "statement": "BS",
+      "class": "Inventory",
+      "owner": "Mark Ellis"
+    },
+    {
+      "account": "1210",
+      "name": "Inventory, finished goods",
+      "statement": "BS",
+      "class": "Inventory",
+      "owner": "Mark Ellis"
+    },
+    {
+      "account": "1300",
+      "name": "Prepayments",
+      "statement": "BS",
+      "class": "Prepayments",
+      "owner": "Ciara Byrne"
+    },
+    {
+      "account": "1310",
+      "name": "VAT receivable",
+      "statement": "BS",
+      "class": "Tax",
+      "owner": "Grace Nolan"
+    },
+    {
+      "account": "1320",
+      "name": "Other debtors",
+      "statement": "BS",
+      "class": "Receivables",
+      "owner": "Ciara Byrne"
+    },
+    {
+      "account": "1400",
+      "name": "Intercompany receivable, Harbourline UK",
+      "statement": "BS",
+      "class": "Intercompany",
+      "owner": "Mark Ellis"
+    },
+    {
+      "account": "1500",
+      "name": "Plant and machinery, cost",
+      "statement": "BS",
+      "class": "Fixed assets",
+      "owner": "Tomas Duffy"
+    },
+    {
+      "account": "1510",
+      "name": "Plant and machinery, accumulated depreciation",
+      "statement": "BS",
+      "class": "Fixed assets",
+      "owner": "Tomas Duffy"
+    },
+    {
+      "account": "2000",
+      "name": "Trade payables control",
+      "statement": "BS",
+      "class": "Payables",
+      "owner": "Sinead Moran"
+    },
+    {
+      "account": "2100",
+      "name": "Accruals",
+      "statement": "BS",
+      "class": "Accruals",
+      "owner": "Ciara Byrne"
+    },
+    {
+      "account": "2150",
+      "name": "Goods received not invoiced",
+      "statement": "BS",
+      "class": "Accruals",
+      "owner": "Sinead Moran"
+    },
+    {
+      "account": "2200",
+      "name": "VAT payable",
+      "statement": "BS",
+      "class": "Tax",
+      "owner": "Grace Nolan"
+    },
+    {
+      "account": "2210",
+      "name": "PAYE and PRSI payable",
+      "statement": "BS",
+      "class": "Payroll",
+      "owner": "Orla Hayes"
+    },
+    {
+      "account": "2300",
+      "name": "Payroll control",
+      "statement": "BS",
+      "class": "Payroll",
+      "owner": "Orla Hayes"
+    },
+    {
+      "account": "2400",
+      "name": "Intercompany payable, Harbourline NL",
+      "statement": "BS",
+      "class": "Intercompany",
+      "owner": "Mark Ellis"
+    },
+    {
+      "account": "2500",
+      "name": "Deferred income",
+      "statement": "BS",
+      "class": "Revenue",
+      "owner": "Paul Geraghty"
+    },
+    {
+      "account": "2600",
+      "name": "Corporation tax payable",
+      "statement": "BS",
+      "class": "Tax",
+      "owner": "Grace Nolan"
+    },
+    {
+      "account": "2900",
+      "name": "Suspense",
+      "statement": "BS",
+      "class": "Suspense",
+      "owner": "Ciara Byrne"
+    },
+    {
+      "account": "2950",
+      "name": "Unallocated cash receipts",
+      "statement": "BS",
+      "class": "Clearing",
+      "owner": "Paul Geraghty"
+    },
+    {
+      "account": "4000",
+      "name": "Revenue, retail",
+      "statement": "PL",
+      "class": "Revenue",
+      "owner": "Emer Quinn"
+    },
+    {
+      "account": "4010",
+      "name": "Revenue, food service",
+      "statement": "PL",
+      "class": "Revenue",
+      "owner": "Emer Quinn"
+    },
+    {
+      "account": "4100",
+      "name": "Rebates and promotions",
+      "statement": "PL",
+      "class": "Revenue deductions",
+      "owner": "Paul Geraghty"
+    },
+    {
+      "account": "5000",
+      "name": "Raw materials",
+      "statement": "PL",
+      "class": "Cost of sales",
+      "owner": "Mark Ellis"
+    },
+    {
+      "account": "5010",
+      "name": "Packaging",
+      "statement": "PL",
+      "class": "Cost of sales",
+      "owner": "Mark Ellis"
+    },
+    {
+      "account": "5100",
+      "name": "Direct labour",
+      "statement": "PL",
+      "class": "Cost of sales",
+      "owner": "Orla Hayes"
+    },
+    {
+      "account": "5200",
+      "name": "Freight and distribution",
+      "statement": "PL",
+      "class": "Cost of sales",
+      "owner": "Emer Quinn"
+    },
+    {
+      "account": "6000",
+      "name": "Salaries, administration",
+      "statement": "PL",
+      "class": "Overheads",
+      "owner": "Orla Hayes"
+    },
+    {
+      "account": "6050",
+      "name": "Temporary staff",
+      "statement": "PL",
+      "class": "Overheads",
+      "owner": "Orla Hayes"
+    },
+    {
+      "account": "6100",
+      "name": "Rent, rates and facilities",
+      "statement": "PL",
+      "class": "Overheads",
+      "owner": "Ciara Byrne"
+    },
+    {
+      "account": "6150",
+      "name": "Utilities and energy",
+      "statement": "PL",
+      "class": "Overheads",
+      "owner": "Ciara Byrne"
+    },
+    {
+      "account": "6200",
+      "name": "IT and software",
+      "statement": "PL",
+      "class": "Overheads",
+      "owner": "Tomas Duffy"
+    },
+    {
+      "account": "6250",
+      "name": "Marketing",
+      "statement": "PL",
+      "class": "Overheads",
+      "owner": "Emer Quinn"
+    },
+    {
+      "account": "6300",
+      "name": "Professional fees",
+      "statement": "PL",
+      "class": "Overheads",
+      "owner": "Niamh Walsh"
+    },
+    {
+      "account": "6350",
+      "name": "Insurance",
+      "statement": "PL",
+      "class": "Overheads",
+      "owner": "Ciara Byrne"
+    },
+    {
+      "account": "6400",
+      "name": "Repairs and maintenance",
+      "statement": "PL",
+      "class": "Overheads",
+      "owner": "Mark Ellis"
+    },
+    {
+      "account": "6500",
+      "name": "Depreciation",
+      "statement": "PL",
+      "class": "Overheads",
+      "owner": "Tomas Duffy"
+    },
+    {
+      "account": "6600",
+      "name": "Travel and subsistence",
+      "statement": "PL",
+      "class": "Overheads",
+      "owner": "Ciara Byrne"
+    },
+    {
+      "account": "7000",
+      "name": "Bank charges and interest",
+      "statement": "PL",
+      "class": "Finance costs",
+      "owner": "Liam Kavanagh"
+    },
+    {
+      "account": "7100",
+      "name": "Foreign exchange (gain) or loss",
+      "statement": "PL",
+      "class": "Finance costs",
+      "owner": "Liam Kavanagh"
+    }
+  ],
+  "authorised_posters": {
+    "Cash": [
+      "Liam Kavanagh",
+      "Ciara Byrne",
+      "Niamh Walsh"
+    ],
+    "Revenue": [
+      "Paul Geraghty",
+      "Ciara Byrne",
+      "Niamh Walsh"
+    ],
+    "Suspense": [
+      "Ciara Byrne",
+      "Niamh Walsh"
+    ]
+  }
+}

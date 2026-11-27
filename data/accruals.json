@@ -1,0 +1,186 @@
+[
+  {
+    "accrual_id": "ACR-01",
+    "type": "Recurring cost",
+    "vendor": "Lumen Energy",
+    "account": "6150",
+    "description": "Electricity, November",
+    "history": [
+      55900,
+      57300,
+      58400
+    ],
+    "contract_amount": null,
+    "invoice_received": false,
+    "invoice_amount": null,
+    "basis": "Three-month average"
+  },
+  {
+    "accrual_id": "ACR-02",
+    "type": "Recurring cost",
+    "vendor": "Calder Gas Networks",
+    "account": "6150",
+    "description": "Gas, November",
+    "history": [
+      18100,
+      19600,
+      22800
+    ],
+    "contract_amount": null,
+    "invoice_received": true,
+    "invoice_amount": 37200,
+    "basis": "Three-month average"
+  },
+  {
+    "accrual_id": "ACR-03",
+    "type": "Recurring cost",
+    "vendor": "Brookfield Facilities",
+    "account": "6100",
+    "description": "Cleaning contract, November",
+    "history": [
+      4850,
+      4850,
+      4850
+    ],
+    "contract_amount": 4850,
+    "invoice_received": false,
+    "invoice_amount": null,
+    "basis": "Contract value"
+  },
+  {
+    "accrual_id": "ACR-04",
+    "type": "Recurring cost",
+    "vendor": "Kestrel Advisory LLP",
+    "account": "6300",
+    "description": "Due diligence fees, Project Alder",
+    "history": [],
+    "contract_amount": 45000,
+    "invoice_received": false,
+    "invoice_amount": null,
+    "basis": "Engagement letter estimate"
+  },
+  {
+    "accrual_id": "ACR-05",
+    "type": "Recurring cost",
+    "vendor": "Northwind Cloud",
+    "account": "6200",
+    "description": "Software subscriptions, November",
+    "history": [
+      21400,
+      21400,
+      22150
+    ],
+    "contract_amount": null,
+    "invoice_received": true,
+    "invoice_amount": 22150,
+    "basis": "Three-month average"
+  },
+  {
+    "accrual_id": "ACR-06",
+    "type": "Recurring cost",
+    "vendor": "Harbour Security Services",
+    "account": "6100",
+    "description": "Site security, November",
+    "history": [
+      3960,
+      3960,
+      3960
+    ],
+    "contract_amount": 3960,
+    "invoice_received": false,
+    "invoice_amount": null,
+    "basis": "Contract value"
+  },
+  {
+    "accrual_id": "ACR-07",
+    "type": "Recurring cost",
+    "vendor": "Westlink Telecom",
+    "account": "6200",
+    "description": "Telephony and data, November",
+    "history": [
+      2090,
+      2140,
+      2140
+    ],
+    "contract_amount": null,
+    "invoice_received": true,
+    "invoice_amount": 2140,
+    "basis": "Three-month average"
+  },
+  {
+    "accrual_id": "ACR-08",
+    "type": "Recurring cost",
+    "vendor": "Fenwick and Doyle",
+    "account": "6300",
+    "description": "External audit fee, monthly share",
+    "history": [
+      3500,
+      3500,
+      3500
+    ],
+    "contract_amount": 3500,
+    "invoice_received": false,
+    "invoice_amount": null,
+    "basis": "Annual fee spread monthly"
+  },
+  {
+    "accrual_id": "ACR-09",
+    "type": "Goods received not invoiced",
+    "vendor": "Corran Packaging",
+    "account": "5010",
+    "description": "Printed cartons, seasonal range",
+    "grn": "GRN-24187",
+    "received_on": "2026-07-22",
+    "value": 6420.0
+  },
+  {
+    "accrual_id": "ACR-10",
+    "type": "Goods received not invoiced",
+    "vendor": "Ardmore Dairies",
+    "account": "5000",
+    "description": "Butter and cream",
+    "grn": "GRN-25544",
+    "received_on": "2026-11-26",
+    "value": 48300.0
+  },
+  {
+    "accrual_id": "ACR-11",
+    "type": "Goods received not invoiced",
+    "vendor": "Corran Packaging",
+    "account": "5010",
+    "description": "Shrink film and trays",
+    "grn": "GRN-25561",
+    "received_on": "2026-11-27",
+    "value": 12940.0
+  },
+  {
+    "accrual_id": "ACR-12",
+    "type": "Goods received not invoiced",
+    "vendor": "Shannon Logistics",
+    "account": "5200",
+    "description": "Chilled storage, August overflow",
+    "grn": "GRN-25012",
+    "received_on": "2026-08-19",
+    "value": 3180.0
+  },
+  {
+    "accrual_id": "ACR-13",
+    "type": "Goods received not invoiced",
+    "vendor": "Mid West Fresh Produce",
+    "account": "5000",
+    "description": "Fruit and vegetables",
+    "grn": "GRN-25590",
+    "received_on": "2026-11-30",
+    "value": 22760.0
+  },
+  {
+    "accrual_id": "ACR-14",
+    "type": "Goods received not invoiced",
+    "vendor": "Ardmore Dairies",
+    "account": "5000",
+    "description": "Milk and yoghurt",
+    "grn": "GRN-25602",
+    "received_on": "2026-11-30",
+    "value": 31410.0
+  }
+]

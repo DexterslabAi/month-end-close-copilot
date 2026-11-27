@@ -1,0 +1,522 @@
+[
+  {
+    "task_id": "T01",
+    "wd": -2,
+    "due_date": "2026-11-26",
+    "area": "Payables",
+    "name": "Supplier invoice cut-off and GRNI run",
+    "owner": "Sinead Moran",
+    "reviewer": "Niamh Walsh",
+    "depends_on": [],
+    "status": "Complete",
+    "completed_on": "2026-11-26",
+    "critical_path": true
+  },
+  {
+    "task_id": "T02",
+    "wd": -2,
+    "due_date": "2026-11-26",
+    "area": "Payroll",
+    "name": "November payroll posted",
+    "owner": "Orla Hayes",
+    "reviewer": "Niamh Walsh",
+    "depends_on": [],
+    "status": "Complete",
+    "completed_on": "2026-11-26",
+    "critical_path": false
+  },
+  {
+    "task_id": "T03",
+    "wd": -2,
+    "due_date": "2026-11-26",
+    "area": "Fixed assets",
+    "name": "Capital additions reviewed",
+    "owner": "Tomas Duffy",
+    "reviewer": "Niamh Walsh",
+    "depends_on": [],
+    "status": "Complete",
+    "completed_on": "2026-11-26",
+    "critical_path": false
+  },
+  {
+    "task_id": "T04",
+    "wd": -1,
+    "due_date": "2026-11-27",
+    "area": "Receivables",
+    "name": "Sales cut-off and credit notes",
+    "owner": "Paul Geraghty",
+    "reviewer": "Niamh Walsh",
+    "depends_on": [],
+    "status": "Complete",
+    "completed_on": "2026-11-27",
+    "critical_path": true
+  },
+  {
+    "task_id": "T05",
+    "wd": -1,
+    "due_date": "2026-11-27",
+    "area": "Inventory",
+    "name": "Stock count reconciled to the ledger",
+    "owner": "Mark Ellis",
+    "reviewer": "Niamh Walsh",
+    "depends_on": [],
+    "status": "Complete",
+    "completed_on": "2026-11-27",
+    "critical_path": false
+  },
+  {
+    "task_id": "T06",
+    "wd": -1,
+    "due_date": "2026-11-27",
+    "area": "Intercompany",
+    "name": "Intercompany balances confirmed with partners",
+    "owner": "Liam Kavanagh",
+    "reviewer": "Niamh Walsh",
+    "depends_on": [],
+    "status": "Complete",
+    "completed_on": "2026-11-27",
+    "critical_path": false
+  },
+  {
+    "task_id": "T07",
+    "wd": 0,
+    "due_date": "2026-11-30",
+    "area": "Cash",
+    "name": "Bank statements loaded",
+    "owner": "Liam Kavanagh",
+    "reviewer": "Ciara Byrne",
+    "depends_on": [],
+    "status": "Complete",
+    "completed_on": "2026-11-30",
+    "critical_path": true
+  },
+  {
+    "task_id": "T08",
+    "wd": 0,
+    "due_date": "2026-11-30",
+    "area": "Payables",
+    "name": "AP subledger closed",
+    "owner": "Sinead Moran",
+    "reviewer": "Niamh Walsh",
+    "depends_on": [
+      "T01"
+    ],
+    "status": "Complete",
+    "completed_on": "2026-11-30",
+    "critical_path": true
+  },
+  {
+    "task_id": "T09",
+    "wd": 0,
+    "due_date": "2026-11-30",
+    "area": "Receivables",
+    "name": "AR subledger closed",
+    "owner": "Paul Geraghty",
+    "reviewer": "Niamh Walsh",
+    "depends_on": [
+      "T04"
+    ],
+    "status": "Complete",
+    "completed_on": "2026-11-30",
+    "critical_path": true
+  },
+  {
+    "task_id": "T10",
+    "wd": 0,
+    "due_date": "2026-11-30",
+    "area": "Fixed assets",
+    "name": "Depreciation run posted",
+    "owner": "Tomas Duffy",
+    "reviewer": "Ciara Byrne",
+    "depends_on": [
+      "T03"
+    ],
+    "status": "Complete",
+    "completed_on": "2026-11-30",
+    "critical_path": false
+  },
+  {
+    "task_id": "T11",
+    "wd": 1,
+    "due_date": "2026-12-01",
+    "area": "Accruals",
+    "name": "Recurring accruals posted",
+    "owner": "Ciara Byrne",
+    "reviewer": "Niamh Walsh",
+    "depends_on": [
+      "T08"
+    ],
+    "status": "In progress",
+    "completed_on": null,
+    "critical_path": true
+  },
+  {
+    "task_id": "T12",
+    "wd": 1,
+    "due_date": "2026-12-01",
+    "area": "Cash",
+    "name": "Bank reconciliations prepared",
+    "owner": "Liam Kavanagh",
+    "reviewer": "Ciara Byrne",
+    "depends_on": [
+      "T07"
+    ],
+    "status": "Complete",
+    "completed_on": "2026-12-01",
+    "critical_path": true
+  },
+  {
+    "task_id": "T13",
+    "wd": 1,
+    "due_date": "2026-12-01",
+    "area": "Intercompany",
+    "name": "Intercompany recharges posted",
+    "owner": "Mark Ellis",
+    "reviewer": "Niamh Walsh",
+    "depends_on": [
+      "T06"
+    ],
+    "status": "Complete",
+    "completed_on": "2026-12-01",
+    "critical_path": false
+  },
+  {
+    "task_id": "T14",
+    "wd": 1,
+    "due_date": "2026-12-01",
+    "area": "Payroll",
+    "name": "Payroll control account reconciled",
+    "owner": "Orla Hayes",
+    "reviewer": "Orla Hayes",
+    "depends_on": [
+      "T02"
+    ],
+    "status": "Complete",
+    "completed_on": "2026-12-01",
+    "critical_path": false
+  },
+  {
+    "task_id": "T15",
+    "wd": 1,
+    "due_date": "2026-12-01",
+    "area": "Inventory",
+    "name": "Inventory obsolescence provision calculated",
+    "owner": "Mark Ellis",
+    "reviewer": "Niamh Walsh",
+    "depends_on": [
+      "T05"
+    ],
+    "status": "Not started",
+    "completed_on": null,
+    "critical_path": false
+  },
+  {
+    "task_id": "T16",
+    "wd": 1,
+    "due_date": "2026-12-01",
+    "area": "Prepayments",
+    "name": "Prepayment releases posted",
+    "owner": "Ciara Byrne",
+    "reviewer": "Tomas Duffy",
+    "depends_on": [],
+    "status": "Complete",
+    "completed_on": "2026-12-01",
+    "critical_path": false
+  },
+  {
+    "task_id": "T17",
+    "wd": 2,
+    "due_date": "2026-12-02",
+    "area": "Accruals",
+    "name": "GRNI accrual reviewed",
+    "owner": "Sinead Moran",
+    "reviewer": "Niamh Walsh",
+    "depends_on": [
+      "T08"
+    ],
+    "status": "In progress",
+    "completed_on": null,
+    "critical_path": true
+  },
+  {
+    "task_id": "T18",
+    "wd": 2,
+    "due_date": "2026-12-02",
+    "area": "Treasury",
+    "name": "FX revaluation posted",
+    "owner": "Liam Kavanagh",
+    "reviewer": "Niamh Walsh",
+    "depends_on": [
+      "T07"
+    ],
+    "status": "In progress",
+    "completed_on": null,
+    "critical_path": false
+  },
+  {
+    "task_id": "T19",
+    "wd": 2,
+    "due_date": "2026-12-02",
+    "area": "Reconciliations",
+    "name": "Balance sheet reconciliations prepared",
+    "owner": "Ciara Byrne",
+    "reviewer": "Niamh Walsh",
+    "depends_on": [
+      "T11",
+      "T12"
+    ],
+    "status": "In progress",
+    "completed_on": null,
+    "critical_path": true
+  },
+  {
+    "task_id": "T20",
+    "wd": 2,
+    "due_date": "2026-12-02",
+    "area": "Tax",
+    "name": "VAT return prepared",
+    "owner": "Grace Nolan",
+    "reviewer": "Niamh Walsh",
+    "depends_on": [
+      "T08",
+      "T09"
+    ],
+    "status": "In progress",
+    "completed_on": null,
+    "critical_path": false
+  },
+  {
+    "task_id": "T21",
+    "wd": 2,
+    "due_date": "2026-12-02",
+    "area": "Journals",
+    "name": "Manual journals reviewed",
+    "owner": "Niamh Walsh",
+    "reviewer": "David Kearney",
+    "depends_on": [],
+    "status": "In progress",
+    "completed_on": null,
+    "critical_path": true
+  },
+  {
+    "task_id": "T22",
+    "wd": 2,
+    "due_date": "2026-12-02",
+    "area": "Payroll",
+    "name": "Bonus provision updated",
+    "owner": "Orla Hayes",
+    "reviewer": "Niamh Walsh",
+    "depends_on": [],
+    "status": "Complete",
+    "completed_on": "2026-12-02",
+    "critical_path": false
+  },
+  {
+    "task_id": "T23",
+    "wd": 3,
+    "due_date": "2026-12-03",
+    "area": "Accruals",
+    "name": "Utilities and services accrual review",
+    "owner": "Ciara Byrne",
+    "reviewer": "Niamh Walsh",
+    "depends_on": [
+      "T11"
+    ],
+    "status": "Not started",
+    "completed_on": null,
+    "critical_path": false
+  },
+  {
+    "task_id": "T24",
+    "wd": 3,
+    "due_date": "2026-12-03",
+    "area": "Reconciliations",
+    "name": "Reconciliations reviewed and signed off",
+    "owner": "Niamh Walsh",
+    "reviewer": "David Kearney",
+    "depends_on": [
+      "T19"
+    ],
+    "status": "Not started",
+    "completed_on": null,
+    "critical_path": true
+  },
+  {
+    "task_id": "T25",
+    "wd": 3,
+    "due_date": "2026-12-03",
+    "area": "Inventory",
+    "name": "Inventory valuation signed off",
+    "owner": "Niamh Walsh",
+    "reviewer": "David Kearney",
+    "depends_on": [
+      "T15"
+    ],
+    "status": "Not started",
+    "completed_on": null,
+    "critical_path": false
+  },
+  {
+    "task_id": "T26",
+    "wd": 3,
+    "due_date": "2026-12-03",
+    "area": "Intercompany",
+    "name": "Intercompany matching and eliminations",
+    "owner": "Mark Ellis",
+    "reviewer": "Niamh Walsh",
+    "depends_on": [
+      "T13"
+    ],
+    "status": "Not started",
+    "completed_on": null,
+    "critical_path": false
+  },
+  {
+    "task_id": "T27",
+    "wd": 3,
+    "due_date": "2026-12-03",
+    "area": "Analysis",
+    "name": "Flux analysis and commentary",
+    "owner": "Emer Quinn",
+    "reviewer": "Niamh Walsh",
+    "depends_on": [
+      "T19"
+    ],
+    "status": "Not started",
+    "completed_on": null,
+    "critical_path": true
+  },
+  {
+    "task_id": "T28",
+    "wd": 3,
+    "due_date": "2026-12-03",
+    "area": "Tax",
+    "name": "Corporation tax provision",
+    "owner": "Grace Nolan",
+    "reviewer": "Niamh Walsh",
+    "depends_on": [],
+    "status": "Not started",
+    "completed_on": null,
+    "critical_path": false
+  },
+  {
+    "task_id": "T29",
+    "wd": 3,
+    "due_date": "2026-12-03",
+    "area": "Fixed assets",
+    "name": "Fixed asset register reconciled",
+    "owner": "Tomas Duffy",
+    "reviewer": "Ciara Byrne",
+    "depends_on": [
+      "T10"
+    ],
+    "status": "Not started",
+    "completed_on": null,
+    "critical_path": false
+  },
+  {
+    "task_id": "T30",
+    "wd": 4,
+    "due_date": "2026-12-04",
+    "area": "Reporting",
+    "name": "Trial balance locked",
+    "owner": "Niamh Walsh",
+    "reviewer": "David Kearney",
+    "depends_on": [
+      "T24",
+      "T27"
+    ],
+    "status": "Not started",
+    "completed_on": null,
+    "critical_path": true
+  },
+  {
+    "task_id": "T31",
+    "wd": 4,
+    "due_date": "2026-12-04",
+    "area": "Reporting",
+    "name": "Management accounts pack drafted",
+    "owner": "Emer Quinn",
+    "reviewer": "Niamh Walsh",
+    "depends_on": [
+      "T30"
+    ],
+    "status": "Not started",
+    "completed_on": null,
+    "critical_path": true
+  },
+  {
+    "task_id": "T32",
+    "wd": 4,
+    "due_date": "2026-12-04",
+    "area": "Reporting",
+    "name": "Group reporting submission",
+    "owner": "Niamh Walsh",
+    "reviewer": "David Kearney",
+    "depends_on": [
+      "T30"
+    ],
+    "status": "Not started",
+    "completed_on": null,
+    "critical_path": true
+  },
+  {
+    "task_id": "T33",
+    "wd": 4,
+    "due_date": "2026-12-04",
+    "area": "Treasury",
+    "name": "Cash flow forecast refreshed",
+    "owner": "Liam Kavanagh",
+    "reviewer": "Emer Quinn",
+    "depends_on": [],
+    "status": "Not started",
+    "completed_on": null,
+    "critical_path": false
+  },
+  {
+    "task_id": "T34",
+    "wd": 5,
+    "due_date": "2026-12-07",
+    "area": "Reporting",
+    "name": "Management accounts reviewed by the head of finance",
+    "owner": "David Kearney",
+    "reviewer": "Niamh Walsh",
+    "depends_on": [
+      "T31"
+    ],
+    "status": "Not started",
+    "completed_on": null,
+    "critical_path": true
+  },
+  {
+    "task_id": "T35",
+    "wd": 5,
+    "due_date": "2026-12-07",
+    "area": "Close",
+    "name": "Close review and lessons logged",
+    "owner": "Niamh Walsh",
+    "reviewer": "David Kearney",
+    "depends_on": [
+      "T34"
+    ],
+    "status": "Not started",
+    "completed_on": null,
+    "critical_path": false
+  },
+  {
+    "task_id": "T36",
+    "wd": 5,
+    "due_date": "2026-12-07",
+    "area": "Close",
+    "name": "Period locked in the ERP",
+    "owner": "Niamh Walsh",
+    "reviewer": "David Kearney",
+    "depends_on": [
+      "T32",
+      "T34"
+    ],
+    "status": "Not started",
+    "completed_on": null,
+    "critical_path": true
+  }
+]
