@@ -56,7 +56,7 @@ button { cursor: pointer }
 .sbtn:hover { background: var(--shell-2) }
 .sbtn .dotn { position: absolute; top: 4px; right: 3px; min-width: 16px; height: 16px; border-radius: 8px; background: var(--brass); color: #1A1204; font-size: 10px; font-weight: 700; display: grid; place-items: center; padding: 0 4px }
 .who { display: flex; align-items: center; gap: 8px; padding: 0 4px 0 2px; height: 36px; border-radius: 18px; border: 1px solid var(--shell-3) }
-.who select { background: none; border: 0; color: #fff; font-size: 13px; outline: none; max-width: 250px }
+.who select { background: none; border: 0; color: #fff; font-size: 13px; outline: none; max-width: 290px }
 .who select option { color: var(--ink) }
 .av { width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; font-size: 11px; font-weight: 600; color: var(--shell); background: linear-gradient(135deg, var(--brass-2), #F4D48E); flex: none }
 .av.s { width: 22px; height: 22px; font-size: 9.5px }
@@ -425,3 +425,4 @@ button.kpi:hover { border-color: var(--blue) }
 .seg.tight button { padding: 0 8px; gap: 4px }
 @media (max-width: 760px) { .who select { width: 18px; color: transparent } .who select option { color: var(--ink) } .who { padding-right: 6px } }
 @media (max-width: 760px) { .brand { border-right: 0; padding-right: 0 } .brand img { width: 34px; height: 34px } .brand b { font-size: 17px } }
+.who { flex: none } @media (min-width: 761px) { .who select { max-width: none } }
