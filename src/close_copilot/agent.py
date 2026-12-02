@@ -520,8 +520,8 @@ class OfflineAgent:
             "recommendation": "Post accrual", "route_to": "Ciara Byrne",
             "recommended_action": f"Approve the drafted accrual. It reverses automatically on {REVERSAL_DATE}.",
             "confidence": 0.9 if a.get("contract_amount") else 0.85,
-            "draft": f"Accrual for {a['description'].lower()}, {a['vendor']}. {basis}.",
-            "proposed_journal": journal(f"Accrue {a['description'].lower()}, {a['vendor']}", [(a["account"], est, 0), ("2100", 0, est)], REVERSAL_DATE),
+            "draft": f"Accrual for {_lower_first(a['description'])}, {a['vendor']}. {basis}.",
+            "proposed_journal": journal(f"Accrue {_lower_first(a['description'])}, {a['vendor']}", [(a["account"], est, 0), ("2100", 0, est)], REVERSAL_DATE),
             "related": related + ["T11"],
         }
 

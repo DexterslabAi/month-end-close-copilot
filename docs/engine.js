@@ -101,7 +101,7 @@
       if (Math.abs(diff) > mat) {
         r.checks.DIFFERENCE = "fail";
         r.findings.push(F(acct.class === "Intercompany" ? "IC_MISMATCH" : "UNEXPLAINED_DIFF", Math.abs(diff) >= 10 * mat ? "high" : "medium",
-          `GL is ${eur(Math.abs(diff))} ${diff > 0 ? "above" : "below"} the ${rec.support_label.toLowerCase()} after reconciling items.`, Math.abs(diff), { difference: diff }));
+          `GL is ${eur(Math.abs(diff))} ${diff > 0 ? "above" : "below"} the ${rec.support_label[0].toLowerCase() + rec.support_label.slice(1)} after reconciling items.`, Math.abs(diff), { difference: diff }));
       }
       const stale = [...rec.reconciling_items, ...rec.open_items].filter(i => days(i.date, periodEnd) > C.STALE_DAYS);
       if (stale.length) {
@@ -259,7 +259,7 @@
       pj.balanced = Math.abs(dr - cr) < 0.005; pj.total = dr;
     }
     const atStake = ["journal", "reconciliation", "accrual"].includes(res.kind) ? res.impact : 0;
-    out.approvals_required = Math.max(atStake, pj ? pj.total : 0) > DUAL_SIGN_OFF ? 2 : 1;
+    out.approvals_required = Math.max(atStake, pj ? pj.total : 0) > C.JE_DUAL_APPROVAL ? 2 : 1;
     out.human_review_required = true; out.agent_can_post = false; out.low_confidence = out.confidence < LOW_CONFIDENCE;
     out.related = out.related || [];
     return out;
@@ -617,8 +617,8 @@
         root_cause: `Basis: ${basis}.`, recommendation: "Post accrual", route_to: "Ciara Byrne",
         recommended_action: `Approve the drafted accrual. It reverses automatically on ${REVERSAL_DATE}.`,
         confidence: a.contract_amount ? 0.9 : 0.85,
-        draft: `Accrual for ${a.description.toLowerCase()}, ${a.vendor}. ${basis}.`,
-        proposed_journal: journal(`Accrue ${a.description.toLowerCase()}, ${a.vendor}`, [[a.account, est, 0], ["2100", 0, est]], REVERSAL_DATE),
+        draft: `Accrual for ${lowerFirst(a.description)}, ${a.vendor}. ${basis}.`,
+        proposed_journal: journal(`Accrue ${lowerFirst(a.description)}, ${a.vendor}`, [[a.account, est, 0], ["2100", 0, est]], REVERSAL_DATE),
         related: [...(a.account === "6150" ? ["FLX-6150"] : []), "T11"],
       };
     }

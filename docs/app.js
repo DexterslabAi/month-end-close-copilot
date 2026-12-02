@@ -44,20 +44,25 @@ const TABS = [
   { id: "agent", label: "Agent activity", icon: "bot" }, { id: "report", label: "Close report", icon: "report" },
   { id: "controls", label: "Controls", icon: "shield" }, { id: "audit", label: "Audit log", icon: "log" }, { id: "settings", label: "Settings", icon: "gear" },
 ];
-const USERS = { NW: { name: "Niamh Walsh", role: "Financial controller" }, DK: { name: "David Kearney", role: "Head of finance" } };
+const USERS = { NW: { name: "Niamh Walsh", role: "Financial controller" }, DK: { name: "David Kearney", role: "Head of finance" }, AB: { name: "Aoife Brennan", role: "Chief financial officer" } };
 const KIND = { task: "Task", reconciliation: "Reconciliation", journal: "Journal", flux: "Variance", accrual: "Accrual" };
 const KIND_VIEW = { task: "calendar", reconciliation: "recs", journal: "journals", flux: "variance", accrual: "accruals" };
+const SOD_CODES = ["SELF_APPROVED", "TASK_SOD", "REVIEWER_SOD"];
 const RANK = { critical: 4, high: 3, medium: 2, low: 1 };
 const TONE = { "Reject": "r", "Escalate": "r", "Do not post": "g", "Accept with note": "g", "Accept commentary": "g",
   "Post correcting journal": "b", "Post accrual": "b", "Propose adjustment": "b", "Clear in subledger": "b" };
 const tone = rec => TONE[rec] || "a";
 const WD = ["-2", "-1", "0", "1", "2", "3", "4", "5"];
+const wdLabel = w => `WD${+w > 0 ? "+" : ""}${w}`;
+const dayMonth = iso => new Date(iso + "T12:00:00Z").toLocaleDateString("en-GB", { day: "numeric", month: "short", timeZone: "UTC" });
+const curWD = () => { const t = S.data.company.as_of.slice(0, 10); return WD.filter(w => S.data.calendar[w] <= t).pop() || WD[0]; };
+const lastWD = () => WD[WD.length - 1];
 const SETTINGS = [
   ["REC_MATERIALITY", "Reconciliation materiality (EUR)", "Unexplained differences above this amount are exceptions."],
   ["STALE_DAYS", "Stale item threshold (days)", "Reconciling or open items older than this at period end are flagged."],
-  ["FLUX_ABS", "Variance threshold, amount (EUR)", "A P&L movement must exceed this amount ..."],
-  ["FLUX_PCT", "Variance threshold, percentage", "... and this percentage (0.10 is 10%) to need commentary."],
-  ["JE_DUAL_APPROVAL", "Journal dual approval limit (EUR)", "Journals above this need two approvers other than the preparer."],
+  ["FLUX_ABS", "Variance threshold, amount (EUR)", "A P&L line needs commentary when its movement exceeds this amount and the percentage below."],
+  ["FLUX_PCT", "Variance threshold, percentage", "Enter as a decimal: 0.10 means 10%."],
+  ["JE_DUAL_APPROVAL", "Dual approval limit (EUR)", "Journals and decisions above this need two approvers other than the preparer."],
   ["JE_SUPPORT", "Journal support threshold (EUR)", "Journals above this must have support attached."],
   ["JE_ROUND_MIN", "Round-sum journal floor (EUR)", "Manual journals in whole thousands at or above this are flagged."],
   ["WORK_START", "Business hours start (hour)", "Entries before this hour are flagged."],
@@ -69,6 +74,7 @@ const S = { data: null, dsName: "", rows: [], byId: {}, audit: [], view: "inbox"
   wk: "all", ws: "open", wq: "", wsort: "priority", checked: new Set(), drawer: null, day: null, calMode: "timeline",
   f: {}, run: { token: 0, state: "idle" }, seenRun: false, lastValidation: null, blocked: 0 };
 const me = () => USERS[S.user].name;
+const others = (...names) => Object.values(USERS).map(u => u.name).filter(n => n !== me() && !names.includes(n));
 
 /* ---------- clock and audit (append-only) ---------- */
 let tick = 0;
@@ -108,16 +114,17 @@ function compute(seed) {
   for (const r of S.rows) {
     if (!r.agent) continue;
     log("Rules engine", r.item_id, "Controls failed", r.findings.map(f => X.FINDING_LABELS[f.code]).join("; "));
-    if (r.findings.some(f => f.code === "PROMPT_INJECTION")) log("Guardrail", r.item_id, "Text withheld from model", "Instruction-like text quarantined before the agent ran");
+    if (r.findings.some(f => f.code === "PROMPT_INJECTION")) log("Guardrail", r.item_id, "Text withheld from model", "Instruction-like text was withheld before the agent ran");
     for (const t of r.agent.trace.filter(t => t.type === "tool")) log("Agent", r.item_id, "Read-only lookup", `${t.tool}(${Object.values(t.input).join(", ")})`);
     log("Agent", r.item_id, "Recommendation", `${r.agent.recommendation}, owner ${r.agent.route_to}, confidence ${Math.round(r.agent.confidence * 100)}%`);
     if (r.agent.proposed_journal) log("Agent", r.item_id, "Journal drafted", `${r.agent.proposed_journal.description}, ${eur(r.agent.proposed_journal.total)}, not posted`);
-    if (r.agent.approvals_required > 1) log("Guardrail", r.item_id, "Dual approval required", `Value above ${eur(X.DUAL_SIGN_OFF, 0)}`);
+    if (r.agent.approvals_required > 1) log("Guardrail", r.item_id, "Dual approval required", `Value above ${eur(X.config.JE_DUAL_APPROVAL, 0)}`);
   }
 }
-function load(data, name) {
-  S.data = data; S.dsName = name; S.audit = []; tick = 0; S.sel = null; S.checked.clear(); S.f = {}; S.day = null;
-  log("System", "", "Data loaded", `${name}: ${data.tasks.length} tasks, ${data.reconciliations.length} reconciliations, ${data.journals.length} journals, ${data.flux.length} P&L lines, ${data.accruals.length} accrual candidates`);
+function load(data, name, rerun) {
+  S.data = data; S.dsName = name; S.sel = null; S.checked.clear(); S.day = null;
+  if (rerun) log("System", "", "Controls re-run", "All open decisions were reset because the control parameters changed");
+  else { S.audit = []; tick = 0; S.f = {}; log("System", "", "Data loaded", `${name}: ${data.tasks.length} tasks, ${data.reconciliations.length} reconciliations, ${data.journals.length} journals, ${data.flux.length} P&L lines, ${data.accruals.length} accrual candidates`); }
   compute(true);
   S.run = { token: S.run.token + 1, state: "idle" }; S.seenRun = false;
   renderAll();
@@ -137,7 +144,8 @@ function kpis() {
     critOpen: S.data.tasks.filter(t => t.critical_path && t.status !== "Complete").length,
     recs: recs.length, recsClean, recsFlagged: recs.length - recsClean,
     unexplained: recs.filter(r => !resolved(r)).reduce((s, r) => s + r.findings.filter(f => f.code === "UNEXPLAINED_DIFF" || f.code === "IC_MISMATCH").reduce((t, f) => t + f.value, 0), 0),
-    journals: jes.length, jesHeld: jes.length - jesClean, sod: R.reduce((s, r) => s + r.findings.filter(f => ["SELF_APPROVED", "TASK_SOD", "REVIEWER_SOD"].includes(f.code)).length, 0),
+    journals: jes.length, jesHeld: jes.length - jesClean, sod: R.filter(r => r.findings.some(f => SOD_CODES.includes(f.code))).length,
+    sodParts: Object.entries(R.filter(r => r.findings.some(f => SOD_CODES.includes(f.code))).reduce((m, r) => (m[r.kind] = (m[r.kind] || 0) + 1, m), {})).map(([kd, n]) => plural(n, KIND[kd].toLowerCase())).join(", "),
     fluxFlagged: flux.filter(r => r.agent).length, fluxOk, fluxN: flux.length,
     proposals: proposals.length, proposalValue: proposals.reduce((s, r) => s + r.agent.proposed_journal.total, 0), pnl,
     open: R.filter(isOpen).length, pending2: R.filter(r => r.wf.state === "pending2").length, queue: R.filter(r => r.agent).length,
@@ -165,9 +173,9 @@ function renderShell() {
       <span class="dl"><b>WD${+w > 0 ? "+" : ""}${w}</b><span>${esc(lab.replace(/^\w+ /, ""))}</span></span><span class="seg">${seg}</span>
       <span class="cnt">${done}/${ts.length} done${late ? `, ${late} late` : ""}${date === today ? ", today" : ""}</span></button>`;
   }).join("");
-  $("#rail").innerHTML = `<button class="ready" data-act="go" data-v="report" aria-label="Close readiness ${v}%, open the close report">${ring}<span><b>Close readiness</b><span>WD+2 of WD+5, 2 Dec ${esc(c.as_of.slice(11))}</span></span></button>
+  $("#rail").innerHTML = `<button class="ready" data-act="go" data-v="report" aria-label="Close readiness ${v}%, open the close report">${ring}<span><b>Close readiness</b><span>${wdLabel(curWD())} of ${wdLabel(lastWD())}, ${dayMonth(today)} ${esc(c.as_of.slice(11))}</span></span></button>
     <div class="days" role="group" aria-label="Working days">${days}</div>
-    <div class="lock"><b>Period lock WD+5, 7 Dec</b><span class="crit">${plural(k.critOpen, "critical-path task")} open</span><br>${plural(k.open, "item")} awaiting decision</div>`;
+    <div class="lock"><b>Period lock ${wdLabel(lastWD())}, ${dayMonth(S.data.calendar[lastWD()])}</b><span class="crit">${plural(k.critOpen, "critical-path task")} open</span><br>${plural(k.open, "item")} awaiting decision</div>`;
   $("#tabs").innerHTML = TABS.map(t => {
     const ct = t.id === "inbox" ? `<span class="ct ${k.open ? "hot" : ""}">${k.open}</span>` : "";
     return `<button class="tab" role="tab" data-act="go" data-v="${t.id}" aria-selected="${S.view === t.id}">${ico(t.icon)}${t.label}${ct}</button>`;
@@ -189,8 +197,8 @@ function keyFigures(r) {
 function gate(r) {
   if (!r.agent) return { ok: false, msg: null };
   if (r.wf.state === "done") return { ok: false, msg: ["ok", `Completed: ${decisionOf(r)}. Approved by ${r.wf.approvals.join(" and ")}.`] };
-  if (preparerOf(r) === me()) return { ok: false, sod: true, msg: ["err", `You prepared this ${KIND[r.kind].toLowerCase()}. Segregation of duties prevents you approving the decision. Switch to ${S.user === "NW" ? USERS.DK.name : USERS.NW.name}.`] };
-  if (r.wf.approvals.includes(me())) return { ok: false, msg: ["warn", `You gave the first approval. A second approver (${S.user === "NW" ? USERS.DK.name : USERS.NW.name}) must complete it.`] };
+  if (preparerOf(r) === me()) return { ok: false, sod: true, msg: ["err", `You prepared this ${KIND[r.kind].toLowerCase()}. Segregation of duties prevents you approving the decision. Switch to ${others().join(" or ")}.`] };
+  if (r.wf.approvals.includes(me())) return { ok: false, msg: ["warn", `You gave the first approval. A second approver (${others(preparerOf(r)).join(" or ")}) must complete it.`] };
   if (r.agent.approvals_required > 1) return { ok: true, msg: ["info", `Dual approval: ${r.wf.approvals.length} of 2 given.${r.wf.approvals.length ? ` First approval by ${r.wf.approvals[0]}.` : ""}`] };
   return { ok: true, msg: ["info", "One approval completes this decision. The agent cannot post or approve anything."] };
 }
@@ -199,7 +207,7 @@ function guardsFor(r) {
   if (!r.agent) return [["check", "All controls passed. No action is required."]];
   if (r.findings.some(f => f.code === "PROMPT_INJECTION")) g.push(["eye", "Instruction-like text was withheld from the AI model and had no influence on the recommendation."]);
   if (preparerOf(r)) g.push(["users", `The preparer (${preparerOf(r)}) cannot approve this decision.`]);
-  if (r.agent.approvals_required > 1) g.push(["users", `Dual approval: value above ${eur(X.DUAL_SIGN_OFF, 0)}.`]);
+  if (r.agent.approvals_required > 1) g.push(["users", `Dual approval: value above ${eur(X.config.JE_DUAL_APPROVAL, 0)}.`]);
   if (r.agent.proposed_journal) g.push(["lock", "The drafted journal is not posted. After approval it is released to the GL team for posting."]);
   g.push(["shield", "The agent has read-only access. It cannot post journals, change statuses or send messages."]);
   if (r.agent.low_confidence) g.push(["warn", "Confidence is below 75%, so the case is marked for a closer review."]);
@@ -417,7 +425,7 @@ function renderCalendar() {
       return `<div class="gn" data-act="open" data-id="${t.task_id}"><span class="mono" style="color:var(--blue-ink)">${t.task_id}</span><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(t.name)}</span>${r.agent && r.wf.state !== "done" ? sevHtml(r.severity).replace(/>[A-Z][a-z]+</, "><") : ""}</div>`
         + WD.map(w => `<div class="gc ${S.data.calendar[w] === today ? "today" : ""}">${String(t.wd) === w ? `<button class="gbar ${cls} ${t.critical_path ? "k" : ""}" data-act="open" data-id="${t.task_id}" data-tip="${esc(t.task_id + " " + t.name)}: ${esc(t.owner)}, ${esc(late ? "late" : t.status.toLowerCase())}${t.depends_on.length ? ", after " + t.depends_on.join(", ") : ""}">${esc(t.owner.split(" ").map(s => s[0]).join(""))}</button>` : ""}</div>`).join(""); }).join("");
     el.innerHTML = `<div class="page"><div class="phead"><div><h1>Close calendar</h1><p>${sub}</p></div></div><div class="fbar" role="search">${filters}</div>
-      <div class="card"><div class="tbl-wrap"><div class="gantt">${head}${body}</div></div><div class="legend" style="padding:10px 14px"><span><i style="background:var(--green)"></i>Complete</span><span><i style="background:var(--blue)"></i>In progress</span><span><i style="background:var(--red)"></i>Late</span><span><i style="background:#B5BFCD"></i>Not started</span><span><i style="background:var(--brass)"></i>Critical path</span></div></div></div>`;
+      <div class="card"><div class="tbl-wrap"><div class="gantt">${head}${body || `<div class="empty" style="grid-column:1/-1;padding:18px">No tasks match these filters.</div>`}</div></div><div class="legend" style="padding:10px 14px"><span><i style="background:var(--green)"></i>Complete</span><span><i style="background:var(--blue)"></i>In progress</span><span><i style="background:var(--red)"></i>Late</span><span><i style="background:#B5BFCD"></i>Not started</span><span><i style="background:var(--brass)"></i>Critical path</span></div></div></div>`;
     return;
   }
   el.innerHTML = lr("Close calendar", sub, filters, `<th>Task</th><th>Name</th><th>Area</th><th>Due</th><th>Owner</th><th>Reviewer</th><th>Depends on</th><th>Status</th><th>Controls</th>`,
@@ -528,9 +536,9 @@ async function startRun() {
 function briefing(k) {
   const top = S.rows.filter(isOpen).sort(priority).slice(0, 3);
   return [
-    `Close readiness is ${k.readiness}% at WD+2. ${k.tasksDone} of ${k.tasks} tasks are complete; ${k.overdue} are overdue and ${k.blocked} are blocked.`,
+    `Close readiness is ${k.readiness}% at ${wdLabel(curWD())}. ${k.tasksDone} of ${k.tasks} tasks are complete; ${k.overdue} are overdue and ${k.blocked} are blocked.`,
     `${k.recsClean} of ${k.recs} reconciliations are clear. ${k.recsFlagged} need action, with ${X.eur(k.unexplained)} of unexplained differences.`,
-    `${k.jesHeld} of ${k.journals} manual journals are held, ${k.sod} items for segregation of duties.`,
+    `${k.jesHeld} of ${k.journals} manual journals are held. ${k.sod ? `${plural(k.sod, "item breaches", "items breach")} segregation of duties (${k.sodParts}).` : "No segregation of duties breaches were found."}`,
     `The agent has drafted ${k.proposals} journals (${X.eur(k.proposalValue)}), none posted. Their net effect on profit is ${X.eur(k.pnl)}.`,
     top.length ? "Highest priority: " + top.map(r => `${r.item_id} (${X.FINDING_LABELS[r.findings[0].code].toLowerCase()})`).join("; ") + "." : "No open items remain.",
   ];
@@ -540,7 +548,7 @@ function renderReport() {
   const props = S.rows.filter(r => r.agent?.proposed_journal);
   const pl = a => S.data.accounts.find(x => x.account === a)?.statement === "PL";
   const parts = [["Tasks complete", 0.4, k.tasksDone / k.tasks], ["Reconciliations clear", 0.3, k.recsClean / k.recs], ["Journals cleared", 0.2, (k.journals - k.jesHeld) / k.journals], ["Variances explained", 0.1, k.fluxOk / k.fluxN]];
-  el.innerHTML = `<div class="page"><div class="phead"><div><h1>Close report, ${esc(S.data.company.period_label)}</h1><p>${esc(S.data.company.name)} (${esc(S.data.company.entity)}). Position at WD+2, ${esc(S.data.company.as_of)}. Updates as decisions are approved.</p></div><span class="grow"></span><button class="btn noprint" data-act="print">${ico("print", 14)}Export close pack (PDF)</button></div>
+  el.innerHTML = `<div class="page"><div class="phead"><div><h1>Close report, ${esc(S.data.company.period_label)}</h1><p>${esc(S.data.company.name)} (${esc(S.data.company.entity)}). Position at ${wdLabel(curWD())}, ${esc(S.data.company.as_of)}. Updates as decisions are approved.</p></div><span class="grow"></span><button class="btn noprint" data-act="print">${ico("print", 14)}Export close pack (PDF)</button></div>
     <div class="kpis"><button class="kpi" data-act="go" data-v="calendar"><span class="k">Close readiness</span><span class="v">${k.readiness}%</span><span class="c">Weighted score, see below</span></button>
       <button class="kpi" data-act="go" data-v="calendar"><span class="k">Tasks complete</span><span class="v">${k.tasksDone}/${k.tasks}</span><span class="c">${k.overdue} overdue, ${k.blocked} blocked</span></button>
       <button class="kpi" data-act="go" data-v="recs"><span class="k">Reconciliations clear</span><span class="v">${k.recsClean}/${k.recs}</span><span class="c">${eurK(k.unexplained)} unexplained</span></button>
@@ -550,8 +558,8 @@ function renderReport() {
       <div class="card"><header><h3>How readiness is calculated</h3></header><div class="breakdown">${parts.map(([l, w, v]) => `<div class="bd" data-tip="${l}: ${Math.round(v * 100)}% x weight ${w * 100}% = ${(v * w * 100).toFixed(1)} points"><span>${l} <span class="faint">(${w * 100}%)</span></span><span class="bt"><i style="width:${v * 100}%"></i></span><span class="mono" style="text-align:right">${Math.round(v * 100)}%</span></div>`).join("")}</div></div></div>
     <div class="card"><header><h3>Proposed adjustments</h3><span class="grow"></span><span class="hint">Drafted by the agent, released for posting only after approval</span></header><div class="tbl-wrap"><table class="tbl stack"><thead><tr><th>Source</th><th>Description</th><th>Entry</th><th class="r">Amount</th><th class="r">Profit effect</th><th>Status</th></tr></thead>
       <tbody>${props.map(r => { const pj = r.agent.proposed_journal, eff = -pj.lines.filter(l => pl(l.account)).reduce((s, l) => s + l.debit - l.credit, 0);
-        return `<tr class="click" data-act="open" data-id="${r.item_id}"><td data-l="Source" class="id">${r.item_id}</td><td data-l="Description">${esc(pj.description)}</td><td data-l="Entry" class="mono">${pj.lines.map(l => `${l.debit ? "Dr" : "Cr"} ${l.account}`).join(", ")}</td><td data-l="Amount" class="r amt">${eur(pj.total)}</td><td data-l="Profit effect" class="r amt ${eff < 0 ? "neg" : ""}">${eff ? eur(eff) : "0.00"}</td><td data-l="Status">${r.wf.state === "done" ? (decisionOf(r) === r.agent.recommendation ? '<span class="chip g">Approved for posting</span>' : `<span class="chip n">Overridden: ${esc(decisionOf(r))}</span>`) : r.wf.state === "pending2" ? '<span class="chip y">1 of 2 approvals</span>' : '<span class="chip a">Awaiting approval</span>'}</td></tr>`; }).join("")}</tbody>
-      <tfoot><tr><td colspan="3">Total</td><td class="r amt">${eur(k.proposalValue)}</td><td class="r amt neg">${eur(k.pnl)}</td><td></td></tr></tfoot></table></div></div>
+        return `<tr class="click" data-act="open" data-id="${r.item_id}"><td data-l="Source" class="id">${r.item_id}</td><td data-l="Description">${esc(pj.description)}</td><td data-l="Entry" class="mono">${pj.lines.map(l => `${l.debit ? "Dr" : "Cr"} ${l.account}`).join(", ")}</td><td data-l="Amount" class="r amt">${eur(pj.total)}</td><td data-l="Profit effect" class="r amt ${eff < 0 ? "neg" : ""}">${eur(eff || 0)}</td><td data-l="Status">${r.wf.state === "done" ? (decisionOf(r) === r.agent.recommendation ? '<span class="chip g">Approved for posting</span>' : `<span class="chip n">Overridden: ${esc(decisionOf(r))}</span>`) : r.wf.state === "pending2" ? '<span class="chip y">1 of 2 approvals</span>' : '<span class="chip a">Awaiting approval</span>'}</td></tr>`; }).join("")}</tbody>
+      <tfoot><tr><td colspan="3">Total</td><td class="r amt">${eur(k.proposalValue)}</td><td class="r amt ${k.pnl < 0 ? "neg" : ""}">${eur(k.pnl)}</td><td></td></tr></tfoot></table></div></div>
     <div class="card"><header><h3>Open items by owner</h3></header><div class="tbl-wrap"><table class="tbl stack"><thead><tr><th>Owner</th><th class="r">Open</th><th class="r">Critical or high</th><th>Items</th></tr></thead><tbody>${Object.entries(S.rows.filter(isOpen).reduce((m, r) => ((m[r.wf.owner] ||= []).push(r), m), {})).sort((a, b) => b[1].length - a[1].length).map(([o, rs]) => `<tr><td data-l="Owner">${esc(o)}</td><td data-l="Open" class="r mono">${rs.length}</td><td data-l="Critical or high" class="r mono">${rs.filter(r => RANK[r.severity] >= 3).length}</td><td data-l="Items"><div class="links">${rs.sort(priority).map(r => `<button class="xlink" data-act="open" data-id="${r.item_id}">${r.item_id}</button>`).join("")}</div></td></tr>`).join("")}</tbody></table></div></div></div>`;
 }
 
@@ -563,7 +571,7 @@ function renderControls() {
     ["eye", "Read-only agent", `The agent used ${tools} tool calls, all reads. It has no tool that writes to the ledger, changes a status or sends a message.`, "Agent steps", "agent"],
     ["users", "Human approval", `${k.open} decisions await a person. ${k.approved} approved so far. The agent recommends; it never approves.`, "Open the inbox", "inbox"],
     ["lock", "Segregation of duties", `A preparer cannot approve the decision on their own item. ${S.blocked} approval attempts blocked in this session. ${k.sod} self-review findings in the data.`, "Self-approved journals", "journals", "jex"],
-    ["users", "Dual approval", `${A.filter(r => r.agent.approvals_required > 1).length} decisions above ${eur(X.DUAL_SIGN_OFF, 0)} need two approvers; the second must be a different person.`, "Close report", "report"],
+    ["users", "Dual approval", `${A.filter(r => r.agent.approvals_required > 1).length} decisions above ${eur(X.config.JE_DUAL_APPROVAL, 0)} need two approvers; the second must be a different person.`, "Close report", "report"],
     ["shield", "Drafts are never posted", `${k.proposals} journals drafted (${eurK(k.proposalValue)}). Approval releases them to the GL team; the agent cannot post.`, "Proposed adjustments", "report"],
     ["warn", "Prompt injection screening", `${A.filter(r => r.findings.some(f => f.code === "PROMPT_INJECTION")).length} journal description withheld from the model. Test the filter below.`, "Journals", "journals", "jex"],
     ["gear", "Configurable thresholds", `Materiality ${eur(X.config.REC_MATERIALITY, 0)}, variance ${eur(X.config.FLUX_ABS, 0)} and ${Math.round(X.config.FLUX_PCT * 100)}%, dual approval ${eur(X.config.JE_DUAL_APPROVAL, 0)}. Changes are logged.`, "Settings", "settings"],
@@ -610,6 +618,7 @@ function parseWorkbook(wb) {
   const s = v => String(v ?? "").trim(), n = v => v === "" || v === null ? 0 : Number(v), yn = v => ["Y", "YES", "TRUE", "1"].includes(s(v).toUpperCase());
   const dt = v => typeof v === "number" ? (() => { const d = XLSX.SSF.parse_date_code(v); return `${d.y}-${String(d.m).padStart(2, "0")}-${String(d.d).padStart(2, "0")}${d.H || d.M ? ` ${String(d.H).padStart(2, "0")}:${String(d.M).padStart(2, "0")}` : ""}`; })() : s(v);
   const S0 = {};
+  if (!Object.keys(REQ).some(n => wb.Sheets[n])) return { msgs: [["err", "This file is not a filled R2R Control Centre template. Download the template above, fill it in and upload it again."]] };
   for (const [name, cols] of Object.entries(REQ)) {
     const rows = sheet(name);
     if (!rows) { err(`Sheet "${name}" is missing.`); continue; }
@@ -655,6 +664,8 @@ function parseWorkbook(wb) {
   return { msgs, data: { company: { ...base.company }, calendar: base.calendar, people: base.people, accounts: base.accounts, authorised_posters: base.authorised_posters, tasks, reconciliations: recs, journals: Object.values(jm), flux, accruals } };
 }
 function readFile(file) {
+  if (!/\.(xlsx|xls)$/i.test(file.name)) { S.lastValidation = [["err", `${file.name} is not an Excel workbook. Upload the .xlsx template.`]]; renderSettings(); toast("Only Excel workbooks can be uploaded"); return; }
+  if (file.size > 10 * 1024 * 1024) { S.lastValidation = [["err", "The file is larger than 10 MB. Upload the template with one month of data."]]; renderSettings(); return; }
   if (!window.XLSX) { toast("The Excel reader is still loading. Try again in a moment."); return; }
   const fr = new FileReader();
   fr.onload = () => { try { const wb = XLSX.read(fr.result, { type: "array" }); const res = parseWorkbook(wb); S.lastValidation = res.msgs;
@@ -723,7 +734,7 @@ function closePalette() { $("#palette").classList.remove("on"); }
 function renderPalette() {
   const q = $("#pq").value.trim().toLowerCase();
   const cmds = [...TABS.map(t => ({ t: "Go to " + t.label, k: "Page", run: () => go(t.id) })),
-    { t: `Switch user to ${S.user === "NW" ? USERS.DK.name : USERS.NW.name}`, k: "Command", run: () => switchUser(S.user === "NW" ? "DK" : "NW") },
+    ...Object.entries(USERS).filter(([u]) => u !== S.user).map(([u, x]) => ({ t: `Switch user to ${x.name}`, k: "Command", run: () => switchUser(u) })),
     { t: "Download audit log (CSV)", k: "Command", run: () => dlAudit() }, { t: "Export close pack (PDF)", k: "Command", run: () => { go("report"); setTimeout(() => print(), 300); } }];
   const items = S.rows.map(r => ({ id: r.item_id, t: titleOf(r), k: KIND[r.kind], r, run: () => { go(r.agent && innerWidth > 760 ? "inbox" : KIND_VIEW[r.kind]); setTimeout(() => openItem(r.item_id), 0); } }));
   const match = x => !q || `${x.id || ""} ${x.t} ${x.k}`.toLowerCase().includes(q);
@@ -753,7 +764,8 @@ document.addEventListener("click", e => {
   else if (act === "ov-save") {
     const why = $("#ov-why").value.trim(), to = $("#ov-to").value;
     if (why.length < 10) { $("#ov-err").textContent = "Enter a reason of at least 10 characters."; return; }
-    const r = S.byId[id]; r.wf.override = { to, reason: why, by: me() }; log(me(), id, "Recommendation overridden", `${r.agent.recommendation} changed to ${to}. Reason: ${why}`);
+    const r = S.byId[id], prior = r.wf.approvals.slice(); r.wf.override = { to, reason: why, by: me() }; r.wf.approvals = []; r.wf.state = "open";
+    log(me(), id, "Recommendation overridden", `${r.agent.recommendation} changed to ${to}. Reason: ${why}${prior.length ? `. Earlier approval by ${prior.join(", ")} cleared because the decision changed` : ""}`);
     closeModal(); approve(id); renderAll();
   } else if (act === "ra-save") { const r = S.byId[id], to = $("#ra-to").value; log(me(), id, "Reassigned", `${r.wf.owner} to ${to}`); r.wf.owner = to; closeModal(); toast(`${id} reassigned to ${to}`); renderAll(); }
   else if (act === "close-drawer") closeDrawer();
@@ -768,7 +780,7 @@ document.addEventListener("click", e => {
   else if (act === "inj") { const hits = X.scanInjection($("#injt").value); $("#injr").innerHTML = hits.length ? `<div class="msgstrip err">${ico("eye")}<span>Withheld. ${plural(hits.length, "pattern")} matched: ${hits.map(h => `<code>${esc(h)}</code>`).join(" ")}</span></div>` : `<div class="msgstrip ok">${ico("check")}<span>No instruction-like text found. The text would reach the model.</span></div>`; }
   else if (act === "copy-audit") { navigator.clipboard?.writeText(auditCsv()); toast("Audit log copied as CSV"); }
   else if (act === "dl-audit") dlAudit();
-  else if (act === "reset-cfg") { Object.assign(X.config, X.DEFAULTS); log(me(), "", "Settings restored", "Default control parameters"); load(S.data, S.dsName); toast("Defaults restored and controls re-run"); }
+  else if (act === "reset-cfg") { Object.assign(X.config, X.DEFAULTS); log(me(), "", "Settings restored", "Default control parameters"); load(S.data, S.dsName, true); toast("Defaults restored and controls re-run"); }
   else if (act === "demo") { Object.assign(X.config, X.DEFAULTS); S.lastValidation = null; load(structuredClone(window.CLOSE_SAMPLE), "Harbourline Foods demo data"); toast("Demo data reloaded"); }
 });
 document.addEventListener("change", e => {
@@ -787,9 +799,15 @@ document.addEventListener("submit", e => {
   e.preventDefault();
   if (e.target.id === "cfg") {
     const changes = [];
-    for (const [k] of SETTINGS) { const v = Number(e.target.elements[k].value); if (!isNaN(v) && v !== X.config[k]) { changes.push(`${k} ${X.config[k]} to ${v}`); X.config[k] = v; } }
+    const vals = {}, bad = [];
+    for (const [k, l] of SETTINGS) { const raw = e.target.elements[k].value.trim(), v = Number(raw);
+      const ok = raw !== "" && isFinite(v) && v >= 0 && (k !== "FLUX_PCT" || v <= 1) && (!["WORK_START", "WORK_END"].includes(k) || (v <= 24 && Number.isInteger(v)));
+      if (!ok) bad.push(l); else vals[k] = v; }
+    if (!bad.length && vals.WORK_START >= vals.WORK_END) bad.push("Business hours start must be before business hours end");
+    if (bad.length) { toast(`Not saved. Check: ${bad.join("; ")}.`); return; }
+    for (const [k] of SETTINGS) if (vals[k] !== X.config[k]) { changes.push(`${k} ${X.config[k]} to ${vals[k]}`); X.config[k] = vals[k]; }
     if (!changes.length) { toast("No changes to save"); return; }
-    const keep = S.audit.slice(); load(S.data, S.dsName); S.audit = [...keep, ...S.audit.slice(1)]; log(me(), "", "Settings changed", changes.join("; ")); toast("Settings saved. Controls and agent re-run."); renderAll();
+    log(me(), "", "Settings changed", changes.join("; ")); load(S.data, S.dsName, true); toast("Settings saved. Controls and agent re-run."); renderAll();
   } else if (e.target.classList.contains("cmt-form")) {
     const t = e.target.elements.c.value.trim(); if (!t) return; const r = S.byId[e.target.dataset.id];
     r.wf.comments.push({ who: me(), ts: stamp(), text: t }); log(me(), r.item_id, "Comment", t); S.drawer ? renderDrawer() : renderInbox();
@@ -828,4 +846,5 @@ window.addEventListener("hashchange", () => show(location.hash.slice(1) || "inbo
 
 load(structuredClone(window.CLOSE_SAMPLE), "Harbourline Foods demo data");
 show(location.hash.slice(1) || "inbox");
+window.CloseApp = Object.freeze({ state: () => S, kpis }); // read-only hook used by the automated browser tests
 }

@@ -171,7 +171,7 @@ class CloseEngine:
         if abs(diff) > mat:
             r.checks["DIFFERENCE"] = "fail"
             code = "IC_MISMATCH" if acct["class"] == "Intercompany" else "UNEXPLAINED_DIFF"
-            msg = (f"GL is {eur(abs(diff))} {'above' if diff > 0 else 'below'} the {rec['support_label'].lower()} "
+            msg = (f"GL is {eur(abs(diff))} {'above' if diff > 0 else 'below'} the {rec['support_label'][:1].lower() + rec['support_label'][1:]} "
                    f"after reconciling items.")
             r.findings.append(Finding(code, "high" if abs(diff) >= 10 * mat else "medium", msg, abs(diff), {"difference": diff}))
         stale = [i for i in rec["reconciling_items"] + rec["open_items"]

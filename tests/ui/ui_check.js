@@ -113,6 +113,69 @@ const checks = {
     }
     assert.deepStrictEqual(errors, []);
   },
+
+  async "headline figures match the data"(b) {
+    const { page } = await open(b, { viewport: { width: 1440, height: 900 } });
+    const k = await page.evaluate(() => CloseApp.kpis());
+    assert.deepStrictEqual([k.readiness, k.queue, k.tasksDone, k.recsClean, k.jesHeld, k.proposals], [60, 42, 15, 14, 8, 9]);
+    assert.strictEqual(k.proposalValue.toFixed(2), "124096.69");
+    assert.strictEqual(k.pnl.toFixed(2), "-50284.19");
+    assert.match(await page.locator("#rail .lock").innerText(), /WD\+5, 7 Dec/);
+  },
+
+  async "a third approver completes a dual approval the preparer cannot give"(b) {
+    const { page } = await open(b, { viewport: { width: 1440, height: 900 } });
+    await page.selectOption("#user", "DK");
+    await page.locator(".op-head button[data-act=approve]").click();
+    await page.selectOption("#user", "AB");
+    await page.locator(".seg button[data-k=pending2]").click();
+    await page.locator('.wi[data-id="JE-2611-060"]').click();
+    await page.locator(".op-head button[data-act=approve]").click();
+    const wf = await page.evaluate(() => CloseApp.state().byId["JE-2611-060"].wf);
+    assert.strictEqual(wf.state, "done");
+    assert.deepStrictEqual(wf.approvals, ["David Kearney", "Aoife Brennan"]);
+  },
+
+  async "an override after a first approval clears that approval"(b) {
+    const { page } = await open(b, { viewport: { width: 1440, height: 900 } });
+    await page.selectOption("#user", "DK");
+    await page.locator('.wi[data-id="REC-1400"]').click();
+    await page.locator(".op-head button[data-act=approve]").click();
+    await page.selectOption("#user", "NW");
+    await page.locator(".seg button[data-k=pending2]").click();
+    await page.locator('.wi[data-id="REC-1400"]').click();
+    await page.locator(".op-head button[data-act=override]").click();
+    await page.fill("#ov-why", "Counterparty confirmed a timing difference.");
+    await page.locator("button[data-act=ov-save]").click();
+    const wf = await page.evaluate(() => CloseApp.state().byId["REC-1400"].wf);
+    assert.strictEqual(wf.state, "pending2");
+    assert.deepStrictEqual(wf.approvals, ["Niamh Walsh"]);
+  },
+
+  async "invalid settings and files are rejected with a clear message"(b) {
+    const { page } = await open(b, { viewport: { width: 1440, height: 900 } });
+    await go(page, "settings");
+    await page.fill("input[name=WORK_START]", "22");
+    await page.locator("#cfg button[type=submit]").click();
+    assert.match(await page.locator("#toast").innerText(), /Not saved/);
+    assert.strictEqual(await page.evaluate(() => CloseEngine.config.WORK_START), 7);
+    const bad = path.join(require("os").tmpdir(), "not-a-workbook.txt");
+    require("fs").writeFileSync(bad, "plain text");
+    await page.locator("input[type=file]").setInputFiles(bad);
+    assert.match(await page.locator(".vlist").innerText(), /not an Excel workbook/);
+  },
+
+  async "settings changes keep a continuous audit trail"(b) {
+    const { page } = await open(b, { viewport: { width: 1440, height: 900 } });
+    await go(page, "settings");
+    await page.fill("input[name=REC_MATERIALITY]", "5000");
+    await page.locator("#cfg button[type=submit]").click();
+    await page.locator("[data-act=reset-cfg]").click();
+    const audit = await page.evaluate(() => CloseApp.state().audit);
+    assert.ok(audit.every((a, i) => a.n === i + 1), "entries are numbered in order");
+    assert.ok(audit.every((a, i) => !i || a.ts >= audit[i - 1].ts), "timestamps never go backwards");
+    assert.ok(audit.some(a => a.event === "Settings changed") && audit.some(a => a.event === "Settings restored"));
+  },
 };
 
 (async () => {

@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-02 23:07 UTC",
+  "generated_at": "2026-12-02 23:49 UTC",
   "agent_mode": "offline",
   "company": {
     "name": "Harbourline Foods Ltd",
@@ -597,7 +597,7 @@
         {
           "code": "UNEXPLAINED_DIFF",
           "severity": "medium",
-          "message": "GL is EUR 2,313.99 above the bank statement (gbp at closing rate) after reconciling items.",
+          "message": "GL is EUR 2,313.99 above the bank statement (GBP at closing rate) after reconciling items.",
           "value": 2313.99,
           "detail": {
             "difference": 2313.99
@@ -751,7 +751,7 @@
         {
           "code": "UNEXPLAINED_DIFF",
           "severity": "high",
-          "message": "GL is EUR 17,500.00 below the ar subledger after reconciling items.",
+          "message": "GL is EUR 17,500.00 below the aR subledger after reconciling items.",
           "value": 17500.0,
           "detail": {
             "difference": -17500.0
@@ -921,7 +921,7 @@
         {
           "code": "IC_MISMATCH",
           "severity": "high",
-          "message": "GL is EUR 72,000.00 above the partner confirmation, harbourline uk after reconciling items.",
+          "message": "GL is EUR 72,000.00 above the partner confirmation, Harbourline UK after reconciling items.",
           "value": 72000.0,
           "detail": {
             "difference": 72000.0
@@ -3317,9 +3317,9 @@
         "route_to": "Ciara Byrne",
         "recommended_action": "Approve the drafted accrual. It reverses automatically on 2026-12-01.",
         "confidence": 0.85,
-        "draft": "Accrual for electricity, november, Lumen Energy. Three-month average (EUR 57,200.00); last three months EUR 55,900, 57,300, 58,400.",
+        "draft": "Accrual for electricity, November, Lumen Energy. Three-month average (EUR 57,200.00); last three months EUR 55,900, 57,300, 58,400.",
         "proposed_journal": {
-          "description": "Accrue electricity, november, Lumen Energy",
+          "description": "Accrue electricity, November, Lumen Energy",
           "status": "Draft, not posted",
           "reverses_on": "2026-12-01",
           "lines": [
@@ -3397,9 +3397,9 @@
         "route_to": "Ciara Byrne",
         "recommended_action": "Approve the drafted accrual. It reverses automatically on 2026-12-01.",
         "confidence": 0.9,
-        "draft": "Accrual for cleaning contract, november, Brookfield Facilities. Contract value (EUR 4,850.00).",
+        "draft": "Accrual for cleaning contract, November, Brookfield Facilities. Contract value (EUR 4,850.00).",
         "proposed_journal": {
-          "description": "Accrue cleaning contract, november, Brookfield Facilities",
+          "description": "Accrue cleaning contract, November, Brookfield Facilities",
           "status": "Draft, not posted",
           "reverses_on": "2026-12-01",
           "lines": [
@@ -3548,9 +3548,9 @@
         "route_to": "Ciara Byrne",
         "recommended_action": "Approve the drafted accrual. It reverses automatically on 2026-12-01.",
         "confidence": 0.9,
-        "draft": "Accrual for site security, november, Harbour Security Services. Contract value (EUR 3,960.00).",
+        "draft": "Accrual for site security, November, Harbour Security Services. Contract value (EUR 3,960.00).",
         "proposed_journal": {
-          "description": "Accrue site security, november, Harbour Security Services",
+          "description": "Accrue site security, November, Harbour Security Services",
           "status": "Draft, not posted",
           "reverses_on": "2026-12-01",
           "lines": [

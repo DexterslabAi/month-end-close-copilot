@@ -121,11 +121,11 @@ The browser engine (`docs/engine.js`) is a copy of the Python engine and offline
 1. **Read-only agent.** The agent has no tool that writes to the ledger, changes a status or sends a message.
 2. **Drafts are never posted.** Every proposed journal is marked as a draft and is released to the GL team only after approval.
 3. **Human approval for every exception.** The agent recommends; a person decides.
-4. **Segregation of duties.** The preparer of an item cannot approve the decision on it. Try it in the demo: JE-2611-060 was prepared by Niamh Walsh, so approval is blocked until you switch to David Kearney.
-5. **Dual approval.** Decisions above EUR 50,000 need two different approvers.
+4. **Segregation of duties.** The preparer of an item cannot approve the decision on it. Try it in the demo: JE-2611-060 was prepared by Niamh Walsh, so approval is blocked until you switch to David Kearney. Because it is above EUR 50,000, a second person (Aoife Brennan, Chief financial officer) must also approve it.
+5. **Dual approval.** Decisions above EUR 50,000 (adjustable in Settings) need two different approvers, neither of whom prepared the item.
 6. **No release of flagged journals.** A journal with a critical or high finding cannot be accepted; the policy layer changes the recommendation to return it to the preparer.
 7. **Prompt-injection screening.** Journal text that tries to instruct the AI is withheld from the model and shown only to the human reviewer.
-8. **Overrides need a reason**, which is written to the audit log.
+8. **Overrides need a reason**, which is written to the audit log. If an override changes a decision that already has a first approval, that approval is cleared and the new decision must be approved again.
 9. **Complete audit trail.** Every rule result, lookup, recommendation and decision is recorded and cannot be edited.
 10. **Data stays in the browser.** Uploaded workbooks are processed on the device; formulas are never executed. The Claude API key is never exposed to the browser.
 
@@ -163,7 +163,7 @@ To use your own data, fill in `docs/close-data-template.xlsx` (sheets Tasks, Rec
 - **Agent:** recommendations, owners, draft journals and the guardrails (dual approval, no release of flagged journals, withholding suspicious journal text).
 - **Excel:** the template round trip reproduces the data exactly, and the pipeline runs on an uploaded workbook.
 - **Browser and Python match:** the browser engine and the Python engine produce identical results.
-- **Browser end to end:** headless Chromium opens the app, checks every tab, the object page sections, segregation of duties, dual approval, overrides, threshold changes, Excel upload and the mobile layout (requires Node with Playwright; skipped otherwise).
+- **Browser end to end:** 14 checks in headless Chromium cover every tab, the object page sections, the headline figures, segregation of duties, dual approval with a third approver, overrides, threshold changes and their validation, the audit trail, Excel upload (valid and invalid files) and the mobile layout (requires Node with Playwright; skipped otherwise).
 
 ## Test data
 
