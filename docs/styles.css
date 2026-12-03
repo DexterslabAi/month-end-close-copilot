@@ -542,3 +542,21 @@ button.act.g { border-left-color: var(--green); background: #FAFDFB } button.act
 }
 .nav a, .subnav a { flex: none }
 .kpis.ragk .kpi { align-content: start }
+
+/* month switcher */
+.mswitch { display: flex; align-items: center; gap: 6px; flex-wrap: wrap }
+.mswitch .btn.ghost { width: 36px; height: 36px; padding: 0; justify-content: center; border: 1px solid var(--line); background: var(--panel); border-radius: 18px }
+.mswitch .btn.ghost:hover:not(:disabled) { border-color: var(--blue); color: var(--blue-ink) }
+.mswitch .btn.ghost:disabled { opacity: .4; cursor: default }
+.mswitch .mlbl { display: grid; justify-items: center; gap: 3px; min-width: 170px; text-align: center }
+.mswitch .mlbl b { font-size: 16px }
+.msgstrip.info { background: var(--blue-soft); border-color: #CBD7F5; color: var(--blue-ink) }
+.wdp.closed .act, .wdp.planned .act, .wdp-day .act.ro { cursor: default }
+.act.ro:hover { transform: none; box-shadow: 0 1px 2px rgba(16,24,40,.05); border-color: var(--line) }
+.wdp.planned button.act, div.act.n { border-left-style: dashed }
+div.act { display: grid; gap: 3px; width: 100%; margin: 0 0 6px; padding: 6px 8px 7px 9px; border: 1px solid var(--line); border-left: 4px solid #B5BFCD; border-radius: 8px; background: var(--panel); font-size: 12px }
+div.act:last-child { margin-bottom: 0 }
+div.act.g { border-left-color: var(--green); background: #FAFDFB }
+@media (max-width: 760px) { .mswitch { width: 100%; justify-content: space-between } .mswitch .mlbl { min-width: 0; flex: 1 } }
+.mswitch .mlbl b { white-space: nowrap }
+@media (max-width: 760px) { .mswitch > .btn:not(.ghost) { width: 100%; justify-content: center } }

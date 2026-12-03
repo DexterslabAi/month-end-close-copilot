@@ -285,6 +285,23 @@ const checks = {
     assert.strictEqual(await page.evaluate(() => CloseApp.state().view), "agent");
     assert.ok(await page.evaluate(() => CloseApp.state().audit.some(a => a.event === "Agent run started")));
     assert.deepStrictEqual(errors, []);
+  },  async "workday plan shows live RAG status and switches months with working-day dates"(b) {
+    const { page, errors } = await open(b, { viewport: { width: 1440, height: 900 } }, "workday", "RK");
+    const heads = async () => page.$$eval(".wdp thead th:not(.pc) span", s => s.map(x => x.innerText).join(", "));
+    assert.strictEqual(await heads(), "Thu 26 Nov, Fri 27 Nov, Mon 30 Nov, Tue 1 Dec, Wed 2 Dec, Thu 3 Dec, Fri 4 Dec, Mon 7 Dec");
+    assert.ok(await page.locator(".wdp thead th.today").count() === 1);
+    assert.ok(await page.locator(".wdp button.act.r").count() > 0, "late or critical activities are red");
+    await page.locator("[data-act=wd-month][data-n='1']").click();
+    assert.strictEqual(await heads(), "Tue 29 Dec, Wed 30 Dec, Thu 31 Dec, Mon 4 Jan, Tue 5 Jan, Wed 6 Jan, Thu 7 Jan, Fri 8 Jan", "skips 25 and 28 Dec and 1 Jan");
+    assert.match(await page.locator(".mlbl").innerText(), /Planned/);
+    assert.strictEqual(await page.locator(".wdp button.act").count(), 0, "a future month is read only");
+    await page.locator("[data-act=wd-month][data-n='0']").click();
+    await page.locator("[data-act=wd-month][data-n='-1']").click();
+    assert.match(await page.locator(".mlbl").innerText(), /October 2026\s+Closed/);
+    await page.locator("[data-act=wd-month][data-n='0']").click();
+    await page.locator(".wdp button.act", { hasText: "account reconciliations due" }).first().click();
+    await page.waitForFunction(() => CloseApp.state().view === "recs", null, { timeout: 5000 });
+    assert.deepStrictEqual(errors, []);
   },
 };
 

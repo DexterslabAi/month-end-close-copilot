@@ -619,7 +619,7 @@ const PROCESSES = [
 const STAGES = [[/cut-off/i, "Soft close"], [/subledger closed/i, "Hard close"], [/revaluation/i, "Revaluation"], [/accrual|provision/i, "Accruals"], [/reconcil/i, "Reconciliation"],
   [/matching|elimination/i, "Reconciliation"], [/flux|analysis/i, "P&L review"], [/review|signed off|lessons/i, "Review and approval"], [/posted|recharges/i, "Posting"], [/pack|submission|trial balance/i, "Reporting"], [/locked/i, "Period end"], [/forecast|statements loaded|return prepared|count|calculated|confirmed/i, "Preparation"]];
 const stageOf = n => STAGES.find(([re]) => re.test(n))?.[1] || "Processing";
-const RAGS = { done: ["g", "Done", "check"], risk: ["a", "At risk", "warn"], late: ["r", "Late", "warn"], crit: ["r", "Critical exception", "warn"], today: ["a", "Due today", "clock"], next: ["n", "Upcoming", "clock"] };
+const RAGS = { done: ["g", "Done", "check"], risk: ["a", "At risk", "warn"], late: ["r", "Late", "warn"], crit: ["r", "Critical exception", "warn"], closed: ["g", "Closed", "check"], planned: ["n", "Planned", "cal"], today: ["a", "Due today", "clock"], next: ["n", "Upcoming", "clock"] };
 const wdOfDate = d => WD.find(w => S.data.calendar[w] >= d) || WD[WD.length - 1];
 function ragOf(complete, due, rows) {
   const today = S.data.company.as_of.slice(0, 10), open = rows.filter(isOpen);
@@ -638,44 +638,85 @@ function workdayPlan() {
   const group = (rows, keyFn) => rows.reduce((m, r) => ((m[keyFn(r)] ||= []).push(r), m), {});
   for (const [w, rs] of Object.entries(group(S.rows.filter(r => r.kind === "reconciliation"), r => String(r.record.due_wd)))) {
     const clear = rs.filter(resolved).length, done = rs.every(r => ["Prepared", "Signed off"].includes(r.record.status));
-    add("Balance sheet reconciliations", w, { act: "go", v: "recs", f: clear < rs.length ? "rex" : "", title: `${plural(rs.length, "account reconciliation")} due`, stage: "Reconciliation",
+    add("Balance sheet reconciliations", w, { act: "go", v: "recs", f: clear < rs.length ? "rex" : "", title: `${plural(rs.length, "account reconciliation")} due`, gen: "Account reconciliations due", stage: "Reconciliation",
       rag: ragOf(done, S.data.calendar[w], rs), note: `${clear} of ${rs.length} clear`, ex: rs.filter(isOpen).length });
   }
   for (const [w, rs] of Object.entries(group(S.rows.filter(r => r.kind === "journal"), r => wdOfDate(r.record.entered_at.slice(0, 10))))) {
     const held = rs.filter(isOpen).length;
-    add("Journals", w, { act: "go", v: "journals", f: held ? "jex" : "", title: `${plural(rs.length, "manual journal")} entered`, stage: "Posting",
+    add("Journals", w, { act: "go", v: "journals", f: held ? "jex" : "", title: `${plural(rs.length, "manual journal")} entered`, gen: "Manual journals entered and screened", stage: "Posting",
       rag: ragOf(true, S.data.calendar[w], rs), note: held ? `${held} held for review` : "All cleared", ex: held });
   }
   const at = (id, fb) => String(S.data.tasks.find(t => t.task_id === id)?.wd ?? fb);
   const fx = S.rows.filter(r => r.kind === "flux"), fxOpen = fx.filter(isOpen).length, wf = at("T27", 3);
-  add("P&L review and variances", wf, { act: "go", v: "variance", f: fxOpen ? "vex" : "", title: `${plural(fx.length, "account")} reviewed against prior month and budget`, stage: "P&L review",
+  add("P&L review and variances", wf, { act: "go", v: "variance", f: fxOpen ? "vex" : "", title: `${plural(fx.length, "account")} reviewed against prior month and budget`, gen: "P&L accounts reviewed against prior month and budget", stage: "P&L review",
     rag: ragOf(!fxOpen, S.data.calendar[wf], fx), note: fxOpen ? `${fxOpen} need commentary` : "All explained", ex: fxOpen });
   const ac = S.rows.filter(r => r.kind === "accrual"), acOpen = ac.filter(isOpen).length, wa = at("T23", 3);
-  add("Accruals and prepayments", wa, { act: "go", v: "accruals", f: acOpen ? "aex" : "", title: `${plural(ac.length, "accrual estimate")} checked by the agent`, stage: "Accruals",
+  add("Accruals and prepayments", wa, { act: "go", v: "accruals", f: acOpen ? "aex" : "", title: `${plural(ac.length, "accrual estimate")} checked by the agent`, gen: "Accrual estimates checked by the agent", stage: "Accruals",
     rag: ragOf(!acOpen, S.data.calendar[wa], ac), note: acOpen ? `${acOpen} to review` : "All agreed", ex: acOpen });
   return PROCESSES.map(([p]) => ({ name: p, days: Object.fromEntries(WD.map(w => [w, cells[p + "|" + w] || []])) })).filter(r => WD.some(w => r.days[w].length));
 }
+/* working-day dates for any month: weekends and Irish public holidays are skipped */
+const isoD = d => d.toISOString().slice(0, 10);
+const HOL = new Map();
+function irishHolidays(y) {
+  if (HOL.has(y)) return HOL.get(y);
+  const H = new Set(), add = d => H.add(isoD(d)), D = (m, d) => new Date(Date.UTC(y, m - 1, d));
+  const firstMon = m => { const d = D(m, 1); d.setUTCDate(1 + (8 - d.getUTCDay()) % 7); return d; };
+  const lastMon = m => { const d = D(m + 1, 0); d.setUTCDate(d.getUTCDate() - (d.getUTCDay() + 6) % 7); return d; };
+  const g = y % 19, c = Math.floor(y / 100), h = (c - Math.floor(c / 4) - Math.floor((8 * c + 13) / 25) + 19 * g + 15) % 30;
+  const i = h - Math.floor(h / 28) * (1 - Math.floor(29 / (h + 1)) * Math.floor((21 - g) / 11)), j = (y + Math.floor(y / 4) + i + 2 - c + Math.floor(c / 4)) % 7, l = i - j;
+  const em = 3 + Math.floor((l + 40) / 44), ed = l + 28 - 31 * Math.floor(em / 4);
+  add(D(em, ed + 1));
+  const feb1 = D(2, 1); add(feb1.getUTCDay() === 5 ? feb1 : firstMon(2));
+  [firstMon(5), firstMon(6), firstMon(8), lastMon(10)].forEach(add);
+  for (const [m, d] of [[1, 1], [3, 17], [12, 25], [12, 26]]) { const x = D(m, d); while (x.getUTCDay() % 6 === 0 || H.has(isoD(x))) x.setUTCDate(x.getUTCDate() + 1); add(x); }
+  HOL.set(y, H); return H;
+}
+const isWorkDay = s => { const d = new Date(s + "T00:00:00Z"); return d.getUTCDay() % 6 !== 0 && !irishHolidays(d.getUTCFullYear()).has(s); };
+const ymAdd = (ym, n) => { const [y, m] = ym.split("-").map(Number), t = y * 12 + m - 1 + n; return `${Math.floor(t / 12)}-${String(t % 12 + 1).padStart(2, "0")}`; };
+const ymLabel = ym => new Date(ym + "-01T00:00:00Z").toLocaleDateString("en-GB", { month: "long", year: "numeric", timeZone: "UTC" });
+function wdDates(ym) {
+  if (ym === S.data.company.period) return S.data.calendar;
+  const [y, m] = ym.split("-").map(Number), step = (d, n) => { const x = new Date(d + "T00:00:00Z"); x.setUTCDate(x.getUTCDate() + n); return isoD(x); };
+  let d = isoD(new Date(Date.UTC(y, m, 0)));
+  while (!isWorkDay(d)) d = step(d, -1);
+  const out = { 0: d }, nums = WD.map(Number);
+  for (const dir of [1, -1]) { let x = out[0]; for (let k = dir; Math.abs(k) <= Math.max(...nums.map(Math.abs)); k += dir) { do x = step(x, dir); while (!isWorkDay(x)); out[k] = x; } }
+  return out;
+}
+const MONTH_RANGE = 6;
 function renderWorkday() {
-  const el = $('[data-view="workday"]'), plan = workdayPlan(), today = S.data.company.as_of.slice(0, 10), cur = curWD();
+  const el = $('[data-view="workday"]'), base = S.data.company.period, ym = S.wdMonth || base, off = (() => { let n = 0; while (ymAdd(base, n) !== ym && Math.abs(n) <= 24) n += ym > base ? 1 : -1; return n; })();
+  const mode = ym === base ? "live" : ym < base ? "closed" : "planned", live = mode === "live";
+  const cal = wdDates(ym), today = S.data.company.as_of.slice(0, 10), cur = live ? curWD() : null;
+  const plan = workdayPlan().map(r => live ? r : { ...r, days: Object.fromEntries(WD.map(w => [w, r.days[w].map(x => ({ ...x, title: x.gen || x.title, rag: mode, ex: 0, note: "" }))])) });
   const all = plan.flatMap(r => WD.flatMap(w => r.days[w]));
-  const n = k => all.filter(a => a.rag === k).length;
-  if (!S.wdDay) S.wdDay = cur;
-  const dayHead = w => { const d = new Date(S.data.calendar[w] + "T12:00:00Z"); return `${d.toLocaleDateString("en-GB", { weekday: "short", timeZone: "UTC" })} ${d.getUTCDate()} ${d.toLocaleDateString("en-GB", { month: "short", timeZone: "UTC" })}`; };
-  const card = a => { const [c, lbl, ic] = RAGS[a.rag];
-    const attrs = a.act === "open" ? `data-act="open" data-id="${a.id}"` : `data-act="go" data-v="${a.v}" ${a.f ? `data-f="${a.f}"` : ""}`;
-    return `<button type="button" class="act ${c}" ${attrs}><span class="st">${esc(a.stage)}${a.crit ? '<i class="cp" title="Critical path"></i><span class="sr">, critical path</span>' : ""}</span>
-      <span class="tt">${a.id ? `<span class="mono">${a.id}</span> ` : ""}${esc(a.title)}</span>
-      <span class="mt"><span class="rag ${c}">${ico(ic, 11)}${lbl}</span>${a.who ? `<span class="av" title="${esc(a.who)}">${initials(a.who)}<span class="sr"> ${esc(a.who)}</span></span>` : `<span class="nt">${esc(a.note)}</span>`}${a.ex && a.who ? `<span class="xc">${plural(a.ex, "exception")}</span>` : ""}</span></button>`; };
-  const prog = r => { const acts = WD.flatMap(w => r.days[w]), d = acts.filter(a => a.rag === "done").length, worst = acts.some(a => a.rag === "late" || a.rag === "crit") ? "r" : acts.some(a => a.rag === "risk" || a.rag === "today") ? "a" : d === acts.length ? "g" : "n";
+  const n = k => all.filter(x => x.rag === k).length;
+  if (!S.wdDay) S.wdDay = curWD();
+  const dayHead = w => { const d = new Date(cal[w] + "T12:00:00Z"); return `${d.toLocaleDateString("en-GB", { weekday: "short", timeZone: "UTC" })} ${d.getUTCDate()} ${"Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec".split(" ")[d.getUTCMonth()]}`; };
+  const card = x => { const [c, lbl, ic] = RAGS[x.rag], tag = live ? "button" : "div";
+    const attrs = !live ? "" : x.act === "open" ? `type="button" data-act="open" data-id="${x.id}"` : `type="button" data-act="go" data-v="${x.v}" ${x.f ? `data-f="${x.f}"` : ""}`;
+    return `<${tag} class="act ${c} ${live ? "" : "ro"}" ${attrs}><span class="st">${esc(x.stage)}${x.crit ? '<i class="cp" title="Critical path"></i><span class="sr">, critical path</span>' : ""}</span>
+      <span class="tt">${x.id && live ? `<span class="mono">${x.id}</span> ` : ""}${esc(x.title)}</span>
+      <span class="mt"><span class="rag ${c}">${ico(ic, 11)}${lbl}</span>${x.who ? `<span class="av" title="${esc(x.who)}">${initials(x.who)}<span class="sr"> ${esc(x.who)}</span></span>` : x.note ? `<span class="nt">${esc(x.note)}</span>` : ""}${x.ex && x.who ? `<span class="xc">${plural(x.ex, "exception")}</span>` : ""}</span></${tag}>`; };
+  const prog = r => { const acts = WD.flatMap(w => r.days[w]);
+    if (!live) return `<span class="pp"><span class="dot ${mode === "closed" ? "g" : "n"}"></span>${plural(acts.length, "activity", "activities")}</span>`;
+    const d = acts.filter(x => x.rag === "done").length, worst = acts.some(x => x.rag === "late" || x.rag === "crit") ? "r" : acts.some(x => x.rag === "risk" || x.rag === "today") ? "a" : d === acts.length ? "g" : "n";
     return `<span class="pp"><span class="dot ${worst}"></span>${d} of ${acts.length} done</span>`; };
-  const table = `<div class="tbl-wrap wdp-wrap"><table class="wdp"><caption class="sr">Close activities by process and working day</caption><thead><tr><th scope="col" class="pc">Process</th>${WD.map(w => `<th scope="col" class="${w === cur ? "today" : S.data.calendar[w] < today ? "past" : ""}"><b>${wdLabel(w)}</b><span>${dayHead(w)}</span>${w === cur ? '<em>Today</em>' : ""}</th>`).join("")}</tr></thead>
+  const table = `<div class="tbl-wrap wdp-wrap"><table class="wdp ${mode}"><caption class="sr">Close activities by process and working day, ${ymLabel(ym)}</caption><thead><tr><th scope="col" class="pc">Process</th>${WD.map(w => `<th scope="col" class="${w === cur ? "today" : live && cal[w] < today ? "past" : ""}"><b>${wdLabel(w)}</b><span>${dayHead(w)}</span>${w === cur ? '<em>Today</em>' : ""}</th>`).join("")}</tr></thead>
     <tbody>${plan.map(r => `<tr><th scope="row" class="pc"><span class="pn">${esc(r.name)}</span>${prog(r)}</th>${WD.map(w => `<td class="${w === cur ? "today" : ""}">${r.days[w].map(card).join("")}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
   const dayList = `<div class="wdp-day"><div class="daypick" role="group" aria-label="Working day">${WD.map(w => `<button type="button" data-act="wd-day" data-wd="${w}" aria-pressed="${w === S.wdDay}" class="${w === cur ? "today" : ""}"><b>${wdLabel(w)}</b><span>${dayHead(w)}</span></button>`).join("")}</div>
     ${plan.filter(r => r.days[S.wdDay].length).map(r => `<section class="dgrp"><h3>${esc(r.name)}</h3>${r.days[S.wdDay].map(card).join("")}</section>`).join("") || '<p class="empty">No activities planned for this day.</p>'}</div>`;
-  el.innerHTML = `<div class="page"><div class="phead"><div><h1>Workday plan, ${esc(S.data.company.period_label)} close</h1><p>Every R2R process by working day, with live status from tasks, reconciliations, journals, variances and accruals. Select an activity to open it.</p></div></div>
-    <div class="ragsum">${[["done", "Done"], ["today", "Due today"], ["risk", "At risk"], ["late", "Late"], ["crit", "Critical exception"], ["next", "Upcoming"]].map(([k, l]) => `<div class="rs ${RAGS[k][0]}"><span class="ri">${ico(RAGS[k][2], 15)}</span><b>${n(k)}</b><span>${l}</span></div>`).join("")}
-      <p class="hint">Late means past due and not complete. At risk means complete or due today with exceptions still open. A critical exception overrides both.</p></div>
-    <div class="card">${table}${dayList}</div></div>`;
+  const sw = `<div class="mswitch"><button type="button" class="btn ghost" data-act="wd-month" data-n="-1" aria-label="Previous month" ${off <= -MONTH_RANGE ? "disabled" : ""}>${ico("arrow", 16).replace("<svg", '<svg style="transform:scaleX(-1)"')}</button>
+    <div class="mlbl" aria-live="polite"><b>${ymLabel(ym)}</b><span class="chip ${live ? "b" : mode === "closed" ? "g" : "n"}">${live ? "Current period, live" : mode === "closed" ? "Closed" : "Planned"}</span></div>
+    <button type="button" class="btn ghost" data-act="wd-month" data-n="1" aria-label="Next month" ${off >= MONTH_RANGE ? "disabled" : ""}>${ico("arrow", 16)}</button>
+    ${live ? "" : `<button type="button" class="btn" data-act="wd-month" data-n="0">Back to ${esc(S.data.company.period_label)}</button>`}</div>`;
+  const span = `WD0 is ${dayHead("0")}, the last working day of ${ymLabel(ym)}. WD${WD[0]} to WD+${WD[WD.length - 1]} run from ${dayHead(WD[0])} to ${dayHead(WD[WD.length - 1])}, skipping weekends and Irish public holidays.`;
+  const summary = live ? `<div class="ragsum">${[["done", "Done"], ["today", "Due today"], ["risk", "At risk"], ["late", "Late"], ["crit", "Critical exception"], ["next", "Upcoming"]].map(([k, l]) => `<div class="rs ${RAGS[k][0]}"><span class="ri">${ico(RAGS[k][2], 15)}</span><b>${n(k)}</b><span>${l}</span></div>`).join("")}
+      <p class="hint">Late means past due and not complete. At risk means complete or due today with exceptions still open. A critical exception overrides both.</p></div>`
+    : `<div class="msgstrip ${mode === "closed" ? "ok" : "info"}">${ico(mode === "closed" ? "lock" : "info", 15)}<span>${mode === "closed" ? `${ymLabel(ym)} is a closed period. Its ${plural(all.length, "activity", "activities")} are shown as closed. Item records and live status are held for the current period, ${esc(S.data.company.period_label)}.` : `${ymLabel(ym)} has not opened yet. This is the planned schedule of ${plural(all.length, "activity", "activities")}; live status starts when the period opens.`}</span></div>`;
+  el.innerHTML = `<div class="page"><div class="phead"><div><h1>Workday plan, ${ymLabel(ym)} close</h1><p>${live ? "Every R2R process by working day, with live status from tasks, reconciliations, journals, variances and accruals. Select an activity to open it." : "Every R2R process by working day, using the standard close plan."} ${span}</p></div><span class="grow"></span>${sw}</div>
+    ${summary}<div class="card">${table}${dayList}</div></div>`;
   const dp = $(".daypick"), on = dp && dp.querySelector("[aria-pressed=true]");
   if (on) dp.scrollLeft = on.offsetLeft - dp.offsetLeft - 12;
 }
@@ -1064,6 +1105,7 @@ document.addEventListener("click", e => {
   else if (act === "bulk-approve") { let ok = 0, skip = 0; for (const x of [...S.checked]) (approve(x, true) ? ok++ : skip++); S.checked.clear(); toast(`${ok} approved${skip ? `, ${skip} skipped (segregation of duties or second approver needed)` : ""}`); S.sel = nextOpen(); renderAll(); }
   else if (act === "bulk-clear") { S.checked.clear(); renderInbox(); }
   else if (act === "day") { S.day = S.day === el.dataset.wd ? null : el.dataset.wd; if (S.view !== "calendar") go("calendar"); else renderAll(); }
+  else if (act === "wd-month") { const n = +el.dataset.n, b = S.data.company.period; S.wdMonth = n ? ymAdd(S.wdMonth || b, n) : b; renderWorkday(); $(".mswitch [data-n='" + (n || 0) + "']")?.focus(); }
   else if (act === "wd-day") { S.wdDay = el.dataset.wd; renderWorkday(); }
   else if (act === "calmode") { S.calMode = el.dataset.k; renderCalendar(); }
   else if (act === "run") { S.run.state = "idle"; startRun(); }
