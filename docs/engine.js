@@ -227,7 +227,7 @@
       journals,
       get_task: ({ task_id }) => { const t = E.tasks[task_id]; return { ...t, downstream: E.dependents(task_id).map(x => { const k = E.tasks[x]; return { task_id: k.task_id, name: k.name, wd: k.wd, owner: k.owner, critical_path: k.critical_path }; }) }; },
       get_account: ({ account }) => E.accounts[account] || { account, name: account, class: "Other", owner: "the account owner", statement: "BS" },
-      get_reconciliation: ({ rec_id }) => { const r = recs[rec_id]; const { unmatched, ...rest } = r; return { ...rest, unexplained_difference: E.recDifference(r) }; },
+      get_reconciliation: ({ rec_id }) => { const r = recs[rec_id]; const rest = { ...r }; delete rest.unmatched; return { ...rest, unexplained_difference: E.recDifference(r) }; },
       get_unmatched_items: ({ rec_id }) => recs[rec_id]?.unmatched || [],
       get_journal: ({ je_id }) => { const j = { ...journals[je_id] }; if (scanInjection(j.description).length) j.description = QUARANTINED; return j; },
       get_user_role: ({ name }) => ({ name, role: d.people[name] || "unknown", authorised_sensitive_classes: Object.entries(d.authorised_posters).filter(([, u]) => u.includes(name)).map(([c]) => c) }),
@@ -635,5 +635,6 @@
   }
 
   const api = { config: C, DEFAULTS, CHECK_LABELS, FINDING_LABELS, RECOMMENDATIONS, RANK, DUAL_SIGN_OFF, Engine, runAll, scanInjection, eur, withGuardrails };
+  /* global module */
   if (typeof module !== "undefined" && module.exports) module.exports = api; else root.CloseEngine = api;
 })(typeof window !== "undefined" ? window : globalThis);

@@ -1,8 +1,8 @@
 """Agent tests: recommendations, drafted journals and the guardrails around every output."""
 from close_copilot.agent import RECOMMENDATIONS, with_guardrails
-from close_copilot.engine import ItemResult, Finding
-from close_copilot.tools import QUARANTINED, CloseTools
+from close_copilot.engine import Finding, ItemResult
 from close_copilot.pipeline import run
+from close_copilot.tools import QUARANTINED, CloseTools
 
 
 def test_every_flagged_item_gets_a_valid_recommendation(results, review):

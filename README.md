@@ -1,5 +1,11 @@
 # R2R Control Centre
 
+[![Tests](https://github.com/DexterslabAi/month-end-close-copilot/actions/workflows/tests.yml/badge.svg)](https://github.com/DexterslabAi/month-end-close-copilot/actions/workflows/tests.yml)
+[![Quality gates](https://github.com/DexterslabAi/month-end-close-copilot/actions/workflows/quality.yml/badge.svg)](https://github.com/DexterslabAi/month-end-close-copilot/actions/workflows/quality.yml)
+![Accessibility: WCAG 2.2 AA](https://img.shields.io/badge/accessibility-WCAG%202.2%20AA-1D8150)
+![Lighthouse accessibility 100](https://img.shields.io/badge/Lighthouse%20accessibility-100-1D8150)
+![Data: synthetic](https://img.shields.io/badge/data-synthetic-2453C6)
+
 **An AI agent that runs the month-end close checks and prepares every exception for a person to decide.** R2R (Record to Report) Control Centre is the web app built on this agent.
 
 The rules engine screens the close calendar, balance sheet reconciliations, manual journals, P&L variances and accruals. For each exception, the agent investigates with read-only tools, finds the root cause, recommends an action, drafts the correcting journal or variance commentary and routes it to the right owner. A controller approves, overrides or reassigns the decision. Nothing is posted by the agent.
@@ -41,33 +47,42 @@ Every threshold can be changed on the **Settings** tab, and the controls re-run 
 
 ## Application overview
 
-The application is built as a working tool rather than a dashboard. It follows familiar enterprise finance patterns: a worklist on the left, an object page with header facts, sections and an action toolbar on the right, status chips and list reports with filter bars. A close rail across the top shows readiness and progress by working day. It is fully responsive and works on mobile devices.
+The application is built as a working tool rather than a dashboard. It follows familiar enterprise finance patterns: a light shell bar with five areas, a context line that always shows the company, period, working day, readiness and period lock, worklists, object pages with header facts, sections and an action toolbar, and list reports with filter bars and an export toolbar. It is fully responsive and works on mobile devices.
 
-| Tab | Purpose |
-|---|---|
-| **My inbox** | The controller's work queue, prioritised by severity and value. Each item opens an object page with the agent's recommendation, the control results, the evidence (bridges, T-accounts, a variance waterfall, dependency chains), the draft journal or message, the agent's steps, related items, comments and history. |
-| **Close calendar** | A timeline of all 36 close tasks by working day, with the critical path, late and blocked tasks. |
-| **Reconciliations** | All 24 balance sheet reconciliations with GL, supporting balance, reconciling items and unexplained difference. |
-| **Journals** | All 60 manual journals with the control results for each. |
-| **Variance analysis** | The P&L against prior month and budget, with commentary status. |
-| **Accruals** | Recurring cost and goods received accrual candidates. |
-| **Agent activity** | A replay of the agent reviewing every flagged item, tool call by tool call. |
-| **Close report** | Readiness score, a written controller briefing, the proposed adjustments and their profit effect, and a printable close pack. |
-| **Controls** | The guardrails that govern the agent, with live evidence and a test for the prompt-injection filter. |
-| **Audit log** | Every rule result, lookup, recommendation and human decision, with CSV export. |
-| **Settings** | Control parameters and Excel data upload. |
+| Area | Screen | Purpose |
+|---|---|---|
+| **Home** | Home | Role-based start page: readiness, the items you can approve now, reconciliations, draft journals, the working-day plan and the items that need attention. |
+| **My work** | My work | The work queue, prioritised by severity and value. Each item opens an object page with the agent's recommendation, the control results, the evidence (bridges, T-accounts, a variance waterfall, dependency chains), the draft journal or message, the agent's steps, related items, comments and history. |
+| **Close** | Calendar | A timeline of all 36 close tasks by working day, with the critical path, late and blocked tasks. |
+| | Reconciliations | All 24 balance sheet reconciliations with GL, supporting balance, reconciling items and unexplained difference. |
+| | Journals | All 60 manual journals with the control results for each. |
+| | Variances | The P&L against prior month and budget, with commentary status. |
+| | Accruals | Recurring cost and goods received accrual candidates. |
+| **Reports** | Close report | Readiness score, a written controller briefing, the proposed adjustments and their profit effect, and a printable close pack. |
+| | Audit evidence pack | One Excel workbook for audit (decisions, control results, segregation of duties, adjustments, settings and the full log) with a SHA-256 fingerprint of the audit log. |
+| | Agent activity | A replay of the agent reviewing every flagged item, tool call by tool call. |
+| | Audit log | Every rule result, lookup, recommendation and human decision, with CSV export. |
+| **Admin** | Period close | Pre-lock checks, then lock and reopen with a written reason. A locked period blocks approvals, overrides, settings changes and uploads. |
+| | Users and roles | Users and a permissions matrix by role (financial controller, head of finance, chief financial officer, internal audit). |
+| | Integrations | Source systems (general ledger extract, bank statements, subledgers, identity provider, Claude API), refresh and connection tests. Simulated in the demo. |
+| | Controls | The guardrails that govern the agent, with live evidence and a test for the prompt-injection filter. |
+| | Settings | Control parameters and Excel data upload. |
 
-Keyboard shortcuts: **Ctrl+K** opens the command palette; in the inbox, **J** and **K** move between items, **A** approves and **/** filters.
+Keyboard shortcuts: **Ctrl+K** opens the command palette; in My work, **J** and **K** move between items, **A** approves and **/** filters. Every row and control can be reached with the keyboard.
 
-![Work queue and object page](docs/screenshots/01-work-queue.png)
+![Home](docs/screenshots/00-home.png)
 
 ## Screenshots
 
-| Journal evidence with segregation of duties | Variance bridge |
+| My work and object page | Journal evidence with segregation of duties |
 |---|---|
-| ![Journal evidence](docs/screenshots/02-journal-evidence-sod.png) | ![Variance bridge](docs/screenshots/03-variance-bridge.png) |
-| **Draft variance commentary** | **Task dependency chain** |
-| ![Draft commentary](docs/screenshots/04-draft-commentary.png) | ![Task dependencies](docs/screenshots/05-task-dependencies.png) |
+| ![Work queue](docs/screenshots/01-work-queue.png) | ![Journal evidence](docs/screenshots/02-journal-evidence-sod.png) |
+| **Variance bridge** | **Draft variance commentary** |
+| ![Variance bridge](docs/screenshots/03-variance-bridge.png) | ![Draft commentary](docs/screenshots/04-draft-commentary.png) |
+| **Period close** | **Users and roles** |
+| ![Period close](docs/screenshots/15-period-close.png) | ![Users and roles](docs/screenshots/16-users-and-roles.png) |
+| **Audit evidence pack** | **Integrations** |
+| ![Audit evidence pack](docs/screenshots/17-audit-evidence-pack.png) | ![Integrations](docs/screenshots/18-integrations.png) |
 | **Close calendar** | **Reconciliations** |
 | ![Close calendar](docs/screenshots/06-close-calendar.png) | ![Reconciliations](docs/screenshots/07-reconciliations.png) |
 | **Close report** | **Controls** |
@@ -75,9 +90,9 @@ Keyboard shortcuts: **Ctrl+K** opens the command palette; in the inbox, **J** an
 | **Agent activity** | **Settings and Excel upload** |
 | ![Agent activity](docs/screenshots/11-agent-activity.png) | ![Settings](docs/screenshots/12-settings-excel-upload.png) |
 
-| Mobile work queue | Mobile object page |
-|---|---|
-| <img src="docs/screenshots/13-mobile-queue.png" width="300" alt="Mobile work queue"> | <img src="docs/screenshots/14-mobile-object-page.png" width="300" alt="Mobile object page"> |
+| Mobile home | Mobile work queue | Mobile object page |
+|---|---|---|
+| <img src="docs/screenshots/19-mobile-home.png" width="260" alt="Mobile home"> | <img src="docs/screenshots/13-mobile-queue.png" width="260" alt="Mobile work queue"> | <img src="docs/screenshots/14-mobile-object-page.png" width="260" alt="Mobile object page"> |
 
 ## Architecture
 
@@ -127,7 +142,10 @@ The browser engine (`docs/engine.js`) is a copy of the Python engine and offline
 7. **Prompt-injection screening.** Journal text that tries to instruct the AI is withheld from the model and shown only to the human reviewer.
 8. **Overrides need a reason**, which is written to the audit log. If an override changes a decision that already has a first approval, that approval is cleared and the new decision must be approved again.
 9. **Complete audit trail.** Every rule result, lookup, recommendation and decision is recorded and cannot be edited.
-10. **Data stays in the browser.** Uploaded workbooks are processed on the device; formulas are never executed. The Claude API key is never exposed to the browser.
+10. **Role-based permissions.** Each role has a fixed set of permissions (see Admin, Users and roles). For example, only the head of finance and the chief financial officer can lock the period, and only the chief financial officer can reopen it.
+11. **Period lock.** Locking the period stops approvals, overrides, settings changes and uploads. Locking with open exceptions, and every reopening, needs a written reason.
+12. **Audit evidence pack.** The full state of the close exports to one Excel workbook, with a SHA-256 fingerprint of the audit log so the copy can be checked later.
+13. **Data stays in the browser.** Uploaded workbooks are processed on the device; formulas are never executed. The Claude API key is never exposed to the browser.
 
 ## Running locally
 
@@ -155,15 +173,27 @@ cd docs && python -m http.server 8000   # then open http://localhost:8000
 
 To use your own data, fill in `docs/close-data-template.xlsx` (sheets Tasks, Reconciliations, ReconItems, Journals, PnL, PnLDetail and Accruals) and upload it on the **Settings** tab.
 
-## Tests
+## Tests and quality gates
 
-`pytest -q` runs 45 tests:
+`pytest -q` runs 46 tests:
 
 - **Engine:** every planted scenario is detected, and clean records pass.
 - **Agent:** recommendations, owners, draft journals and the guardrails (dual approval, no release of flagged journals, withholding suspicious journal text).
 - **Excel:** the template round trip reproduces the data exactly, and the pipeline runs on an uploaded workbook.
 - **Browser and Python match:** the browser engine and the Python engine produce identical results.
-- **Browser end to end:** 14 checks in headless Chromium cover every tab, the object page sections, the headline figures, segregation of duties, dual approval with a third approver, overrides, threshold changes and their validation, the audit trail, Excel upload (valid and invalid files) and the mobile layout (requires Node with Playwright; skipped otherwise).
+- **Browser end to end:** 21 checks in headless Chromium cover Home, every screen, the object page sections, the headline figures, segregation of duties, dual approval with a third approver, overrides, threshold changes and their validation, period lock and reopen, permissions by role, the evidence pack download, integrations, CSV export, keyboard access, the audit trail, Excel upload (valid and invalid files) and the mobile layout.
+- **Accessibility:** axe-core scans all 17 screens, the item drawer and a dialog on desktop and phone against WCAG 2.2 level AA. Any violation fails the build.
+
+Every push and pull request runs two GitHub Actions workflows:
+
+| Workflow | Job | Fails when |
+|---|---|---|
+| Tests | Unit, parity, browser and accessibility tests | Any test fails |
+| Quality gates | Lint | ESLint (JavaScript) or Ruff (Python) reports an issue |
+| | Accessibility | axe-core finds a WCAG 2.2 AA violation on any screen |
+| | Lighthouse | Accessibility is below 100, best practices below 95, SEO below 90 or performance below 80 |
+
+Run them locally with `npm ci`, then `npx eslint .`, `ruff check src tests`, `node tests/ui/a11y_check.js` and `npx lhci autorun`.
 
 ## Test data
 
@@ -190,7 +220,8 @@ src/close_copilot/
   agent.py       the Claude agent, the offline agent and the policy layer
   excel_io.py    Excel template import and export
   pipeline.py    end-to-end processing and the controller briefing
-tests/           engine, agent, Excel, matching and browser tests
+tests/           engine, agent, Excel, matching, browser and accessibility tests
+.github/         GitHub Actions: tests and quality gates (lint, accessibility, Lighthouse)
 docs/
   index.html     the web application (hosted on GitHub Pages)
   app.js         screens, approvals, comments, upload and audit log

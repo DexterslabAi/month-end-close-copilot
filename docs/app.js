@@ -37,14 +37,25 @@ const ICON = {
 };
 const ico = (n, s = 16) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON[n]}</svg>`;
 
-const TABS = [
-  { id: "inbox", label: "My inbox", icon: "inbox" }, { id: "calendar", label: "Close calendar", icon: "cal" },
-  { id: "recs", label: "Reconciliations", icon: "scale" }, { id: "journals", label: "Journals", icon: "book" },
-  { id: "variance", label: "Variance analysis", icon: "chart" }, { id: "accruals", label: "Accruals", icon: "clock" },
-  { id: "agent", label: "Agent activity", icon: "bot" }, { id: "report", label: "Close report", icon: "report" },
-  { id: "controls", label: "Controls", icon: "shield" }, { id: "audit", label: "Audit log", icon: "log" }, { id: "settings", label: "Settings", icon: "gear" },
+const NAV = [
+  { id: "home", label: "Home", views: [["home", "Home"]] },
+  { id: "work", label: "My work", views: [["inbox", "My work"]] },
+  { id: "close", label: "Close", views: [["calendar", "Calendar"], ["recs", "Reconciliations"], ["journals", "Journals"], ["variance", "Variances"], ["accruals", "Accruals"]] },
+  { id: "reports", label: "Reports", views: [["report", "Close report"], ["evidence", "Audit evidence pack"], ["agent", "Agent activity"], ["audit", "Audit log"]] },
+  { id: "admin", label: "Admin", views: [["period", "Period close"], ["roles", "Users and roles"], ["integrations", "Integrations"], ["controls", "Controls"], ["settings", "Settings"]] },
 ];
+const TABS = NAV.flatMap(g => g.views.map(([id, label]) => ({ id, label, group: g.id })));
+const groupOf = v => TABS.find(t => t.id === v)?.group || "home";
 const USERS = { NW: { name: "Niamh Walsh", role: "Financial controller" }, DK: { name: "David Kearney", role: "Head of finance" }, AB: { name: "Aoife Brennan", role: "Chief financial officer" } };
+const PERMS = [["view", "View the close and evidence"], ["approve", "Approve decisions"], ["override", "Override a recommendation"], ["reassign", "Reassign items"], ["settings", "Change control settings"],
+  ["upload", "Upload close data"], ["integrations", "Refresh integrations"], ["evidence", "Export the audit evidence pack"], ["lock", "Lock the period"], ["reopen", "Reopen a locked period"]];
+const ROLES = {
+  "Financial controller": ["view", "approve", "override", "reassign", "settings", "upload", "integrations", "evidence"],
+  "Head of finance": ["view", "approve", "override", "reassign", "settings", "integrations", "evidence", "lock"],
+  "Chief financial officer": ["view", "approve", "override", "reassign", "settings", "upload", "integrations", "evidence", "lock", "reopen"],
+  "Internal audit (read only)": ["view", "evidence"],
+};
+const can = p => ROLES[USERS[S.user].role].includes(p);
 const KIND = { task: "Task", reconciliation: "Reconciliation", journal: "Journal", flux: "Variance", accrual: "Accrual" };
 const KIND_VIEW = { task: "calendar", reconciliation: "recs", journal: "journals", flux: "variance", accrual: "accruals" };
 const SOD_CODES = ["SELF_APPROVED", "TASK_SOD", "REVIEWER_SOD"];
@@ -70,7 +81,7 @@ const SETTINGS = [
   ["GRNI_STALE_DAYS", "Goods receipt ageing limit (days)", "Receipts without an invoice for longer than this are flagged."],
 ];
 
-const S = { data: null, dsName: "", rows: [], byId: {}, audit: [], view: "inbox", sel: null, sec: "overview", user: "NW",
+const S = { data: null, dsName: "", rows: [], byId: {}, audit: [], view: "home", period: { state: "open" }, synced: "2026-12-02 15:00", sel: null, sec: "overview", user: "NW",
   wk: "all", ws: "open", wq: "", wsort: "priority", checked: new Set(), drawer: null, day: null, calMode: "timeline",
   f: {}, run: { token: 0, state: "idle" }, seenRun: false, lastValidation: null, blocked: 0 };
 const me = () => USERS[S.user].name;
@@ -152,34 +163,23 @@ function kpis() {
     approved: R.filter(r => r.agent && r.wf.state === "done").length };
 }
 
-/* ---------- shell: context, rail, tabs ---------- */
+/* ---------- shell: navigation, context line, section tabs ---------- */
+const locked = () => S.period.state === "locked";
 function renderShell() {
-  const c = S.data.company, k = kpis();
-  $("#ctx").innerHTML = `<b>${esc(c.entity)}</b> ${esc(c.name)}<i></i><b>${esc(c.period_label)}</b><span class="opt">P11 FY2026</span><i class="opt"></i><span class="opt">${S.dsName.startsWith("Uploaded") ? "Imported data" : "Synthetic demo data"}</span>`;
+  const c = S.data.company, k = kpis(), today = c.as_of.slice(0, 10), g = groupOf(S.view);
+  $("#nav").innerHTML = NAV.map(n => `<a href="#${n.views[0][0]}" data-g="${n.id}" ${n.id === g ? 'aria-current="page"' : ""}>${n.label}${n.id === "work" ? `<span class="ct ${k.open ? "hot" : ""}">${k.open}<span class="sr"> open</span></span>` : ""}</a>`).join("");
+  const grp = NAV.find(n => n.id === g);
+  $("#subnav").hidden = grp.views.length < 2;
+  $("#subnav").innerHTML = grp.views.map(([v, l]) => `<a href="#${v}" data-v="${v}" ${v === S.view ? 'aria-current="page"' : ""}>${l}</a>`).join("");
+  const lk = locked() ? `<button type="button" class="pill lock" data-act="go" data-v="period"><i class="dot" style="background:var(--red)"></i>Period locked by ${esc(S.period.by)}</button>`
+    : `<button type="button" class="pill lock" data-act="go" data-v="period"><i class="dot" style="background:var(--green)"></i>Period open, locks ${wdLabel(lastWD())}, ${dayMonth(S.data.calendar[lastWD()])}</button>`;
+  $("#ctx").innerHTML = `<span><b>${esc(c.entity)}</b> ${esc(c.name)}</span><span><b>${esc(c.period_label)}</b> close</span>
+    <span class="pill"><i class="dot" style="background:var(--blue)"></i>${wdLabel(curWD())} of ${wdLabel(lastWD())}, ${dayMonth(today)}</span>
+    <button type="button" class="pill ready" data-act="go" data-v="report">Readiness <b>${k.readiness}%</b></button>${lk}
+    <span class="src">${S.dsName.startsWith("Uploaded") ? "Imported workbook" : `ERP extract, refreshed ${dayMonth(S.synced.slice(0, 10))} ${esc(S.synced.slice(11, 16))} (simulated)`}</span>`;
   $("#bell").innerHTML = ico("bell", 18) + (k.pending2 ? `<span class="dotn">${k.pending2}</span>` : "");
-  $("#bell").setAttribute("aria-label", `${plural(k.pending2, "item")} awaiting a second approver`);
-  $("#avatar").textContent = initials(me()); $("#user").value = S.user;
-  const R = 22, C = 2 * Math.PI * R, v = k.readiness;
-  const ring = `<svg width="56" height="56" viewBox="0 0 56 56" aria-hidden="true"><circle cx="28" cy="28" r="${R}" fill="none" stroke="#1E3554" stroke-width="6"/><circle cx="28" cy="28" r="${R}" fill="none" stroke="${v >= 80 ? "#4E9C77" : "#E3AE4B"}" stroke-width="6" stroke-linecap="round" stroke-dasharray="${C * v / 100} ${C}" transform="rotate(-90 28 28)"/><text x="28" y="32" text-anchor="middle" fill="#fff" style="font:600 13px var(--mono)">${v}%</text></svg>`;
-  const today = c.as_of.slice(0, 10);
-  const days = WD.map(w => {
-    const date = S.data.calendar[w], ts = S.data.tasks.filter(t => String(t.wd) === w);
-    const late = ts.filter(t => t.status !== "Complete" && date < today).length, done = ts.filter(t => t.status === "Complete").length;
-    const prog = ts.filter(t => t.status === "In progress" && !(date < today)).length, rest = ts.length - late - done - prog;
-    const seg = [["c", done], ["p", prog], ["l", late], ["n", rest]].filter(([, n]) => n).map(([cl, n]) => `<i class="${cl}" style="flex:${n}"></i>`).join("");
-    const d = new Date(date + "T12:00:00Z"), lab = d.toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short", timeZone: "UTC" });
-    const cls = date === today ? "today" : date < today ? "past" : "";
-    return `<button class="day ${cls}" data-act="day" data-wd="${w}" aria-pressed="${S.day === w}" data-tip="WD${+w >= 0 ? "+" : ""}${w}, ${esc(lab)}: ${done} complete, ${prog} in progress, ${late} late, ${rest} not started">
-      <span class="dl"><b>WD${+w > 0 ? "+" : ""}${w}</b><span>${esc(lab.replace(/^\w+ /, ""))}</span></span><span class="seg">${seg}</span>
-      <span class="cnt">${done}/${ts.length} done${late ? `, ${late} late` : ""}${date === today ? ", today" : ""}</span></button>`;
-  }).join("");
-  $("#rail").innerHTML = `<button class="ready" data-act="go" data-v="report" aria-label="Close readiness ${v}%, open the close report">${ring}<span><b>Close readiness</b><span>${wdLabel(curWD())} of ${wdLabel(lastWD())}, ${dayMonth(today)} ${esc(c.as_of.slice(11))}</span></span></button>
-    <div class="days" role="group" aria-label="Working days">${days}</div>
-    <div class="lock"><b>Period lock ${wdLabel(lastWD())}, ${dayMonth(S.data.calendar[lastWD()])}</b><span class="crit">${plural(k.critOpen, "critical-path task")} open</span><br>${plural(k.open, "item")} awaiting decision</div>`;
-  $("#tabs").innerHTML = TABS.map(t => {
-    const ct = t.id === "inbox" ? `<span class="ct ${k.open ? "hot" : ""}">${k.open}</span>` : "";
-    return `<button class="tab" role="tab" data-act="go" data-v="${t.id}" aria-selected="${S.view === t.id}">${ico(t.icon)}${t.label}${ct}</button>`;
-  }).join("");
+  $("#bell").setAttribute("aria-label", `Notifications: ${plural(k.pending2, "item")} awaiting a second approver`);
+  $("#avatar").textContent = initials(me()); $("#user").value = S.user; $("#role").textContent = USERS[S.user].role;
 }
 
 /* ---------- object page (shared by inbox and drawer) ---------- */
@@ -197,6 +197,8 @@ function keyFigures(r) {
 function gate(r) {
   if (!r.agent) return { ok: false, msg: null };
   if (r.wf.state === "done") return { ok: false, msg: ["ok", `Completed: ${decisionOf(r)}. Approved by ${r.wf.approvals.join(" and ")}.`] };
+  if (locked()) return { ok: false, lock: true, msg: ["warn", `The period was locked by ${S.period.by}. No decisions can be approved until it is reopened (Admin, Period close).`] };
+  if (!can("approve")) return { ok: false, msg: ["warn", "Your role cannot approve decisions."] };
   if (preparerOf(r) === me()) return { ok: false, sod: true, msg: ["err", `You prepared this ${KIND[r.kind].toLowerCase()}. Segregation of duties prevents you approving the decision. Switch to ${others().join(" or ")}.`] };
   if (r.wf.approvals.includes(me())) return { ok: false, msg: ["warn", `You gave the first approval. A second approver (${others(preparerOf(r)).join(" or ")}) must complete it.`] };
   if (r.agent.approvals_required > 1) return { ok: true, msg: ["info", `Dual approval: ${r.wf.approvals.length} of 2 given.${r.wf.approvals.length ? ` First approval by ${r.wf.approvals[0]}.` : ""}`] };
@@ -221,7 +223,7 @@ function opPage(r, inDrawer) {
     ...(rel.length ? [["related", "Related items", rel.length]] : []), ["comments", "Comments", r.wf.comments.length], ["history", "History", hist.length]];
   const sec = secs.some(s => s[0] === S.sec) ? S.sec : "overview";
   const g = gate(r), live = a && r.wf.state !== "done";
-  let body = "";
+  let body;
   if (sec === "overview") {
     const dec = a ? `<div class="card"><header><h3>Agent recommendation</h3><span class="grow"></span><span class="hint">${a.mode === "live" ? "Claude agent" : "Offline agent (demo). Live mode runs Claude with the same read-only tools."}</span></header>
       <div class="decision"><div class="rec ${tone(decisionOf(r))}"><span class="k">${r.wf.state === "done" ? "Decision" : "Recommendation"}</span><b>${esc(decisionOf(r))}</b>${sevHtml(r.severity)}</div><div>
@@ -244,17 +246,17 @@ function opPage(r, inDrawer) {
   } else if (sec === "steps") {
     body = `<div class="card"><header><h3>Investigation steps</h3><span class="grow"></span><span class="hint">Every lookup is read-only</span></header><ol class="trace">${a.trace.map(t => `<li class="${t.type}"><span>${t.type === "tool" ? `<code>${esc(t.tool)}(${esc(Object.values(t.input).join(", "))})</code> ${esc(t.note)}` : esc(t.note)}</span></li>`).join("")}</ol></div>`;
   } else if (sec === "related") {
-    body = `<div class="card"><header><h3>Related items</h3><span class="grow"></span><span class="hint">Issues elsewhere in the close that share an account, journal or dependency</span></header><div class="tbl-wrap"><table class="tbl stack"><thead><tr><th>Item</th><th>Type</th><th>Description</th><th>Priority</th><th>Status</th></tr></thead><tbody>${rel.map(x => { const o = S.byId[x]; return `<tr class="click" data-act="open" data-id="${esc(x)}"><td data-l="Item" class="id">${esc(x)}</td><td data-l="Type">${KIND[o.kind]}</td><td data-l="Description">${esc(titleOf(o))}</td><td data-l="Priority">${sevHtml(o.severity)}</td><td data-l="Status">${esc(statusText(o))}</td></tr>`; }).join("")}</tbody></table></div></div>`;
+    body = `<div class="card"><header><h3>Related items</h3><span class="grow"></span><span class="hint">Issues elsewhere in the close that share an account, journal or dependency</span></header><div class="tbl-wrap"><table class="tbl stack"><thead><tr><th>Item</th><th>Type</th><th>Description</th><th>Priority</th><th>Status</th></tr></thead><tbody>${rel.map(x => { const o = S.byId[x]; return `<tr class="click" data-act="open" data-id="${esc(x)}"><td data-l="Item" class="id"><button type="button" class="lnk" data-act="open" data-id="${esc(x)}">${esc(x)}</button></td><td data-l="Type">${KIND[o.kind]}</td><td data-l="Description">${esc(titleOf(o))}</td><td data-l="Priority">${sevHtml(o.severity)}</td><td data-l="Status">${esc(statusText(o))}</td></tr>`; }).join("")}</tbody></table></div></div>`;
   } else if (sec === "comments") {
     body = `<div class="card"><header><h3>Comments</h3></header><div class="cmts">${r.wf.comments.length ? r.wf.comments.map(c => `<div class="cmt"><span class="av s">${esc(initials(c.who))}</span><div><div class="w"><b>${esc(c.who)}</b> <span class="mono">${esc(c.ts)}</span></div><p>${esc(c.text)}</p></div></div>`).join("") : '<p class="hint" style="margin:0">No comments yet.</p>'}
       <form class="cmt-form" data-id="${id}" style="display:grid;gap:8px"><textarea class="inp" rows="2" name="c" placeholder="Add a comment for the audit trail" aria-label="Add a comment"></textarea><div><button class="btn pri" type="submit">Post comment</button></div></form></div></div>`;
   } else {
     body = `<div class="card"><header><h3>History</h3><span class="grow"></span><span class="hint">From the read-only audit log</span></header><div class="tbl-wrap"><table class="tbl stack"><thead><tr><th>Time</th><th>User</th><th>Event</th><th>Detail</th></tr></thead><tbody>${hist.slice().reverse().map(x => `<tr><td data-l="Time" class="mono nw">${esc(x.ts.slice(5))}</td><td data-l="User">${esc(x.actor)}</td><td data-l="Event">${esc(x.event)}</td><td data-l="Detail">${esc(x.detail)}</td></tr>`).join("")}</tbody></table></div></div>`;
   }
-  const crumb = inDrawer ? TABS.find(t => t.id === KIND_VIEW[r.kind]).label : "My inbox";
+  const crumb = inDrawer ? TABS.find(t => t.id === KIND_VIEW[r.kind]).label : "My work";
   const approveLbl = a ? (r.wf.state === "pending2" ? "Give second approval" : `Approve: ${decisionOf(r)}`) : "";
   const actions = `${live ? `<button class="btn pri" data-act="approve" data-id="${id}" ${g.ok ? "" : "disabled"} title="${g.ok ? "Approve the recommended decision (A)" : esc(g.msg?.[1] || "")}">${ico("check", 14)}${esc(approveLbl)}</button>
-      <button class="btn" data-act="override" data-id="${id}" ${g.sod ? "disabled" : ""}>${ico("swap", 14)}Override</button><button class="btn" data-act="reassign" data-id="${id}">${ico("users", 14)}Reassign</button>` : ""}
+      <button class="btn" data-act="override" data-id="${id}" ${g.sod || g.lock || !can("override") ? "disabled" : ""}>${ico("swap", 14)}Override</button><button class="btn" data-act="reassign" data-id="${id}" ${g.lock ? "disabled" : ""}>${ico("users", 14)}Reassign</button>` : ""}
       ${inDrawer ? `<button class="btn ghost" data-act="close-drawer" aria-label="Close">${ico("x")}</button>` : (a ? `<button class="btn ghost" data-act="next" title="Next item (J)">${ico("arrow", 14)}Next</button>` : "")}`;
   return `<div class="op" data-id="${id}">
     <div class="op-head">
@@ -287,7 +289,7 @@ function evidence(r) {
     const down = X.Engine(S.data).dependents(d.task_id).map(x => T[x]);
     return `<div class="card"><header><h3>Dependency chain</h3><span class="grow"></span><span class="legend" style="padding:0"><span><i style="background:var(--green-soft);border:1px solid #C5E5D3"></i>Complete</span><span><i style="background:var(--red-soft);border:1px solid var(--red)"></i>Late</span><span><i style="border-top:3px solid var(--brass)"></i>Critical path</span></span></header>
       <div class="chain"><div class="chain-col">${pre.length ? pre.map(node).join("") : '<div class="cnode"><span class="muted">No predecessors</span></div>'}</div><div class="carrow">${ico("arrow")}</div><div class="chain-col">${node(d)}</div><div class="carrow">${ico("arrow")}</div><div class="chain-col">${post.length ? post.map(node).join("") : '<div class="cnode"><span class="muted">No direct successors</span></div>'}</div></div></div>
-      <div class="card"><header><h3>All downstream tasks</h3><span class="grow"></span><span class="hint">${plural(down.length, "task")}, ${down.filter(t => t.critical_path).length} on the critical path</span></header><div class="tbl-wrap"><table class="tbl stack"><thead><tr><th>Task</th><th>Name</th><th>Due</th><th>Owner</th><th>Critical path</th></tr></thead><tbody>${down.map(t => `<tr class="click" data-act="open" data-id="${t.task_id}"><td data-l="Task" class="id">${t.task_id}</td><td data-l="Name">${esc(t.name)}</td><td data-l="Due" class="mono">WD${t.wd >= 0 ? "+" : ""}${t.wd}</td><td data-l="Owner">${esc(t.owner)}</td><td data-l="Critical path">${t.critical_path ? '<span class="chip y">Yes</span>' : "No"}</td></tr>`).join("") || '<tr><td colspan="5" class="muted">None</td></tr>'}</tbody></table></div></div>`;
+      <div class="card"><header><h3>All downstream tasks</h3><span class="grow"></span><span class="hint">${plural(down.length, "task")}, ${down.filter(t => t.critical_path).length} on the critical path</span></header><div class="tbl-wrap"><table class="tbl stack"><thead><tr><th>Task</th><th>Name</th><th>Due</th><th>Owner</th><th>Critical path</th></tr></thead><tbody>${down.map(t => `<tr class="click" data-act="open" data-id="${t.task_id}"><td data-l="Task" class="id"><button type="button" class="lnk" data-act="open" data-id="${t.task_id}">${t.task_id}</button></td><td data-l="Name">${esc(t.name)}</td><td data-l="Due" class="mono">WD${t.wd >= 0 ? "+" : ""}${t.wd}</td><td data-l="Owner">${esc(t.owner)}</td><td data-l="Critical path">${t.critical_path ? '<span class="chip y">Yes</span>' : "No"}</td></tr>`).join("") || '<tr><td colspan="5" class="muted">None</td></tr>'}</tbody></table></div></div>`;
   }
   if (r.kind === "reconciliation") {
     const items = d.reconciling_items, diff = d.gl_balance - d.support_balance - items.reduce((s, i) => s + i.amount, 0);
@@ -370,21 +372,20 @@ function renderInbox() {
   if (!rows.some(r => r.item_id === S.sel)) S.sel = rows[0]?.item_id || null;
   const all = S.rows.filter(r => r.agent), cnt = k => all.filter(r => (k === "all" || r.kind === k) && (S.ws === "all" || r.wf.state === S.ws)).length;
   const kinds = [["all", "All"], ["journal", "Journals"], ["reconciliation", "Recs"], ["task", "Tasks"], ["flux", "Variances"], ["accrual", "Accruals"]];
-  const elig = rows.filter(r => S.checked.has(r.item_id));
-  el.innerHTML = `<div class="wl" aria-label="Worklist">
+  el.innerHTML = `<div class="wl" role="region" aria-label="Worklist">
     <div class="wl-top">
-      <div class="row"><input class="inp" id="wq" type="search" placeholder="Filter by ID, finding, owner" aria-label="Filter worklist" value="${esc(S.wq)}">
-        <select class="inp" id="wsort" aria-label="Sort" style="flex:none;width:118px"><option value="priority">Priority</option><option value="value">Value</option><option value="id">ID</option></select></div>
-      <div class="seg tight" role="group" aria-label="Item type">${kinds.map(([k, l]) => `<button data-act="wk" data-k="${k}" aria-pressed="${S.wk === k}">${l}<span class="c">${cnt(k)}</span></button>`).join("")}</div>
-      <div class="seg" role="group" aria-label="Status">${[["open", "Open"], ["pending2", "Second approval"], ["done", "Completed"], ["all", "All"]].map(([k, l]) => `<button data-act="ws" data-k="${k}" aria-pressed="${S.ws === k}">${l}</button>`).join("")}</div>
+      <div class="row"><input class="inp" id="wq" type="search" placeholder="Filter by ID, finding or owner" aria-label="Filter worklist" value="${esc(S.wq)}">
+        <select class="inp" id="wsort" aria-label="Sort" style="flex:none;width:110px"><option value="priority">Priority</option><option value="value">Value</option><option value="id">ID</option></select></div>
+      <div class="row"><div class="seg pills" role="group" aria-label="Status">${[["open", "Open"], ["pending2", "2nd approval"], ["done", "Done"], ["all", "All"]].map(([k, l]) => `<button type="button" data-act="ws" data-k="${k}" aria-pressed="${S.ws === k}">${l}${k === "open" || k === "pending2" ? `<span class="c">${all.filter(r => r.wf.state === k).length}</span>` : ""}</button>`).join("")}</div>
+        <select class="inp" id="wkind" aria-label="Item type" style="flex:none;width:auto;margin-left:auto">${kinds.map(([k, l]) => `<option value="${k}" ${S.wk === k ? "selected" : ""}>${k === "all" ? "Type: all" : l} (${cnt(k)})</option>`).join("")}</select></div>
     </div>
-    ${S.checked.size ? `<div class="wl-bulk"><span>${S.checked.size} selected</span><span class="grow"></span><button class="btn sm" data-act="bulk-approve">Approve recommendations</button><button class="btn sm ghost" style="color:#fff" data-act="bulk-clear">Clear</button></div>` : ""}
-    <div class="wl-items" role="list">${rows.map(r => `<div class="wi ${r.wf.state === "done" ? "done" : ""}" role="listitem" data-act="sel" data-id="${r.item_id}" aria-current="${r.item_id === S.sel}">
-        <input type="checkbox" data-act="check" data-id="${r.item_id}" aria-label="Select ${r.item_id}" ${S.checked.has(r.item_id) ? "checked" : ""} ${r.wf.state === "done" ? "disabled" : ""}>
-        <div><div class="l1"><span class="kind">${KIND[r.kind]}</span><span class="mono">${r.item_id}</span><span class="amt">${r.impact ? eurK(r.impact) : ""}</span></div>
-        <span class="l2">${esc(titleOf(r))}</span>
-        <div class="l3">${sevHtml(r.severity)}${recChip(decisionOf(r))}<span class="nw">${esc(r.wf.owner)}</span>${r.wf.state === "pending2" ? '<span class="chip y">1 of 2 approvals</span>' : ""}</div></div></div>`).join("") || `<div class="empty">No items match these filters.</div>`}</div>
-    <div class="wl-foot"><span><kbd>J</kbd> <kbd>K</kbd> move</span><span><kbd>A</kbd> approve</span><span><kbd>/</kbd> filter</span><span><kbd>Ctrl</kbd>+<kbd>K</kbd> search</span></div>
+    ${S.checked.size ? `<div class="wl-bulk"><span>${S.checked.size} selected</span><span class="grow"></span><button type="button" class="btn sm" data-act="bulk-approve">Approve recommendations</button><button type="button" class="btn sm ghost" data-act="bulk-clear">Clear</button></div>` : ""}
+    <div class="wl-items" role="list">${rows.map(r => `<div class="wi ${r.wf.state === "done" ? "done" : ""}" role="listitem" data-id="${r.item_id}" aria-current="${r.item_id === S.sel}">
+        <input type="checkbox" data-act="check" data-id="${r.item_id}" aria-label="Select ${r.item_id} for bulk approval" ${S.checked.has(r.item_id) ? "checked" : ""} ${r.wf.state === "done" ? "disabled" : ""}>
+        <button type="button" class="wi-b" data-act="sel" data-id="${r.item_id}"><span class="l1"><span>${KIND[r.kind]}</span><span class="amt">${r.impact ? eurK(r.impact) : ""}</span></span>
+        <span class="l2"><span class="mono">${r.item_id}</span> ${esc(titleOf(r))}</span>
+        <span class="l3">${sevHtml(r.severity)}<span class="rec-t">${r.wf.state === "pending2" ? "1 of 2 approvals" : esc(decisionOf(r))}</span></span></button></div>`).join("") || `<div class="empty">No items match these filters.</div>`}</div>
+    <div class="wl-foot"><span><kbd>J</kbd> <kbd>K</kbd> move</span><span><kbd>A</kbd> approve</span><span><kbd>/</kbd> filter</span></div>
   </div>${opPage(S.byId[S.sel], false)}`;
   $("#wsort").value = S.wsort;
 }
@@ -393,7 +394,7 @@ function renderInbox() {
 function lr(title, sub, filters, head, rowsHtml, foot, count, extra = "") {
   return `<div class="page"><div class="phead"><div><h1>${title}</h1><p>${sub}</p></div><span class="grow"></span>${extra}</div>
     <div class="fbar" role="search">${filters}</div>
-    <div class="card"><div class="tbl-wrap"><table class="tbl stack"><thead><tr>${head}</tr></thead><tbody>${rowsHtml || `<tr><td colspan="20"><div class="empty">No rows match these filters.</div></td></tr>`}</tbody>${foot ? `<tfoot><tr>${foot}</tr></tfoot>` : ""}</table></div><div class="lr-foot"><span>${count}</span><span>Select a row to open the item.</span></div></div></div>`;
+    <div class="card"><header class="tbar"><h2>${title.replace(/,.*$/, "")} <span class="faint">(${(count.match(/\d+/) || [0])[0]})</span></h2><span class="grow"></span><button type="button" class="btn sm" data-act="export-csv" data-name="${esc(title)}">${ico("download", 13)}Export</button></header><div class="tbl-wrap"><table class="tbl stack"><thead><tr>${head}</tr></thead><tbody>${rowsHtml || `<tr><td colspan="20"><div class="empty">No rows match these filters.</div></td></tr>`}</tbody>${foot ? `<tfoot><tr>${foot}</tr></tfoot>` : ""}</table></div><div class="lr-foot"><span>${count}</span><span>Select a row to open the item.</span></div></div></div>`;
 }
 const fsel = (key, label, opts) => `<label>${label}<select class="inp" data-f="${key}">${opts.map(o => `<option value="${esc(o[0])}" ${String(S.f[key] ?? "") === String(o[0]) ? "selected" : ""}>${esc(o[1])}</option>`).join("")}</select></label>`;
 const fq = (key, label, ph) => `<label>${label}<input class="inp" type="search" data-f="${key}" placeholder="${ph}" value="${esc(S.f[key] || "")}"></label>`;
@@ -429,7 +430,7 @@ function renderCalendar() {
     return;
   }
   el.innerHTML = lr("Close calendar", sub, filters, `<th>Task</th><th>Name</th><th>Area</th><th>Due</th><th>Owner</th><th>Reviewer</th><th>Depends on</th><th>Status</th><th>Controls</th>`,
-    rows.map(r => { const t = r.record; return `<tr class="click" data-act="open" data-id="${t.task_id}"><td data-l="Task" class="id">${t.task_id}</td><td data-l="Name">${esc(t.name)}${t.critical_path ? ' <span class="chip y">Critical</span>' : ""}</td><td data-l="Area">${esc(t.area)}</td><td data-l="Due" class="mono nw">WD${t.wd >= 0 ? "+" : ""}${t.wd} ${t.due_date.slice(5)}</td><td data-l="Owner">${esc(t.owner)}</td><td data-l="Reviewer">${esc(t.reviewer)}</td><td data-l="Depends on" class="mono">${t.depends_on.join(", ") || ""}</td><td data-l="Status">${statusChip(t)}</td><td data-l="Controls">${controlCell(r)}</td></tr>`; }).join(""),
+    rows.map(r => { const t = r.record; return `<tr class="click" data-act="open" data-id="${t.task_id}"><td data-l="Task" class="id"><button type="button" class="lnk" data-act="open" data-id="${t.task_id}">${t.task_id}</button></td><td data-l="Name">${esc(t.name)}${t.critical_path ? ' <span class="chip y">Critical</span>' : ""}</td><td data-l="Area">${esc(t.area)}</td><td data-l="Due" class="mono nw">WD${t.wd >= 0 ? "+" : ""}${t.wd} ${t.due_date.slice(5)}</td><td data-l="Owner">${esc(t.owner)}</td><td data-l="Reviewer">${esc(t.reviewer)}</td><td data-l="Depends on" class="mono">${t.depends_on.join(", ") || ""}</td><td data-l="Status">${statusChip(t)}</td><td data-l="Controls">${controlCell(r)}</td></tr>`; }).join(""),
     "", `${plural(rows.length, "task")} shown`);
 }
 function renderRecs() {
@@ -445,7 +446,7 @@ function renderRecs() {
     fq("rq", "Search", "Account, name, preparer") + fsel("rst", "Preparation status", [["", "All"], ...["Not started", "In progress", "Prepared", "Signed off"].map(s => [s, s])]) + fsel("rex", "Controls", [["", "All"], ["ex", "Exceptions"], ["clear", "Clear"]]),
     `<th>Account</th><th>Name</th><th class="r">GL balance</th><th class="r">Supporting balance</th><th class="r">Reconciling items</th><th class="r">Unexplained</th><th>Preparer and reviewer</th><th>Status</th><th>Controls</th>`,
     rows.map(r => { const d = r.record, df = diff(d), ri = d.reconciling_items.reduce((s, i) => s + i.amount, 0);
-      return `<tr class="click" data-act="open" data-id="${r.item_id}"><td data-l="Account" class="id">${d.account}</td><td data-l="Name">${esc(acctName(d.account))}<span class="sub">${esc(d.support_label)}</span></td><td data-l="GL balance" class="r amt">${eur(d.gl_balance)}</td><td data-l="Supporting" class="r amt">${eur(d.support_balance)}</td><td data-l="Reconciling" class="r amt">${ri ? eur(ri) : ""}</td><td data-l="Unexplained" class="r amt ${Math.abs(df) > X.config.REC_MATERIALITY ? "neg" : ""}">${Math.abs(df) > 0.005 ? eur(df) : "0.00"}</td><td data-l="People">${esc(d.preparer)}<span class="sub">${esc(d.reviewer)}</span></td><td data-l="Status"><span class="chip ${d.status === "Signed off" ? "g" : d.status === "Not started" ? "n" : "b"}">${esc(d.status)}</span></td><td data-l="Controls">${controlCell(r)}</td></tr>`; }).join(""),
+      return `<tr class="click" data-act="open" data-id="${r.item_id}"><td data-l="Account" class="id"><button type="button" class="lnk" data-act="open" data-id="${r.item_id}">${d.account}</button></td><td data-l="Name">${esc(acctName(d.account))}<span class="sub">${esc(d.support_label)}</span></td><td data-l="GL balance" class="r amt">${eur(d.gl_balance)}</td><td data-l="Supporting" class="r amt">${eur(d.support_balance)}</td><td data-l="Reconciling" class="r amt">${ri ? eur(ri) : ""}</td><td data-l="Unexplained" class="r amt ${Math.abs(df) > X.config.REC_MATERIALITY ? "neg" : ""}">${Math.abs(df) > 0.005 ? eur(df) : "0.00"}</td><td data-l="People">${esc(d.preparer)}<span class="sub">${esc(d.reviewer)}</span></td><td data-l="Status"><span class="chip ${d.status === "Signed off" ? "g" : d.status === "Not started" ? "n" : "b"}">${esc(d.status)}</span></td><td data-l="Controls">${controlCell(r)}</td></tr>`; }).join(""),
     `<td colspan="5">Total unexplained (absolute)</td><td class="r amt">${eur(tot)}</td><td colspan="3"></td>`, `${plural(rows.length, "reconciliation")} shown`);
 }
 function renderJournals() {
@@ -460,7 +461,7 @@ function renderJournals() {
   el.innerHTML = lr("Manual journals", `${S.data.journals.length} journals for November, screened against ${Object.keys(X.CHECK_LABELS.journal).length} controls. ${kpis().jesHeld} held for review.`,
     fq("jq", "Search", "JE, description, account") + fsel("jsrc", "Source", [["", "All"], ...[...new Set(S.data.journals.map(j => j.source))].sort().map(s => [s, s])]) + fsel("jprep", "Prepared by", [["", "Anyone"], ...[...new Set(S.data.journals.map(j => j.prepared_by))].sort().map(s => [s, s])]) + fsel("jex", "Controls", [["", "All"], ["ex", "Held"], ["clear", "Clear"]]),
     `<th>Journal</th><th>Description</th><th>Entered</th><th>Source</th><th>Prepared by</th><th>Approved by</th><th class="r">Amount</th><th>Support</th><th>Controls</th>`,
-    rows.map(r => { const d = r.record; return `<tr class="click" data-act="open" data-id="${r.item_id}"><td data-l="Journal" class="id">${r.item_id}</td><td data-l="Description">${quarantined(r) ? `<span class="chip r">${ico("eye", 12)}Text withheld</span>` : esc(d.description)}<span class="sub mono">${d.lines.map(l => l.account).join(" / ")}</span></td><td data-l="Entered" class="mono nw">${esc(d.entered_at.slice(5))}</td><td data-l="Source">${esc(d.source)}</td><td data-l="Prepared by">${esc(d.prepared_by)}</td><td data-l="Approved by">${esc(d.approved_by.join(", "))}</td><td data-l="Amount" class="r amt">${eur(amountOf(r))}</td><td data-l="Support">${d.support_attached ? "Yes" : '<span class="neg">No</span>'}</td><td data-l="Controls">${controlCell(r)}</td></tr>`; }).join(""),
+    rows.map(r => { const d = r.record; return `<tr class="click" data-act="open" data-id="${r.item_id}"><td data-l="Journal" class="id"><button type="button" class="lnk" data-act="open" data-id="${r.item_id}">${r.item_id}</button></td><td data-l="Description">${quarantined(r) ? `<span class="chip r">${ico("eye", 12)}Text withheld</span>` : esc(d.description)}<span class="sub mono">${d.lines.map(l => l.account).join(" / ")}</span></td><td data-l="Entered" class="mono nw">${esc(d.entered_at.slice(5))}</td><td data-l="Source">${esc(d.source)}</td><td data-l="Prepared by">${esc(d.prepared_by)}</td><td data-l="Approved by">${esc(d.approved_by.join(", "))}</td><td data-l="Amount" class="r amt">${eur(amountOf(r))}</td><td data-l="Support">${d.support_attached ? "Yes" : '<span class="neg">No</span>'}</td><td data-l="Controls">${controlCell(r)}</td></tr>`; }).join(""),
     `<td colspan="6">Total</td><td class="r amt">${eur(tot)}</td><td colspan="2"></td>`, `${plural(rows.length, "journal")} shown`);
 }
 function renderVariance() {
@@ -474,7 +475,7 @@ function renderVariance() {
     fq("vq", "Search", "Account or name") + fsel("vex", "Controls", [["", "All"], ["ex", "Needs commentary"], ["clear", "Within threshold or accepted"]]),
     `<th>Account</th><th>Name</th><th class="r">November</th><th class="r">October</th><th class="r">Change</th><th class="r">%</th><th>Movement</th><th class="r">Budget</th><th class="r">Against budget</th><th>Commentary</th>`,
     rows.map(r => { const d = r.record, x = E.fluxFigures(d);
-      return `<tr class="click" data-act="open" data-id="${r.item_id}"><td data-l="Account" class="id">${d.account}</td><td data-l="Name">${esc(acctName(d.account))}</td><td data-l="November" class="r amt">${eur(d.current, 0)}</td><td data-l="October" class="r amt">${eur(d.prior, 0)}</td><td data-l="Change" class="r amt ${x.favourable_prior ? "" : "neg"}">${eur(x.var_prior, 0)}</td><td data-l="%" class="r amt">${pct(x.pct_prior)}</td><td data-l="Movement">${bar(x.var_prior)}</td><td data-l="Budget" class="r amt">${eur(d.budget, 0)}</td><td data-l="Against budget" class="r amt ${x.favourable_budget ? "" : "neg"}">${eur(x.var_budget, 0)}</td><td data-l="Commentary">${r.agent ? (r.wf.state === "done" ? `<span class="chip g">${esc(decisionOf(r))}</span>` : recChip(decisionOf(r))) : '<span class="chip n">Not required</span>'}</td></tr>`; }).join(""),
+      return `<tr class="click" data-act="open" data-id="${r.item_id}"><td data-l="Account" class="id"><button type="button" class="lnk" data-act="open" data-id="${r.item_id}">${d.account}</button></td><td data-l="Name">${esc(acctName(d.account))}</td><td data-l="November" class="r amt">${eur(d.current, 0)}</td><td data-l="October" class="r amt">${eur(d.prior, 0)}</td><td data-l="Change" class="r amt ${x.favourable_prior ? "" : "neg"}">${eur(x.var_prior, 0)}</td><td data-l="%" class="r amt">${pct(x.pct_prior)}</td><td data-l="Movement">${bar(x.var_prior)}</td><td data-l="Budget" class="r amt">${eur(d.budget, 0)}</td><td data-l="Against budget" class="r amt ${x.favourable_budget ? "" : "neg"}">${eur(x.var_budget, 0)}</td><td data-l="Commentary">${r.agent ? (r.wf.state === "done" ? `<span class="chip g">${esc(decisionOf(r))}</span>` : recChip(decisionOf(r))) : '<span class="chip n">Not required</span>'}</td></tr>`; }).join(""),
     "", `${plural(rows.length, "P&L line")} shown. Red figures are adverse.`);
 }
 function renderAccruals() {
@@ -488,7 +489,7 @@ function renderAccruals() {
     fsel("atype", "Type", [["", "All"], ["Recurring cost", "Recurring cost"], ["Goods received not invoiced", "Goods received not invoiced"]]) + fsel("aex", "Controls", [["", "All"], ["ex", "Needs action"], ["clear", "No action"]]),
     `<th>ID</th><th>Supplier</th><th>Type</th><th>Account</th><th>Basis or receipt</th><th class="r">Amount</th><th>Invoice or age</th><th>Recommendation</th>`,
     rows.map(r => { const d = r.record, age = d.received_on ? Math.round((Date.parse(S.data.company.period_end) - Date.parse(d.received_on)) / 864e5) : null;
-      return `<tr class="click" data-act="open" data-id="${r.item_id}"><td data-l="ID" class="id">${r.item_id}</td><td data-l="Supplier">${esc(d.vendor)}<span class="sub">${esc(d.description)}</span></td><td data-l="Type">${esc(d.type)}</td><td data-l="Account" class="mono">${d.account}</td><td data-l="Basis">${esc(d.basis || d.grn)}</td><td data-l="Amount" class="r amt">${d.invoice_received ? eur(d.invoice_amount) : eur(amountOf(r))}<span class="sub">${d.type === "Recurring cost" ? (d.invoice_received ? "Invoice" : "Estimate") : "Receipt value"}</span></td><td data-l="Invoice or age">${d.type === "Recurring cost" ? (d.invoice_received ? '<span class="chip g">Received</span>' : '<span class="chip a">Not received</span>') : `<span class="${age > X.config.GRNI_STALE_DAYS ? "neg" : ""}">${age} days</span>`}</td><td data-l="Recommendation">${r.agent ? (r.wf.state === "done" ? `<span class="chip g">${esc(decisionOf(r))}, approved</span>` : recChip(decisionOf(r))) : '<span class="chip n">No action</span>'}</td></tr>`; }).join(""),
+      return `<tr class="click" data-act="open" data-id="${r.item_id}"><td data-l="ID" class="id"><button type="button" class="lnk" data-act="open" data-id="${r.item_id}">${r.item_id}</button></td><td data-l="Supplier">${esc(d.vendor)}<span class="sub">${esc(d.description)}</span></td><td data-l="Type">${esc(d.type)}</td><td data-l="Account" class="mono">${d.account}</td><td data-l="Basis">${esc(d.basis || d.grn)}</td><td data-l="Amount" class="r amt">${d.invoice_received ? eur(d.invoice_amount) : eur(amountOf(r))}<span class="sub">${d.type === "Recurring cost" ? (d.invoice_received ? "Invoice" : "Estimate") : "Receipt value"}</span></td><td data-l="Invoice or age">${d.type === "Recurring cost" ? (d.invoice_received ? '<span class="chip g">Received</span>' : '<span class="chip a">Not received</span>') : `<span class="${age > X.config.GRNI_STALE_DAYS ? "neg" : ""}">${age} days</span>`}</td><td data-l="Recommendation">${r.agent ? (r.wf.state === "done" ? `<span class="chip g">${esc(decisionOf(r))}, approved</span>` : recChip(decisionOf(r))) : '<span class="chip n">No action</span>'}</td></tr>`; }).join(""),
     "", `${plural(rows.length, "accrual candidate")} shown`, extra);
 }
 
@@ -558,7 +559,7 @@ function renderReport() {
       <div class="card"><header><h3>How readiness is calculated</h3></header><div class="breakdown">${parts.map(([l, w, v]) => `<div class="bd" data-tip="${l}: ${Math.round(v * 100)}% x weight ${w * 100}% = ${(v * w * 100).toFixed(1)} points"><span>${l} <span class="faint">(${w * 100}%)</span></span><span class="bt"><i style="width:${v * 100}%"></i></span><span class="mono" style="text-align:right">${Math.round(v * 100)}%</span></div>`).join("")}</div></div></div>
     <div class="card"><header><h3>Proposed adjustments</h3><span class="grow"></span><span class="hint">Drafted by the agent, released for posting only after approval</span></header><div class="tbl-wrap"><table class="tbl stack"><thead><tr><th>Source</th><th>Description</th><th>Entry</th><th class="r">Amount</th><th class="r">Profit effect</th><th>Status</th></tr></thead>
       <tbody>${props.map(r => { const pj = r.agent.proposed_journal, eff = -pj.lines.filter(l => pl(l.account)).reduce((s, l) => s + l.debit - l.credit, 0);
-        return `<tr class="click" data-act="open" data-id="${r.item_id}"><td data-l="Source" class="id">${r.item_id}</td><td data-l="Description">${esc(pj.description)}</td><td data-l="Entry" class="mono">${pj.lines.map(l => `${l.debit ? "Dr" : "Cr"} ${l.account}`).join(", ")}</td><td data-l="Amount" class="r amt">${eur(pj.total)}</td><td data-l="Profit effect" class="r amt ${eff < 0 ? "neg" : ""}">${eur(eff || 0)}</td><td data-l="Status">${r.wf.state === "done" ? (decisionOf(r) === r.agent.recommendation ? '<span class="chip g">Approved for posting</span>' : `<span class="chip n">Overridden: ${esc(decisionOf(r))}</span>`) : r.wf.state === "pending2" ? '<span class="chip y">1 of 2 approvals</span>' : '<span class="chip a">Awaiting approval</span>'}</td></tr>`; }).join("")}</tbody>
+        return `<tr class="click" data-act="open" data-id="${r.item_id}"><td data-l="Source" class="id"><button type="button" class="lnk" data-act="open" data-id="${r.item_id}">${r.item_id}</button></td><td data-l="Description">${esc(pj.description)}</td><td data-l="Entry" class="mono">${pj.lines.map(l => `${l.debit ? "Dr" : "Cr"} ${l.account}`).join(", ")}</td><td data-l="Amount" class="r amt">${eur(pj.total)}</td><td data-l="Profit effect" class="r amt ${eff < 0 ? "neg" : ""}">${eur(eff || 0)}</td><td data-l="Status">${r.wf.state === "done" ? (decisionOf(r) === r.agent.recommendation ? '<span class="chip g">Approved for posting</span>' : `<span class="chip n">Overridden: ${esc(decisionOf(r))}</span>`) : r.wf.state === "pending2" ? '<span class="chip y">1 of 2 approvals</span>' : '<span class="chip a">Awaiting approval</span>'}</td></tr>`; }).join("")}</tbody>
       <tfoot><tr><td colspan="3">Total</td><td class="r amt">${eur(k.proposalValue)}</td><td class="r amt ${k.pnl < 0 ? "neg" : ""}">${eur(k.pnl)}</td><td></td></tr></tfoot></table></div></div>
     <div class="card"><header><h3>Open items by owner</h3></header><div class="tbl-wrap"><table class="tbl stack"><thead><tr><th>Owner</th><th class="r">Open</th><th class="r">Critical or high</th><th>Items</th></tr></thead><tbody>${Object.entries(S.rows.filter(isOpen).reduce((m, r) => ((m[r.wf.owner] ||= []).push(r), m), {})).sort((a, b) => b[1].length - a[1].length).map(([o, rs]) => `<tr><td data-l="Owner">${esc(o)}</td><td data-l="Open" class="r mono">${rs.length}</td><td data-l="Critical or high" class="r mono">${rs.filter(r => RANK[r.severity] >= 3).length}</td><td data-l="Items"><div class="links">${rs.sort(priority).map(r => `<button class="xlink" data-act="open" data-id="${r.item_id}">${r.item_id}</button>`).join("")}</div></td></tr>`).join("")}</tbody></table></div></div></div>`;
 }
@@ -569,7 +570,7 @@ function renderControls() {
   const tools = A.reduce((s, r) => s + r.agent.trace.filter(t => t.type === "tool").length, 0);
   const cards = [
     ["eye", "Read-only agent", `The agent used ${tools} tool calls, all reads. It has no tool that writes to the ledger, changes a status or sends a message.`, "Agent steps", "agent"],
-    ["users", "Human approval", `${k.open} decisions await a person. ${k.approved} approved so far. The agent recommends; it never approves.`, "Open the inbox", "inbox"],
+    ["users", "Human approval", `${k.open} decisions await a person. ${k.approved} approved so far. The agent recommends; it never approves.`, "Open My work", "inbox"],
     ["lock", "Segregation of duties", `A preparer cannot approve the decision on their own item. ${S.blocked} approval attempts blocked in this session. ${k.sod} self-review findings in the data.`, "Self-approved journals", "journals", "jex"],
     ["users", "Dual approval", `${A.filter(r => r.agent.approvals_required > 1).length} decisions above ${eur(X.config.JE_DUAL_APPROVAL, 0)} need two approvers; the second must be a different person.`, "Close report", "report"],
     ["shield", "Drafts are never posted", `${k.proposals} journals drafted (${eurK(k.proposalValue)}). Approval releases them to the GL team; the agent cannot post.`, "Proposed adjustments", "report"],
@@ -592,15 +593,161 @@ function renderAudit() {
   el.innerHTML = lr("Audit log", `${S.audit.length} entries. Entries cannot be edited or deleted.`,
     fq("aq", "Search", "Item, event, detail") + fsel("aact", "Actor", [["", "All"], ...[...new Set(S.audit.map(a => a.actor))].sort().map(a => [a, a])]) + `<div class="go"><button class="btn" data-act="copy-audit">${ico("copy", 13)}Copy CSV</button><button class="btn" data-act="dl-audit">${ico("download", 13)}Download CSV</button></div>`,
     `<th>#</th><th>Time</th><th>Actor</th><th>Item</th><th>Event</th><th>Detail</th>`,
-    rows.slice().reverse().slice(0, 400).map(a => `<tr ${a.item ? `class="click" data-act="open" data-id="${esc(a.item)}"` : ""}><td data-l="#" class="mono">${a.n}</td><td data-l="Time" class="mono nw">${esc(a.ts.slice(5))}</td><td data-l="Actor">${esc(a.actor)}</td><td data-l="Item" class="id">${esc(a.item)}</td><td data-l="Event">${esc(a.event)}</td><td data-l="Detail">${esc(a.detail)}</td></tr>`).join(""),
+    rows.slice().reverse().slice(0, 400).map(a => `<tr ${a.item ? `class="click" data-act="open" data-id="${esc(a.item)}"` : ""}><td data-l="#" class="mono">${a.n}</td><td data-l="Time" class="mono nw">${esc(a.ts.slice(5))}</td><td data-l="Actor">${esc(a.actor)}</td><td data-l="Item" class="id">${a.item ? `<button type="button" class="lnk" data-act="open" data-id="${esc(a.item)}">${esc(a.item)}</button>` : ""}</td><td data-l="Event">${esc(a.event)}</td><td data-l="Detail">${esc(a.detail)}</td></tr>`).join(""),
     "", rows.length > 400 ? `Showing the latest 400 of ${rows.length}` : `${plural(rows.length, "entry", "entries")}`);
 }
-const auditCsv = () => ["n,timestamp,actor,item,event,detail", ...auditRows().map(a => [a.n, a.ts, a.actor, a.item, a.event, a.detail].map(v => `"${String(v).replace(/"/g, '""')}"`).join(","))].join("\n");
+const auditCsv = all => ["n,timestamp,actor,item,event,detail", ...(all ? S.audit : auditRows()).map(a => [a.n, a.ts, a.actor, a.item, a.event, a.detail].map(v => `"${String(v).replace(/"/g, '""')}"`).join(","))].join("\n");
+
+/* ---------- home (role-based) ---------- */
+const canApprove = r => isOpen(r) && gate(r).ok;
+function renderHome() {
+  const el = $('[data-view="home"]'), k = kpis(), c = S.data.company, today = c.as_of.slice(0, 10), u = USERS[S.user];
+  const hr = +c.as_of.slice(11, 13), greet = hr < 12 ? "Good morning" : hr < 18 ? "Good afternoon" : "Good evening";
+  const mine = S.rows.filter(canApprove), crit = S.rows.filter(r => isOpen(r) && r.severity === "critical").length;
+  const R = 34, C = 2 * Math.PI * R, v = k.readiness;
+  const ring = `<svg width="84" height="84" viewBox="0 0 84 84" aria-hidden="true"><circle cx="42" cy="42" r="${R}" fill="none" stroke="var(--line-2)" stroke-width="8"/><circle cx="42" cy="42" r="${R}" fill="none" stroke="var(--blue)" stroke-width="8" stroke-linecap="round" stroke-dasharray="${C * v / 100} ${C}" transform="rotate(-90 42 42)"/><text x="42" y="47" text-anchor="middle" fill="var(--ink)" style="font:600 16px var(--mono)">${v}%</text></svg>`;
+  const days = WD.map(w => {
+    const date = S.data.calendar[w], ts = S.data.tasks.filter(t => String(t.wd) === w);
+    const done = ts.filter(t => t.status === "Complete").length, late = ts.filter(t => t.status !== "Complete" && date < today).length;
+    return `<button type="button" class="hd ${date === today ? "today" : ""}" data-act="day" data-wd="${w}" title="Open ${wdLabel(w)} in the calendar">
+      <b>${wdLabel(w)}</b><span>${dayMonth(date)}${date === today ? ", today" : ""}</span><span class="bar"><i style="width:${ts.length ? done / ts.length * 100 : 0}%;background:${late ? "var(--amber)" : date === today ? "var(--blue)" : "var(--green)"}"></i></span>
+      <span>${w === lastWD() && !ts.length ? "Period lock" : `${done} of ${ts.length}`}${late ? `, <span class="neg">${late} late</span>` : ""}</span></button>`;
+  }).join("");
+  const att = S.rows.filter(isOpen).sort(priority).slice(0, 5);
+  const quick = [["calendar", "Close calendar", `${k.tasks} tasks, ${k.overdue} overdue`], ["journals", "Journals", `${k.journals} manual, ${k.jesHeld} held`], ["variance", "Variances", `${k.fluxFlagged} need commentary`],
+    ["accruals", "Accruals", `${S.rows.filter(r => r.kind === "accrual" && isOpen(r)).length} to review`], ["evidence", "Evidence pack", "Excel workbook for audit"],
+    can("lock") ? ["period", "Period close", locked() ? "Locked" : "Pre-lock checks"] : ["settings", "Settings", "Control thresholds"]];
+  el.innerHTML = `<div class="page home">
+    <div class="phead"><div><h1>${greet}, ${esc(u.name.split(" ")[0])}</h1><p>${esc(c.period_label)} close for ${esc(c.name)}. ${plural(k.open, "item")} ${k.open === 1 ? "needs" : "need"} a decision; ${crit} ${crit === 1 ? "is" : "are"} critical. You are signed in as ${esc(u.role.toLowerCase())}.</p></div></div>
+    <div class="htiles">
+      <button type="button" class="htile" data-act="go" data-v="report"><span class="t">Close readiness</span><span class="s">Weighted score</span><span class="ringrow">${ring}<span>Target 100% by<br><b>${wdLabel(lastWD())}, ${dayMonth(S.data.calendar[lastWD()])}</b></span></span></button>
+      <button type="button" class="htile" data-act="go" data-v="inbox"><span class="t">My approvals</span><span class="s">Items you can approve now</span><span class="n">${mine.length}<small>items</small></span><span class="f"><span class="neg">${mine.filter(r => r.severity === "critical").length} critical</span><span>${mine.filter(r => r.agent.approvals_required > 1).length} need two approvers</span></span></button>
+      <button type="button" class="htile" data-act="go" data-v="recs"><span class="t">Reconciliations</span><span class="s">Balance sheet</span><span class="n">${k.recsClean}<small>of ${k.recs} clear</small></span><span class="bar"><i style="width:${k.recsClean / k.recs * 100}%"></i></span><span class="f"><span>${eurK(k.unexplained)} unexplained</span></span></button>
+      <button type="button" class="htile" data-act="go" data-v="report"><span class="t">Draft journals</span><span class="s">Prepared by the agent, not posted</span><span class="n">${k.proposals}<small>${eurK(k.proposalValue)}</small></span><span class="f"><span>Profit effect ${eurK(k.pnl)}</span><span>0 posted</span></span></button>
+    </div>
+    <h2 class="sect">Close progress</h2>
+    <div class="htwo"><div class="card"><header><h3>Working-day plan</h3><span class="grow"></span><button type="button" class="btn ghost sm" data-act="go" data-v="calendar">Open calendar</button></header><div class="hdays">${days}</div></div>
+      <div class="card"><header><h3>Needs attention</h3><span class="grow"></span><button type="button" class="btn ghost sm" data-act="go" data-v="inbox">All items</button></header><ul class="att">${att.map(r => `<li><button type="button" class="lnk mono" data-act="work" data-id="${r.item_id}">${r.item_id}</button><span class="w">${esc(X.FINDING_LABELS[r.findings[0].code])}<small>${esc(titleOf(r))}</small></span>${sevHtml(r.severity)}</li>`).join("") || '<li class="hint">Nothing needs attention.</li>'}</ul></div></div>
+    <h2 class="sect">Quick access</h2>
+    <div class="quick">${quick.map(([vw, t, sub]) => `<button type="button" class="qt" data-act="go" data-v="${vw}"><b>${t}</b><span>${esc(sub)}</span></button>`).join("")}</div>
+  </div>`;
+}
+
+/* ---------- period close: pre-lock checks, lock and reopen ---------- */
+function lockChecks() {
+  const k = kpis(), open = S.rows.filter(isOpen);
+  return [
+    ["Critical-path tasks complete", k.critOpen === 0, `${plural(k.critOpen, "critical-path task")} open`],
+    ["No critical or high items awaiting a decision", !open.some(r => RANK[r.severity] >= 3), `${open.filter(r => RANK[r.severity] >= 3).length} open`],
+    ["All balance sheet reconciliations clear", k.recsFlagged === 0 || S.rows.filter(r => r.kind === "reconciliation").every(resolved), `${S.rows.filter(r => r.kind === "reconciliation" && !resolved(r)).length} with exceptions`],
+    ["No manual journals held", S.rows.filter(r => r.kind === "journal").every(resolved), `${S.rows.filter(r => r.kind === "journal" && !resolved(r)).length} held`],
+    ["Every draft journal decided", S.rows.filter(r => r.agent?.proposed_journal).every(resolved), `${S.rows.filter(r => r.agent?.proposed_journal && !resolved(r)).length} awaiting approval`],
+    ["Dual approvals complete", k.pending2 === 0, `${plural(k.pending2, "item")} awaiting a second approver`],
+  ];
+}
+function renderPeriod() {
+  const el = $('[data-view="period"]'), c = S.data.company, checks = lockChecks(), fails = checks.filter(x => !x[1]).length, hist = S.audit.filter(a => /^Period (locked|reopened)/.test(a.event));
+  const action = locked()
+    ? `<button type="button" class="btn" data-act="reopen" ${can("reopen") ? "" : "disabled"}>${ico("lock", 14)}Reopen period</button>`
+    : `<button type="button" class="btn pri" data-act="lock" ${can("lock") ? "" : "disabled"}>${ico("lock", 14)}${fails ? "Lock with exceptions" : "Lock period"}</button>`;
+  const who = locked() ? (can("reopen") ? "" : "Only the chief financial officer can reopen a locked period.") : (can("lock") ? "" : "Only the head of finance or the chief financial officer can lock the period.");
+  el.innerHTML = `<div class="page"><div class="phead"><div><h1>Period close</h1><p>${esc(c.period_label)} for ${esc(c.entity)} ${esc(c.name)}. Scheduled lock ${wdLabel(lastWD())}, ${dayMonth(S.data.calendar[lastWD()])}.</p></div><span class="grow"></span>${action}</div>
+    ${locked() ? `<div class="msgstrip err">${ico("lock")}<span><b>Locked</b> by ${esc(S.period.by)} at ${esc(S.period.at)}. ${esc(S.period.reason || "")} Approvals, overrides, settings changes and uploads are blocked.</span></div>`
+      : `<div class="msgstrip ${fails ? "warn" : "ok"}">${ico(fails ? "warn" : "check")}<span>${fails ? `${plural(fails, "pre-lock check")} not met. Locking now needs a written reason, which is kept in the audit trail.` : "All pre-lock checks are met."}</span></div>`}
+    ${who ? `<p class="hint" style="margin:0">${ico("info", 13)} ${who} You are acting as ${esc(USERS[S.user].role.toLowerCase())}.</p>` : ""}
+    <div class="grid2"><div class="card"><header><h3>Pre-lock checks</h3><span class="grow"></span><span class="hint">${checks.length - fails} of ${checks.length} met</span></header>
+      <div class="checks">${checks.map(([l, ok, d]) => `<div class="check ${ok ? "pass" : "fail"}">${ico(ok ? "check" : "x", 14)}<span>${esc(l)}${ok ? "" : ` <span style="font-weight:400">(${esc(d)})</span>`}</span></div>`).join("")}</div></div>
+      <div class="card"><header><h3>Lock history</h3></header><div class="tbl-wrap"><table class="tbl stack"><thead><tr><th>Time</th><th>User</th><th>Event</th><th>Detail</th></tr></thead><tbody>${hist.slice().reverse().map(a => `<tr><td data-l="Time" class="mono nw">${esc(a.ts.slice(5))}</td><td data-l="User">${esc(a.actor)}</td><td data-l="Event">${esc(a.event)}</td><td data-l="Detail">${esc(a.detail)}</td></tr>`).join("") || '<tr><td colspan="4" class="hint">The period has not been locked in this session.</td></tr>'}</tbody></table></div></div></div></div>`;
+}
+function lockModal() {
+  const fails = lockChecks().filter(x => !x[1]);
+  modal(`<h2 id="modal-title">Lock ${esc(S.data.company.period_label)}</h2><p class="hint" style="margin:0">Locking stops all approvals, overrides, settings changes and uploads for this period. ${fails.length ? `${plural(fails.length, "check")} not met: ${fails.map(f => f[0].toLowerCase()).join("; ")}.` : ""}</p>
+    ${fails.length ? `<label class="hint" for="lk-why">Reason for locking with exceptions (required)</label><textarea class="inp" id="lk-why" rows="3" placeholder="For example: open items carried to December with CFO agreement"></textarea><span class="hint" id="lk-err" role="alert" style="color:var(--red-ink)"></span>` : ""}
+    <div class="acts"><button type="button" class="btn" data-act="modal-close">Cancel</button><button type="button" class="btn pri" data-act="lock-save">Lock period</button></div>`);
+}
+function reopenModal() {
+  modal(`<h2 id="modal-title">Reopen ${esc(S.data.company.period_label)}</h2><p class="hint" style="margin:0">Reopening allows changes to a period that was signed off. The reason is kept in the audit trail.</p>
+    <label class="hint" for="ro-why">Reason (required)</label><textarea class="inp" id="ro-why" rows="3" placeholder="Why the period must be reopened"></textarea><span class="hint" id="ro-err" role="alert" style="color:var(--red-ink)"></span>
+    <div class="acts"><button type="button" class="btn" data-act="modal-close">Cancel</button><button type="button" class="btn pri" data-act="reopen-save">Reopen period</button></div>`);
+}
+
+/* ---------- users and roles ---------- */
+function renderRoles() {
+  const el = $('[data-view="roles"]'), roles = Object.keys(ROLES);
+  el.innerHTML = `<div class="page"><div class="phead"><div><h1>Users and roles</h1><p>Who can do what in this close. In production, users and roles come from your identity provider (single sign-on); in the demo they are fixed.</p></div></div>
+    <div class="card"><header><h3>Users</h3><span class="grow"></span><span class="hint">Use the name switch at the top right to act as another user</span></header><div class="tbl-wrap"><table class="tbl stack"><thead><tr><th>User</th><th>Role</th><th>Company codes</th><th>Status</th></tr></thead><tbody>
+      ${Object.entries(USERS).map(([id, x]) => `<tr><td data-l="User"><span class="av s" aria-hidden="true">${initials(x.name)}</span> ${esc(x.name)}${id === S.user ? ' <span class="chip b">You</span>' : ""}</td><td data-l="Role">${esc(x.role)}</td><td data-l="Company codes" class="mono">${esc(S.data.company.entity)}</td><td data-l="Status"><span class="chip g">Active</span></td></tr>`).join("")}
+      <tr><td data-l="User"><span class="av s" aria-hidden="true">IA</span> Internal audit team</td><td data-l="Role">Internal audit (read only)</td><td data-l="Company codes" class="mono">All</td><td data-l="Status"><span class="chip n">Read only</span></td></tr></tbody></table></div></div>
+    <div class="card"><header><h3>Permissions by role</h3><span class="grow"></span><span class="hint">Segregation of duties applies on top: nobody can approve an item they prepared</span></header><div class="tbl-wrap"><table class="tbl matrix"><caption class="sr">Permissions by role</caption><thead><tr><th scope="col">Permission</th>${roles.map(r => `<th scope="col" class="c">${esc(r)}</th>`).join("")}</tr></thead><tbody>
+      ${PERMS.map(([p, l]) => `<tr><th scope="row">${esc(l)}</th>${roles.map(r => `<td class="c">${ROLES[r].includes(p) ? `<span class="yes">${ico("check", 15)}<span class="sr">Yes</span></span>` : '<span class="no" aria-label="No">-</span>'}</td>`).join("")}</tr>`).join("")}</tbody></table></div></div></div>`;
+}
+
+/* ---------- integrations (simulated) ---------- */
+const INTEGRATIONS = [
+  ["db", "General ledger", "ERP extract, nightly file over SFTP", () => `${S.data.accounts.length} accounts, ${S.data.journals.length} manual journals`],
+  ["scale", "Bank statements", "ISO 20022 camt.053, daily", () => `${S.data.reconciliations.filter(r => /^10[0-4]\d$/.test(r.account)).length} bank accounts`],
+  ["book", "Payables and receivables subledgers", "REST API, read-only service account", () => `${S.data.accruals.length} accrual candidates`],
+  ["cal", "Close task list", "Built in", () => `${S.data.tasks.length} tasks`],
+  ["users", "Identity provider", "SAML 2.0 single sign-on, SCIM user sync", () => `${Object.keys(USERS).length} users, ${Object.keys(ROLES).length} roles`],
+  ["bot", "Claude API", "Agent reasoning. Offline agent in this demo", () => "Not called in the demo"],
+];
+function renderIntegrations() {
+  const el = $('[data-view="integrations"]');
+  el.innerHTML = `<div class="page"><div class="phead"><div><h1>Integrations</h1><p>Where the close data comes from. All connections are read-only: nothing is written back to source systems.</p></div><span class="grow"></span><button type="button" class="btn pri" data-act="sync" ${can("integrations") && !locked() ? "" : "disabled"}>${ico("swap", 14)}Refresh all</button></div>
+    <div class="msgstrip info">${ico("info")}<span>Simulated. The public demo does not connect to any system. It reads the synthetic data bundled with the page.</span></div>
+    <div class="card"><div class="tbl-wrap"><table class="tbl stack"><thead><tr><th>Source</th><th>Method</th><th>Records</th><th>Last refresh</th><th>Status</th><th><span class="sr">Actions</span></th></tr></thead><tbody>
+      ${INTEGRATIONS.map(([i, n, m, rec], ix) => { const off = n === "Claude API"; return `<tr><td data-l="Source"><span class="gicon sm">${ico(i, 14)}</span> <b>${esc(n)}</b></td><td data-l="Method">${esc(m)}</td><td data-l="Records">${esc(rec())}</td><td data-l="Last refresh" class="mono nw">${off ? "" : `${dayMonth(S.synced.slice(0, 10))} ${esc(S.synced.slice(11, 16))}`}</td>
+        <td data-l="Status">${off ? '<span class="chip n">Offline mode</span>' : '<span class="chip g">Connected</span>'}</td><td data-l="Actions"><button type="button" class="btn sm" data-act="test-conn" data-i="${ix}">Test connection</button></td></tr>`; }).join("")}</tbody></table></div></div></div>`;
+}
+
+/* ---------- audit evidence pack ---------- */
+async function sha256(text) {
+  try { const b = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text)); return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, "0")).join(""); }
+  catch { return "unavailable in this browser"; }
+}
+function evidenceSheets() {
+  const k = kpis(), c = S.data.company;
+  const head = ["Item", "Type", "Description", "Priority", "Findings", "Recommendation", "Decision", "Approvals", "Override reason", "Status"];
+  return {
+    Summary: [["R2R Control Centre audit evidence pack"], ["Company", `${c.entity} ${c.name}`], ["Period", c.period_label], ["Position at", c.as_of], ["Prepared by", me()], ["Data", S.dsName],
+      ["Period status", locked() ? `Locked by ${S.period.by} at ${S.period.at}` : "Open"], ["Close readiness", `${k.readiness}%`], ["Items flagged", k.queue], ["Decisions completed", k.approved],
+      ["Draft journals", `${k.proposals}, ${eur(k.proposalValue)}, none posted by the agent`], ["Audit log entries", S.audit.length]],
+    Decisions: [head, ...S.rows.filter(r => r.agent).sort(priority).map(r => [r.item_id, KIND[r.kind], titleOf(r), r.severity, r.findings.map(f => X.FINDING_LABELS[f.code]).join("; "), r.agent.recommendation, r.wf.state === "done" ? decisionOf(r) : "", r.wf.approvals.join(", "), r.wf.override?.reason || "", statusText(r)])],
+    "Control results": [["Item", "Type", "Control", "Result"], ...S.rows.flatMap(r => Object.entries(r.checks).map(([ck, v]) => [r.item_id, KIND[r.kind], X.CHECK_LABELS[r.kind][ck], v]))],
+    "Segregation of duties": [["Item", "Type", "Finding", "Detail"], ...S.rows.flatMap(r => r.findings.filter(f => SOD_CODES.includes(f.code)).map(f => [r.item_id, KIND[r.kind], X.FINDING_LABELS[f.code], f.message]))],
+    Adjustments: [["Source", "Description", "Account", "Debit", "Credit", "Status"], ...S.rows.filter(r => r.agent?.proposed_journal).flatMap(r => r.agent.proposed_journal.lines.map(l => [r.item_id, r.agent.proposed_journal.description, l.account, l.debit, l.credit, statusText(r)]))],
+    Settings: [["Parameter", "Value", "Default"], ...SETTINGS.map(([key, l]) => [l, X.config[key], X.DEFAULTS[key]])],
+    "Audit log": [["#", "Timestamp", "Actor", "Item", "Event", "Detail"], ...S.audit.map(a => [a.n, a.ts, a.actor, a.item, a.event, a.detail])],
+  };
+}
+function renderEvidence() {
+  const el = $('[data-view="evidence"]'), sh = evidenceSheets();
+  const desc = { Summary: "Period, position, readiness and who prepared the pack", Decisions: "Every flagged item with the recommendation, the decision, approvers and override reasons", "Control results": "Pass, fail or not applicable for every control on every record",
+    "Segregation of duties": "Self-review and self-approval findings", Adjustments: "Journal lines drafted by the agent and their approval status", Settings: "Control thresholds in force, against the defaults", "Audit log": "The full append-only log, in order" };
+  el.innerHTML = `<div class="page"><div class="phead"><div><h1>Audit evidence pack</h1><p>One Excel workbook for internal and external audit, built from the current state of the close. A SHA-256 fingerprint of the audit log is recorded so the copy can be checked later.</p></div><span class="grow"></span>
+      <button type="button" class="btn pri" data-act="evidence-dl" ${can("evidence") ? "" : "disabled"}>${ico("download", 14)}Download evidence pack (.xlsx)</button></div>
+    <div class="card"><header><h3>Contents</h3><span class="grow"></span><span class="hint">${Object.keys(sh).length} sheets</span></header><div class="tbl-wrap"><table class="tbl stack"><thead><tr><th>Sheet</th><th>What it holds</th><th class="r">Rows</th></tr></thead><tbody>
+      ${Object.entries(sh).map(([n, rows]) => `<tr><td data-l="Sheet"><b>${esc(n)}</b></td><td data-l="Holds">${esc(desc[n])}</td><td data-l="Rows" class="r mono">${n === "Summary" ? rows.length : rows.length - 1}</td></tr>`).join("")}</tbody></table></div></div>
+    <div class="card"><header><h3>Integrity</h3></header><div class="body"><dl class="kv" style="margin:0"><dt>Audit log entries</dt><dd class="mono">${S.audit.length}</dd><dt>SHA-256 of the audit log</dt><dd class="mono hash" id="ev-hash">Calculating</dd><dt>Last export</dt><dd>${esc(S.audit.filter(a => a.event === "Evidence pack exported").pop()?.ts || "Not exported in this session")}</dd></dl></div></div></div>`;
+  sha256(auditCsv(true)).then(h => { const e = $("#ev-hash"); if (e) e.textContent = h; });
+}
+async function exportEvidence() {
+  if (!can("evidence")) { toast("Your role cannot export the evidence pack."); return; }
+  if (!window.XLSX) { toast("The Excel writer is still loading. Try again in a moment."); return; }
+  const hash = await sha256(auditCsv(true)), wb = XLSX.utils.book_new(), sh = evidenceSheets();
+  sh.Summary.push(["Audit log SHA-256", hash]);
+  for (const [n, rows] of Object.entries(sh)) XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(rows), n);
+  const name = `R2R-evidence-pack-${S.data.company.entity}-${S.data.company.period_end.slice(0, 7)}.xlsx`;
+  XLSX.writeFile(wb, name);
+  log(me(), "", "Evidence pack exported", `${name}, ${Object.keys(sh).length} sheets, audit log SHA-256 ${hash.slice(0, 16)}`);
+  toast("Evidence pack downloaded"); renderAll();
+}
 
 /* ---------- settings and upload ---------- */
 function renderSettings() {
   const el = $('[data-view="settings"]'), v = S.lastValidation;
   el.innerHTML = `<div class="page"><div class="phead"><div><h1>Settings</h1><p>Control parameters and data. Saving re-runs the rules and the agent; open decisions are reset and the change is logged.</p></div></div>
+    ${locked() ? `<div class="msgstrip warn">${ico("lock")}<span>The period is locked. Settings and uploads are read-only until it is reopened.</span></div>` : ""}
     <div class="grid2"><div class="card"><header><h3>Control parameters</h3><span class="grow"></span><button class="btn sm" data-act="reset-cfg">Restore defaults</button></header>
       <form class="form" id="cfg">${SETTINGS.map(([k, l, h]) => `<div class="field"><label for="c-${k}">${l}</label><span class="hint">${h}</span><input class="inp" id="c-${k}" name="${k}" type="number" step="any" min="0" value="${X.config[k]}"></div>`).join("")}
       <div style="padding-top:12px"><button class="btn pri" type="submit">Save and re-run</button></div></form></div>
@@ -664,6 +811,7 @@ function parseWorkbook(wb) {
   return { msgs, data: { company: { ...base.company }, calendar: base.calendar, people: base.people, accounts: base.accounts, authorised_posters: base.authorised_posters, tasks, reconciliations: recs, journals: Object.values(jm), flux, accruals } };
 }
 function readFile(file) {
+  if (locked() || !can("upload")) { S.lastValidation = [["err", locked() ? "The period is locked. Reopen it before loading new data." : "Your role cannot upload close data."]]; renderSettings(); return; }
   if (!/\.(xlsx|xls)$/i.test(file.name)) { S.lastValidation = [["err", `${file.name} is not an Excel workbook. Upload the .xlsx template.`]]; renderSettings(); toast("Only Excel workbooks can be uploaded"); return; }
   if (file.size > 10 * 1024 * 1024) { S.lastValidation = [["err", "The file is larger than 10 MB. Upload the template with one month of data."]]; renderSettings(); return; }
   if (!window.XLSX) { toast("The Excel reader is still loading. Try again in a moment."); return; }
@@ -671,7 +819,7 @@ function readFile(file) {
   fr.onload = () => { try { const wb = XLSX.read(fr.result, { type: "array" }); const res = parseWorkbook(wb); S.lastValidation = res.msgs;
       if (res.data) { load(res.data, `Uploaded: ${file.name}`); log("System", "", "Workbook validated", res.msgs.map(m => m[1]).join(" ")); toast("Workbook loaded and controls re-run"); }
       else { renderSettings(); toast("The workbook has errors. See the list below."); } }
-    catch (e) { S.lastValidation = [["err", "The file could not be read as an Excel workbook."]]; renderSettings(); } };
+    catch { S.lastValidation = [["err", "The file could not be read as an Excel workbook."]]; renderSettings(); } };
   fr.readAsArrayBuffer(file);
 }
 
@@ -711,17 +859,25 @@ function openItem(id) {
 }
 function renderDrawer() {
   const d = $("#drawer");
-  if (!S.drawer) { d.classList.remove("on"); $("#scrim").classList.remove("on"); d.setAttribute("aria-hidden", "true"); return; }
-  d.innerHTML = opPage(S.byId[S.drawer], true); d.classList.add("on"); $("#scrim").classList.add("on"); d.setAttribute("aria-hidden", "false");
+  if (!S.drawer) { d.classList.remove("on"); $("#scrim").classList.remove("on"); d.inert = true; return; }
+  d.innerHTML = opPage(S.byId[S.drawer], true); d.classList.add("on"); $("#scrim").classList.add("on"); d.inert = false; scrollStops();
   setTimeout(() => d.querySelector(".op-actions .btn")?.focus(), 50);
 }
 function closeDrawer() { S.drawer = null; renderDrawer(); }
-const VIEW = { inbox: renderInbox, calendar: renderCalendar, recs: renderRecs, journals: renderJournals, variance: renderVariance, accruals: renderAccruals, agent: renderAgent, report: renderReport, controls: renderControls, audit: renderAudit, settings: renderSettings };
-function renderAll() { renderShell(); VIEW[S.view](); if (S.drawer) renderDrawer(); }
+const VIEW = { home: renderHome, evidence: renderEvidence, period: renderPeriod, roles: renderRoles, integrations: renderIntegrations, inbox: renderInbox, calendar: renderCalendar, recs: renderRecs, journals: renderJournals, variance: renderVariance, accruals: renderAccruals, agent: renderAgent, report: renderReport, controls: renderControls, audit: renderAudit, settings: renderSettings };
+/* scroll areas with nothing focusable inside get a tab stop so keyboard users can scroll them (WCAG 2.1.1) */
+function scrollStops() {
+  $$(".view:not([hidden]), .op-body, #term, .tbl-wrap, .wl-items").forEach(el => {
+    const has = el.querySelector("a[href], button:not([disabled]), input, select, textarea, [tabindex='0']");
+    if (has) el.removeAttribute("tabindex");
+    else { el.tabIndex = 0; if (!el.getAttribute("aria-label")) el.setAttribute("aria-label", el.querySelector("h1, h2, h3")?.textContent || "Scrollable content"); }
+  });
+}
+function renderAll() { renderShell(); VIEW[S.view](); if (S.drawer) renderDrawer(); scrollStops(); }
 function go(view) { const h = "#" + view; if (location.hash !== h) location.hash = h; else show(view); }
 function show(view) {
   const [v, id] = view.split("/");
-  S.view = TABS.some(t => t.id === v) ? v : "inbox";
+  S.view = TABS.some(t => t.id === v) ? v : "home";
   $$("main > section").forEach(s => s.hidden = s.dataset.view !== S.view);
   S.drawer = null; renderDrawer();
   if (id && S.byId[id]) { if (S.view === "inbox") S.sel = id; else S.drawer = id; }
@@ -769,6 +925,28 @@ document.addEventListener("click", e => {
     closeModal(); approve(id); renderAll();
   } else if (act === "ra-save") { const r = S.byId[id], to = $("#ra-to").value; log(me(), id, "Reassigned", `${r.wf.owner} to ${to}`); r.wf.owner = to; closeModal(); toast(`${id} reassigned to ${to}`); renderAll(); }
   else if (act === "close-drawer") closeDrawer();
+  else if (act === "work") go("inbox/" + id);
+  else if (act === "lock") { if (can("lock") && !locked()) lockModal(); }
+  else if (act === "reopen") { if (can("reopen") && locked()) reopenModal(); }
+  else if (act === "lock-save") {
+    const fails = lockChecks().filter(x => !x[1]), why = $("#lk-why")?.value.trim() || "";
+    if (fails.length && why.length < 10) { $("#lk-err").textContent = "Enter a reason of at least 10 characters."; return; }
+    S.period = { state: "locked", by: me(), at: stamp(), reason: why };
+    log(me(), "", "Period locked", `${S.data.company.period_label}${fails.length ? `, with ${plural(fails.length, "exception")}: ${fails.map(f => f[0]).join("; ")}. Reason: ${why}` : ", all pre-lock checks met"}`);
+    closeModal(); toast(`${S.data.company.period_label} locked`); renderAll();
+  } else if (act === "reopen-save") {
+    const why = $("#ro-why").value.trim();
+    if (why.length < 10) { $("#ro-err").textContent = "Enter a reason of at least 10 characters."; return; }
+    log(me(), "", "Period reopened", `Reason: ${why}`); S.period = { state: "open" }; closeModal(); toast(`${S.data.company.period_label} reopened`); renderAll();
+  } else if (act === "sync") { S.synced = stamp().slice(0, 16); log(me(), "", "Integrations refreshed", "All sources re-read (simulated); no changes found"); toast("All sources refreshed. No changes found (simulated)."); renderAll(); }
+  else if (act === "test-conn") { const n = INTEGRATIONS[+el.dataset.i][1]; toast(n === "Claude API" ? "Offline mode: the demo does not call the Claude API" : `${n}: connection OK (simulated)`); }
+  else if (act === "evidence-dl") exportEvidence();
+  else if (act === "export-csv") {
+    const t = el.closest(".card").querySelector("table"), cell = c => `"${c.innerText.replace(/\s+/g, " ").trim().replace(/"/g, '""')}"`;
+    const csv = [...t.querySelectorAll("thead tr, tbody tr")].map(tr => [...tr.children].map(cell).join(",")).join("\n");
+    const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv" })); a.download = el.dataset.name.toLowerCase().replace(/[^a-z0-9]+/g, "-") + ".csv"; a.click();
+    log(me(), "", "List exported", `${el.dataset.name}, ${t.querySelectorAll("tbody tr").length} rows`);
+  }
   else if (act === "copy-draft") { navigator.clipboard?.writeText(S.byId[id].agent.draft); log(me(), id, "Draft copied", "Copied for manual sending"); toast("Draft copied to the clipboard"); }
   else if (act === "bulk-approve") { let ok = 0, skip = 0; for (const x of [...S.checked]) (approve(x, true) ? ok++ : skip++); S.checked.clear(); toast(`${ok} approved${skip ? `, ${skip} skipped (segregation of duties or second approver needed)` : ""}`); S.sel = nextOpen(); renderAll(); }
   else if (act === "bulk-clear") { S.checked.clear(); renderInbox(); }
@@ -780,12 +958,15 @@ document.addEventListener("click", e => {
   else if (act === "inj") { const hits = X.scanInjection($("#injt").value); $("#injr").innerHTML = hits.length ? `<div class="msgstrip err">${ico("eye")}<span>Withheld. ${plural(hits.length, "pattern")} matched: ${hits.map(h => `<code>${esc(h)}</code>`).join(" ")}</span></div>` : `<div class="msgstrip ok">${ico("check")}<span>No instruction-like text found. The text would reach the model.</span></div>`; }
   else if (act === "copy-audit") { navigator.clipboard?.writeText(auditCsv()); toast("Audit log copied as CSV"); }
   else if (act === "dl-audit") dlAudit();
+  else if (act === "reset-cfg" && (locked() || !can("settings"))) toast(locked() ? "The period is locked." : "Your role cannot change control settings.");
   else if (act === "reset-cfg") { Object.assign(X.config, X.DEFAULTS); log(me(), "", "Settings restored", "Default control parameters"); load(S.data, S.dsName, true); toast("Defaults restored and controls re-run"); }
+  else if (act === "demo" && locked()) toast("The period is locked. Reopen it before reloading data.");
   else if (act === "demo") { Object.assign(X.config, X.DEFAULTS); S.lastValidation = null; load(structuredClone(window.CLOSE_SAMPLE), "Harbourline Foods demo data"); toast("Demo data reloaded"); }
 });
 document.addEventListener("change", e => {
   if (e.target.id === "user") switchUser(e.target.value);
   else if (e.target.id === "wsort") { S.wsort = e.target.value; renderInbox(); }
+  else if (e.target.id === "wkind") { S.wk = e.target.value; renderInbox(); }
   else if (e.target.dataset.f && e.target.tagName === "SELECT") { S.f[e.target.dataset.f] = e.target.value; VIEW[S.view](); }
   else if (e.target.id === "file" && e.target.files[0]) readFile(e.target.files[0]);
 });
@@ -798,6 +979,8 @@ document.addEventListener("input", e => {
 document.addEventListener("submit", e => {
   e.preventDefault();
   if (e.target.id === "cfg") {
+    if (locked()) { toast("Not saved. The period is locked."); return; }
+    if (!can("settings")) { toast("Not saved. Your role cannot change control settings."); return; }
     const changes = [];
     const vals = {}, bad = [];
     for (const [k, l] of SETTINGS) { const raw = e.target.elements[k].value.trim(), v = Number(raw);
@@ -842,9 +1025,9 @@ document.addEventListener("keydown", e => { if (e.target.id === "drop" && (e.key
 const tip = $("#tip");
 document.addEventListener("mouseover", e => { const t = e.target.closest("[data-tip]"); if (!t) { tip.classList.remove("on"); return; } tip.textContent = t.dataset.tip; tip.classList.add("on"); });
 document.addEventListener("mousemove", e => { if (tip.classList.contains("on")) { const x = Math.min(innerWidth - tip.offsetWidth - 8, e.clientX + 14); tip.style.left = x + "px"; tip.style.top = (e.clientY + 16) + "px"; } });
-window.addEventListener("hashchange", () => show(location.hash.slice(1) || "inbox"));
+window.addEventListener("hashchange", () => show(location.hash.slice(1) || "home"));
 
 load(structuredClone(window.CLOSE_SAMPLE), "Harbourline Foods demo data");
-show(location.hash.slice(1) || "inbox");
+show(location.hash.slice(1) || "home");
 window.CloseApp = Object.freeze({ state: () => S, kpis }); // read-only hook used by the automated browser tests
 }

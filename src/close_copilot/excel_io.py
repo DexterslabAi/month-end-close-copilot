@@ -11,7 +11,7 @@ from openpyxl import Workbook, load_workbook
 from openpyxl.styles import Font, PatternFill
 from openpyxl.utils import get_column_letter
 
-from .data_gen import AUTHORISED_POSTERS, CALENDAR, COMPANY, PEOPLE, ACCOUNTS
+from .data_gen import ACCOUNTS, AUTHORISED_POSTERS, CALENDAR, COMPANY, PEOPLE
 
 SHEETS = {
     "Tasks": ["task_id", "wd", "area", "name", "owner", "reviewer", "depends_on", "status", "completed_on", "critical_path"],
@@ -114,7 +114,7 @@ def read_workbook(path: Path) -> dict:
             return []
         rows = list(wb[name].iter_rows(values_only=True))
         cols = [str(c).strip() for c in rows[0]]
-        return [dict(zip(cols, r)) for r in rows[1:] if any(v not in (None, "") for v in r)]
+        return [dict(zip(cols, r, strict=False)) for r in rows[1:] if any(v not in (None, "") for v in r)]
 
     s = lambda v: "" if v is None else str(v).strip()
     tasks = [{"task_id": s(r["task_id"]), "wd": int(r["wd"]), "due_date": CALENDAR[str(int(r["wd"]))], "area": s(r["area"]),
@@ -125,7 +125,7 @@ def read_workbook(path: Path) -> dict:
     recs = []
     for r in sheet("Reconciliations"):
         mine = [i for i in items if s(i["rec_id"]) == s(r["rec_id"])]
-        pick = lambda kind: [{"ref": s(i["ref"]), "date": s(i["date"])[:10], "description": s(i["description"]), "amount": _num(i["amount"]),
+        pick = lambda kind, mine=mine: [{"ref": s(i["ref"]), "date": s(i["date"])[:10], "description": s(i["description"]), "amount": _num(i["amount"]),
                               **({"side": s(i["side"]), "account": s(i["account"])} if kind == "unmatched" else {})}
                              for i in mine if s(i["kind"]) == kind]
         fx = ({"currency": s(r["fx_currency"]), "currency_balance": _num(r["fx_balance"]), "booked_rate": _num(r["booked_rate"]),

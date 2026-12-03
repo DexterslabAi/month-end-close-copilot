@@ -6,10 +6,10 @@ from pathlib import Path
 
 import pytest
 
+from close_copilot.agent import OfflineAgent
 from close_copilot.data_gen import build_dataset
 from close_copilot.engine import CloseEngine
 from close_copilot.pipeline import records
-from close_copilot.agent import OfflineAgent
 from close_copilot.tools import CloseTools
 
 ROOT = Path(__file__).resolve().parents[1]

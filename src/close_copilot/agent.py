@@ -13,7 +13,7 @@ from __future__ import annotations
 import json
 import os
 
-from .engine import FINDING_LABELS, SEVERITY_RANK, CloseEngine, ItemResult, eur
+from .engine import FINDING_LABELS, SEVERITY_RANK, ItemResult, eur
 from .tools import TOOL_SCHEMAS, CloseTools
 
 DEFAULT_MODEL = os.getenv("CLOSE_AGENT_MODEL", "claude-sonnet-5-5")
