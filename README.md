@@ -84,8 +84,8 @@ Keyboard shortcuts: **Ctrl+K** opens the command palette; in My work, **J** and 
 | ![Period close](docs/screenshots/15-period-close.png) | ![Users and roles](docs/screenshots/16-users-and-roles.png) |
 | **Audit evidence pack** | **Integrations** |
 | ![Audit evidence pack](docs/screenshots/17-audit-evidence-pack.png) | ![Integrations](docs/screenshots/18-integrations.png) |
-| **Workday plan** | **Close calendar** |
-| ![Workday plan](docs/screenshots/20-workday-plan.png) | ![Close calendar](docs/screenshots/06-close-calendar.png) |
+| **Workday plan** | **Task timeline** |
+| ![Workday plan](docs/screenshots/20-workday-plan.png) | ![Task timeline](docs/screenshots/06-close-calendar.png) |
 | **Reconciliations** | **Close report** |
 | ![Reconciliations](docs/screenshots/07-reconciliations.png) | ![Close report](docs/screenshots/09-close-report.png) |
 | **Controls** | **Agent activity** |

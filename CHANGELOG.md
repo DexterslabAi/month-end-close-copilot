@@ -3,7 +3,7 @@
 ## 2.2.0 (3 December 2026)
 
 - New **Calendar** area next to Reports. **Workday plan** shows every R2R process against each working day, with the close stage (soft close, hard close, posting, accruals, reconciliation, review and approval, reporting) and a RAG status worked out live from tasks, reconciliations, journals, variances and accruals. Today's column is highlighted, each activity opens the related items, and phones get a day-by-day view. The task timeline moves here from Close.
-- **Month switcher** on the workday plan (previous and next month, six months either way). Working-day dates are worked out for each month, skipping weekends and Irish public holidays. The current period shows live status; closed months show as closed and future months as planned, both read only.
+- **Month switcher** on the workday plan (previous and next month, six months either way). Working-day dates are worked out for each month, skipping weekends and Irish public holidays. The current period shows live status; closed months show as closed and future months as planned, both read only. The plan exports to CSV for any month.
 - Browser end-to-end checks grow to 23.
 - **RAG status on the Close report headline figures**, each with an icon, a label and the rule behind it. Reconciliations use the materiality set in Settings.
 

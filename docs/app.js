@@ -136,7 +136,7 @@ function compute(seed) {
   }
 }
 function load(data, name, rerun) {
-  S.data = data; S.dsName = name; S.sel = null; S.checked.clear(); S.day = null;
+  S.data = data; S.dsName = name; S.sel = null; S.checked.clear(); S.day = null; S.wdMonth = null; S.wdDay = null;
   if (rerun) log("System", "", "Controls re-run", "All open decisions were reset because the control parameters changed");
   else { S.audit = []; tick = 0; S.f = {}; log("System", "", "Data loaded", `${name}: ${data.tasks.length} tasks, ${data.reconciliations.length} reconciliations, ${data.journals.length} journals, ${data.flux.length} P&L lines, ${data.accruals.length} accrual candidates`); }
   compute(true);
@@ -428,11 +428,11 @@ function renderCalendar() {
       const cls = t.status === "Complete" ? "c" : late ? "l" : t.status === "In progress" ? "p" : "n";
       return `<div class="gn" data-act="open" data-id="${t.task_id}"><span class="mono" style="color:var(--blue-ink)">${t.task_id}</span><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(t.name)}</span>${r.agent && r.wf.state !== "done" ? sevHtml(r.severity).replace(/>[A-Z][a-z]+</, "><") : ""}</div>`
         + WD.map(w => `<div class="gc ${S.data.calendar[w] === today ? "today" : ""}">${String(t.wd) === w ? `<button class="gbar ${cls} ${t.critical_path ? "k" : ""}" data-act="open" data-id="${t.task_id}" data-tip="${esc(t.task_id + " " + t.name)}: ${esc(t.owner)}, ${esc(late ? "late" : t.status.toLowerCase())}${t.depends_on.length ? ", after " + t.depends_on.join(", ") : ""}">${esc(t.owner.split(" ").map(s => s[0]).join(""))}</button>` : ""}</div>`).join(""); }).join("");
-    el.innerHTML = `<div class="page"><div class="phead"><div><h1>Close calendar</h1><p>${sub}</p></div></div><div class="fbar" role="search">${filters}</div>
+    el.innerHTML = `<div class="page"><div class="phead"><div><h1>Task timeline</h1><p>${sub}</p></div></div><div class="fbar" role="search">${filters}</div>
       <div class="card"><div class="tbl-wrap"><div class="gantt">${head}${body || `<div class="empty" style="grid-column:1/-1;padding:18px">No tasks match these filters.</div>`}</div></div><div class="legend" style="padding:10px 14px"><span><i style="background:var(--green)"></i>Complete</span><span><i style="background:var(--blue)"></i>In progress</span><span><i style="background:var(--red)"></i>Late</span><span><i style="background:#B5BFCD"></i>Not started</span><span><i style="background:var(--brass)"></i>Critical path</span></div></div></div>`;
     return;
   }
-  el.innerHTML = lr("Close calendar", sub, filters, `<th>Task</th><th>Name</th><th>Area</th><th>Due</th><th>Owner</th><th>Reviewer</th><th>Depends on</th><th>Status</th><th>Controls</th>`,
+  el.innerHTML = lr("Task timeline", sub, filters, `<th>Task</th><th>Name</th><th>Area</th><th>Due</th><th>Owner</th><th>Reviewer</th><th>Depends on</th><th>Status</th><th>Controls</th>`,
     rows.map(r => { const t = r.record; return `<tr class="click" data-act="open" data-id="${t.task_id}"><td data-l="Task" class="id"><button type="button" class="lnk" data-act="open" data-id="${t.task_id}">${t.task_id}</button></td><td data-l="Name">${esc(t.name)}${t.critical_path ? ' <span class="chip y">Critical</span>' : ""}</td><td data-l="Area">${esc(t.area)}</td><td data-l="Due" class="mono nw">WD${t.wd >= 0 ? "+" : ""}${t.wd} ${t.due_date.slice(5)}</td><td data-l="Owner">${esc(t.owner)}</td><td data-l="Reviewer">${esc(t.reviewer)}</td><td data-l="Depends on" class="mono">${t.depends_on.join(", ") || ""}</td><td data-l="Status">${statusChip(t)}</td><td data-l="Controls">${controlCell(r)}</td></tr>`; }).join(""),
     "", `${plural(rows.length, "task")} shown`);
 }
@@ -691,6 +691,7 @@ function renderWorkday() {
   const cal = wdDates(ym), today = S.data.company.as_of.slice(0, 10), cur = live ? curWD() : null;
   const plan = workdayPlan().map(r => live ? r : { ...r, days: Object.fromEntries(WD.map(w => [w, r.days[w].map(x => ({ ...x, title: x.gen || x.title, rag: mode, ex: 0, note: "" }))])) });
   const all = plan.flatMap(r => WD.flatMap(w => r.days[w]));
+  S.wdExport = { ym, rows: plan.flatMap(r => WD.flatMap(w => r.days[w].map(x => [r.name, wdLabel(w), cal[w], x.stage, (x.id && live ? x.id + " " : "") + x.title, x.who || "", RAGS[x.rag][1], x.note || ""]))) };
   const n = k => all.filter(x => x.rag === k).length;
   if (!S.wdDay) S.wdDay = curWD();
   const dayHead = w => { const d = new Date(cal[w] + "T12:00:00Z"); return `${d.toLocaleDateString("en-GB", { weekday: "short", timeZone: "UTC" })} ${d.getUTCDate()} ${"Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec".split(" ")[d.getUTCMonth()]}`; };
@@ -710,7 +711,7 @@ function renderWorkday() {
   const sw = `<div class="mswitch"><button type="button" class="btn ghost" data-act="wd-month" data-n="-1" aria-label="Previous month" ${off <= -MONTH_RANGE ? "disabled" : ""}>${ico("arrow", 16).replace("<svg", '<svg style="transform:scaleX(-1)"')}</button>
     <div class="mlbl" aria-live="polite"><b>${ymLabel(ym)}</b><span class="chip ${live ? "b" : mode === "closed" ? "g" : "n"}">${live ? "Current period, live" : mode === "closed" ? "Closed" : "Planned"}</span></div>
     <button type="button" class="btn ghost" data-act="wd-month" data-n="1" aria-label="Next month" ${off >= MONTH_RANGE ? "disabled" : ""}>${ico("arrow", 16)}</button>
-    ${live ? "" : `<button type="button" class="btn" data-act="wd-month" data-n="0">Back to ${esc(S.data.company.period_label)}</button>`}</div>`;
+    ${live ? "" : `<button type="button" class="btn" data-act="wd-month" data-n="0">Back to ${esc(S.data.company.period_label)}</button>`}<button type="button" class="btn" data-act="wd-export">${ico("download", 13)}Export</button></div>`;
   const span = `WD0 is ${dayHead("0")}, the last working day of ${ymLabel(ym)}. WD${WD[0]} to WD+${WD[WD.length - 1]} run from ${dayHead(WD[0])} to ${dayHead(WD[WD.length - 1])}, skipping weekends and Irish public holidays.`;
   const summary = live ? `<div class="ragsum">${[["done", "Done"], ["today", "Due today"], ["risk", "At risk"], ["late", "Late"], ["crit", "Critical exception"], ["next", "Upcoming"]].map(([k, l]) => `<div class="rs ${RAGS[k][0]}"><span class="ri">${ico(RAGS[k][2], 15)}</span><b>${n(k)}</b><span>${l}</span></div>`).join("")}
       <p class="hint">Late means past due and not complete. At risk means complete or due today with exceptions still open. A critical exception overrides both.</p></div>`
@@ -719,6 +720,7 @@ function renderWorkday() {
     ${summary}<div class="card">${table}${dayList}</div></div>`;
   const dp = $(".daypick"), on = dp && dp.querySelector("[aria-pressed=true]");
   if (on) dp.scrollLeft = on.offsetLeft - dp.offsetLeft - 12;
+  scrollStops();
 }
 
 /* ---------- home (role-based) ---------- */
@@ -757,7 +759,7 @@ function renderHome() {
       <span>${w === lastWD() && !ts.length ? "Period lock" : `${done} of ${ts.length}`}${late ? `, <span class="neg">${late} late</span>` : ""}</span></button>`;
   }).join("");
   const att = S.rows.filter(isOpen).sort(priority).slice(0, 5);
-  const quick = [["calendar", "Close calendar", `${k.tasks} tasks, ${k.overdue} overdue`], ["journals", "Journals", `${k.journals} manual, ${k.jesHeld} held`], ["variance", "Variances", `${k.fluxFlagged} need commentary`],
+  const quick = [["calendar", "Task timeline", `${k.tasks} tasks, ${k.overdue} overdue`], ["journals", "Journals", `${k.journals} manual, ${k.jesHeld} held`], ["variance", "Variances", `${k.fluxFlagged} need commentary`],
     ["accruals", "Accruals", `${S.rows.filter(r => r.kind === "accrual" && isOpen(r)).length} to review`], ["evidence", "Evidence pack", "Excel workbook for audit"],
     can("lock") ? ["period", "Period close", locked() ? "Locked" : "Pre-lock checks"] : ["settings", "Settings", "Control thresholds"]];
   el.innerHTML = `<div class="page home">
@@ -777,7 +779,7 @@ function renderHome() {
         <div><b data-n="${a.drafted}">${a.drafted}</b><span>journals drafted, 0 posted</span></div>
         <div><b data-n="${a.commentary}">${a.commentary}</b><span>variance commentaries drafted</span></div></div></div></div>
     <h2 class="sect">Close progress</h2>
-    <div class="htwo"><div class="card"><header><h3>Working-day plan</h3><span class="grow"></span><button type="button" class="btn ghost sm" data-act="go" data-v="calendar">Open calendar</button></header><div class="hdays">${days}</div></div>
+    <div class="htwo"><div class="card"><header><h3>Working-day plan</h3><span class="grow"></span><button type="button" class="btn ghost sm" data-act="go" data-v="workday">Open workday plan</button></header><div class="hdays">${days}</div></div>
       <div class="card"><header><h3>Needs attention</h3><span class="grow"></span><button type="button" class="btn ghost sm" data-act="go" data-v="inbox">All items</button></header><ul class="att">${att.map(r => `<li><button type="button" class="lnk mono" data-act="work" data-id="${r.item_id}">${r.item_id}</button><span class="w">${esc(X.FINDING_LABELS[r.findings[0].code])}<small>${esc(titleOf(r))}</small></span>${sevHtml(r.severity)}</li>`).join("") || '<li class="hint">Nothing needs attention.</li>'}</ul></div></div>
     <h2 class="sect">Quick access</h2>
     <div class="quick">${quick.map(([vw, t, sub]) => `<button type="button" class="qt" data-act="go" data-v="${vw}"><b>${t}</b><span>${esc(sub)}</span></button>`).join("")}</div>
@@ -1106,6 +1108,12 @@ document.addEventListener("click", e => {
   else if (act === "bulk-clear") { S.checked.clear(); renderInbox(); }
   else if (act === "day") { S.day = S.day === el.dataset.wd ? null : el.dataset.wd; if (S.view !== "calendar") go("calendar"); else renderAll(); }
   else if (act === "wd-month") { const n = +el.dataset.n, b = S.data.company.period; S.wdMonth = n ? ymAdd(S.wdMonth || b, n) : b; renderWorkday(); $(".mswitch [data-n='" + (n || 0) + "']")?.focus(); }
+  else if (act === "wd-export") {
+    const q = c => `"${String(c).replace(/"/g, '""')}"`, { ym, rows } = S.wdExport;
+    const csv = [["Process", "Working day", "Date", "Stage", "Activity", "Owner", "Status", "Note"], ...rows].map(r => r.map(q).join(",")).join("\n");
+    const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv" })); a.download = `workday-plan-${ym}.csv`; a.click();
+    log(me(), "", "List exported", `Workday plan ${ym}, ${rows.length} rows`);
+  }
   else if (act === "wd-day") { S.wdDay = el.dataset.wd; renderWorkday(); }
   else if (act === "calmode") { S.calMode = el.dataset.k; renderCalendar(); }
   else if (act === "run") { S.run.state = "idle"; startRun(); }
