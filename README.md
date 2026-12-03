@@ -14,7 +14,7 @@ The rules engine screens the close calendar, balance sheet reconciliations, manu
 
 [![Demo of R2R Control Centre](docs/demo/demo.gif)](https://dexterslabai.github.io/month-end-close-copilot/)
 
-*A 50-second walkthrough. [Watch the full-quality video (MP4)](docs/demo/demo.mp4) or [open the live demo](https://dexterslabai.github.io/month-end-close-copilot/).*
+*A one-minute walkthrough of Home, My work, the close, the evidence pack and period lock. [Watch the full-quality video (MP4)](docs/demo/demo.mp4) or [open the live demo](https://dexterslabai.github.io/month-end-close-copilot/).*
 
 ---
 
