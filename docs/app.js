@@ -178,6 +178,7 @@ function renderShell() {
   $("#ctx").innerHTML = `<span><b>${esc(c.entity)}</b> ${esc(c.name)}</span><span><b>${esc(c.period_label)}</b> close</span>
     <span class="pill"><i class="dot" style="background:var(--blue)"></i>${wdLabel(curWD())} of ${wdLabel(lastWD())}, ${dayMonth(today)}</span>
     <button type="button" class="pill ready" data-act="go" data-v="report">Readiness <b>${k.readiness}%</b></button>${lk}
+    <button type="button" class="pill run" data-act="run-agent">${ico("bot", 13)}Run agent</button>
     <span class="src">${S.dsName.startsWith("Uploaded") ? "Imported workbook" : `ERP extract, refreshed ${dayMonth(S.synced.slice(0, 10))} ${esc(S.synced.slice(11, 16))} (simulated)`}</span>`;
   $("#bell").innerHTML = ico("bell", 18) + (k.pending2 ? `<span class="dotn">${k.pending2}</span>` : "");
   $("#bell").setAttribute("aria-label", `Notifications: ${plural(k.pending2, "item")} awaiting a second approver`);
@@ -601,9 +602,29 @@ function renderAudit() {
 const auditCsv = all => ["n,timestamp,actor,item,event,detail", ...(all ? S.audit : auditRows()).map(a => [a.n, a.ts, a.actor, a.item, a.event, a.detail].map(v => `"${String(v).replace(/"/g, '""')}"`).join(","))].join("\n");
 
 /* ---------- home (role-based) ---------- */
+function agentStats() {
+  const A = S.rows.filter(r => r.agent);
+  return { screened: S.rows.length, flagged: A.length, lookups: A.reduce((n, r) => n + r.agent.trace.filter(t => t.type === "tool").length, 0),
+    drafted: A.filter(r => r.agent.proposed_journal).length, commentary: A.filter(r => r.kind === "flux").length,
+    matched: A.filter(r => r.kind === "reconciliation").reduce((n, r) => n + (r.record.unmatched?.length || 0), 0),
+    mode: A[0]?.agent.mode === "live" ? "Claude" : "Offline agent" };
+}
+let homeAnim = false;
+function animateHome() {
+  if (homeAnim) return; homeAnim = true;
+  const els = $$(".agent-panel [data-n]"), bar = $(".agent-panel .bar i"), st = $(".agent-panel .ap-state");
+  if (reduced || !els.length) return;
+  const t0 = performance.now(), D = 4500;
+  const step = t => { const k = Math.min(1, (t - t0) / D);
+    els.forEach(e => { e.textContent = Math.round(+e.dataset.n * k); }); if (bar) bar.style.width = k * 100 + "%";
+    if (st) st.textContent = k < 1 ? `Reviewing exceptions, ${Math.round(+els[0].dataset.n * k)} of ${els[0].dataset.n}` : "Run complete. Every decision waits for a person.";
+    if (k < 1 && S.view === "home") requestAnimationFrame(step); else { els.forEach(e => { e.textContent = e.dataset.n; }); if (bar) bar.style.width = "100%"; if (st) st.textContent = "Run complete. Every decision waits for a person."; } };
+  els.forEach(e => { e.textContent = "0"; }); if (bar) bar.style.width = "0%";
+  requestAnimationFrame(step);
+}
 const canApprove = r => isOpen(r) && gate(r).ok;
 function renderHome() {
-  const el = $('[data-view="home"]'), k = kpis(), c = S.data.company, today = c.as_of.slice(0, 10), u = USERS[S.user];
+  const el = $('[data-view="home"]'), k = kpis(), a = agentStats(), c = S.data.company, today = c.as_of.slice(0, 10), u = USERS[S.user];
   const hr = +c.as_of.slice(11, 13), greet = hr < 12 ? "Good morning" : hr < 18 ? "Good afternoon" : "Good evening";
   const mine = S.rows.filter(canApprove), crit = S.rows.filter(r => isOpen(r) && r.severity === "critical").length;
   const R = 34, C = 2 * Math.PI * R, v = k.readiness;
@@ -627,6 +648,14 @@ function renderHome() {
       <button type="button" class="htile" data-act="go" data-v="recs"><span class="t">Reconciliations</span><span class="s">Balance sheet</span><span class="n">${k.recsClean}<small>of ${k.recs} clear</small></span><span class="bar"><i style="width:${k.recsClean / k.recs * 100}%"></i></span><span class="f"><span>${eurK(k.unexplained)} unexplained</span></span></button>
       <button type="button" class="htile" data-act="go" data-v="report"><span class="t">Draft journals</span><span class="s">Prepared by the agent, not posted</span><span class="n">${k.proposals}<small>${eurK(k.proposalValue)}</small></span><span class="f"><span>Profit effect ${eurK(k.pnl)}</span><span>0 posted</span></span></button>
     </div>
+    <div class="card agent-panel"><header><span class="gicon">${ico("bot")}</span><h2>Agent run</h2><span class="chip n">${a.mode}</span><span class="ap-state hint" role="status">Run complete. Every decision waits for a person.</span><span class="grow"></span>
+      <button type="button" class="btn pri" data-act="run-agent">${ico("play", 13)}Run agent</button></header>
+      <div class="ap-body"><span class="bar"><i style="width:100%"></i></span><div class="ap-stats">
+        <div><b data-n="${a.flagged}">${a.flagged}</b><span>exceptions investigated<br>from ${a.screened} records screened</span></div>
+        <div><b data-n="${a.lookups}">${a.lookups}</b><span>read-only lookups</span></div>
+        <div><b data-n="${a.matched}">${a.matched}</b><span>bank and ledger entries matched</span></div>
+        <div><b data-n="${a.drafted}">${a.drafted}</b><span>journals drafted, 0 posted</span></div>
+        <div><b data-n="${a.commentary}">${a.commentary}</b><span>variance commentaries drafted</span></div></div></div></div>
     <h2 class="sect">Close progress</h2>
     <div class="htwo"><div class="card"><header><h3>Working-day plan</h3><span class="grow"></span><button type="button" class="btn ghost sm" data-act="go" data-v="calendar">Open calendar</button></header><div class="hdays">${days}</div></div>
       <div class="card"><header><h3>Needs attention</h3><span class="grow"></span><button type="button" class="btn ghost sm" data-act="go" data-v="inbox">All items</button></header><ul class="att">${att.map(r => `<li><button type="button" class="lnk mono" data-act="work" data-id="${r.item_id}">${r.item_id}</button><span class="w">${esc(X.FINDING_LABELS[r.findings[0].code])}<small>${esc(titleOf(r))}</small></span>${sevHtml(r.severity)}</li>`).join("") || '<li class="hint">Nothing needs attention.</li>'}</ul></div></div>
@@ -885,6 +914,7 @@ function show(view) {
   if (id && S.byId[id]) { if (S.view === "inbox") S.sel = id; else S.drawer = id; }
   renderAll();
   if (S.view === "agent" && !S.seenRun) { S.seenRun = true; startRun(); }
+  if (S.view === "home") animateHome();
 }
 let palItems = [], palIdx = 0;
 function openPalette() { $("#palette").classList.add("on"); $("#pq").value = ""; renderPalette(); $("#pq").focus(); }
@@ -928,6 +958,7 @@ document.addEventListener("click", e => {
   } else if (act === "ra-save") { const r = S.byId[id], to = $("#ra-to").value; log(me(), id, "Reassigned", `${r.wf.owner} to ${to}`); r.wf.owner = to; closeModal(); toast(`${id} reassigned to ${to}`); renderAll(); }
   else if (act === "close-drawer") closeDrawer();
   else if (act === "work") go("inbox/" + id);
+  else if (act === "run-agent") { log(me(), "", "Agent run started", "Replay of the agent reviewing every exception"); S.run.state = "idle"; S.seenRun = true; if (S.view === "agent") startRun(); else { go("agent"); setTimeout(startRun, 0); } }
   else if (act === "lock") { if (can("lock") && !locked()) lockModal(); }
   else if (act === "reopen") { if (can("reopen") && locked()) reopenModal(); }
   else if (act === "lock-save") {

@@ -51,7 +51,7 @@ The application is built as a working tool rather than a dashboard. It follows f
 
 | Area | Screen | Purpose |
 |---|---|---|
-| **Home** | Home | Role-based start page: readiness, the items you can approve now, reconciliations, draft journals, the working-day plan and the items that need attention. |
+| **Home** | Home | Role-based start page: readiness, the items you can approve now, reconciliations, draft journals, a live summary of the agent run, the working-day plan and the items that need attention. A **Run agent** button on every screen replays the agent reviewing each exception. |
 | **My work** | My work | The work queue, prioritised by severity and value. Each item opens an object page with the agent's recommendation, the control results, the evidence (bridges, T-accounts, a variance waterfall, dependency chains), the draft journal or message, the agent's steps, related items, comments and history. |
 | **Close** | Calendar | A timeline of all 36 close tasks by working day, with the critical path, late and blocked tasks. |
 | | Reconciliations | All 24 balance sheet reconciliations with GL, supporting balance, reconciling items and unexplained difference. |
@@ -189,7 +189,7 @@ To use your own data, fill in `docs/close-data-template.xlsx` (sheets Tasks, Rec
 - **Agent:** recommendations, owners, draft journals and the guardrails (dual approval, no release of flagged journals, withholding suspicious journal text).
 - **Excel:** the template round trip reproduces the data exactly, and the pipeline runs on an uploaded workbook.
 - **Browser and Python match:** the browser engine and the Python engine produce identical results.
-- **Browser end to end:** 21 checks in headless Chromium cover Home, every screen, the object page sections, the headline figures, segregation of duties, dual approval with a third approver, overrides, threshold changes and their validation, period lock and reopen, permissions by role, the evidence pack download, integrations, CSV export, keyboard access, the audit trail, Excel upload (valid and invalid files) and the mobile layout.
+- **Browser end to end:** 22 checks in headless Chromium cover Home, every screen, the object page sections, the headline figures, segregation of duties, dual approval with a third approver, overrides, threshold changes and their validation, period lock and reopen, permissions by role, the evidence pack download, the Run agent action, integrations, CSV export, keyboard access, the audit trail, Excel upload (valid and invalid files) and the mobile layout.
 - **Accessibility:** axe-core scans all 17 screens, the item drawer and a dialog on desktop and phone against WCAG 2.2 level AA. Any violation fails the build.
 
 Every push and pull request runs two GitHub Actions workflows:
@@ -246,7 +246,7 @@ docs/
 
 ## Changelog
 
-See [CHANGELOG.md](CHANGELOG.md). Current version: **2.0.0**.
+See [CHANGELOG.md](CHANGELOG.md). Current version: **2.1.0**.
 
 ## Roadmap
 

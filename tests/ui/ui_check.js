@@ -275,6 +275,17 @@ const checks = {
     await page.keyboard.press("Escape");
     assert.strictEqual(await page.locator("#drawer.on").count(), 0);
   },
+  async "Run agent is one click away and replays the review"(b) {
+    const { page, errors } = await open(b, { viewport: { width: 1440, height: 900 } }, "", "RK");
+    await page.waitForFunction(() => document.querySelector(".agent-panel [data-n]").textContent === "42", null, { timeout: 10000 });
+    assert.match(await page.locator(".agent-panel").innerText(), /154 records screened/);
+    await page.locator("#ctx button[data-act=run-agent]").click();
+    await page.locator("button[data-act=speed][data-k='99']").click();
+    await page.waitForFunction(() => /Run complete/.test(document.querySelector("#term").innerText), null, { timeout: 15000 });
+    assert.strictEqual(await page.evaluate(() => CloseApp.state().view), "agent");
+    assert.ok(await page.evaluate(() => CloseApp.state().audit.some(a => a.event === "Agent run started")));
+    assert.deepStrictEqual(errors, []);
+  },
 };
 
 (async () => {

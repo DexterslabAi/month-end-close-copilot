@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.1.0 (3 December 2026)
+
+- **Run agent** button in the context line on every screen, which replays the agent reviewing each exception.
+- Home page **Agent run** panel: exceptions investigated, read-only lookups, bank and ledger entries matched, journals and commentaries drafted. It counts up on the first visit.
+- Browser end-to-end checks grow to 22.
+
 ## 2.0.0 (3 December 2026)
 
 Enterprise redesign of the web application. Headline figures, control checks and agent output are unchanged.
