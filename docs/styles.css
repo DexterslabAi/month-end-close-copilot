@@ -425,7 +425,7 @@ button.kpi:hover { border-color: var(--blue) }
   .nav { order: 5; width: 100%; margin: 0 -12px; padding: 0 4px; height: 42px; overflow-x: auto; scrollbar-width: none }
   .nav::-webkit-scrollbar { display: none }
   .nav a { padding: 0 10px }
-  .who select { max-width: 120px; font-size: 13px }
+  .who select { font-size: 13px }
   .ctx { padding: 8px 12px; gap: 6px 10px }
   .subnav { padding: 0 8px }
   .view, .view.split { height: auto; overflow: visible }

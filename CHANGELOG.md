@@ -5,6 +5,7 @@
 - **Run agent** button in the context line on every screen, which replays the agent reviewing each exception.
 - Home page **Agent run** panel: exceptions investigated, read-only lookups, bank and ledger entries matched, journals and commentaries drafted. It counts up on the first visit.
 - Browser end-to-end checks grow to 22.
+- Audit fixes: audit timestamps now start after the 15:00 position, not before it; the lock message names every role that can lock; bulk approval while the period is locked says why it is refused; the full user name shows on phones.
 
 ## 2.0.0 (3 December 2026)
 

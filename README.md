@@ -150,7 +150,7 @@ The browser engine (`docs/engine.js`) is a copy of the Python engine and offline
 7. **Prompt-injection screening.** Journal text that tries to instruct the AI is withheld from the model and shown only to the human reviewer.
 8. **Overrides need a reason**, which is written to the audit log. If an override changes a decision that already has a first approval, that approval is cleared and the new decision must be approved again.
 9. **Complete audit trail.** Every rule result, lookup, recommendation and decision is recorded and cannot be edited.
-10. **Role-based permissions.** Each role has a fixed set of permissions (see Admin, Users and roles). For example, only the head of finance and the chief financial officer can lock the period, and only the chief financial officer can reopen it.
+10. **Role-based permissions.** Each role has a fixed set of permissions (see Admin, Users and roles). For example, only the group financial controller, the head of finance and the chief financial officer can lock the period, and only the chief financial officer can reopen it.
 11. **Period lock.** Locking the period stops approvals, overrides, settings changes and uploads. Locking with open exceptions, and every reopening, needs a written reason.
 12. **Audit evidence pack.** The full state of the close exports to one Excel workbook, with a SHA-256 fingerprint of the audit log so the copy can be checked later.
 13. **Data stays in the browser.** Uploaded workbooks are processed on the device; formulas are never executed. The Claude API key is never exposed to the browser.

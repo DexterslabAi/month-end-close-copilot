@@ -91,7 +91,7 @@ const others = (...names) => Object.values(USERS).map(u => u.name).filter(n => n
 
 /* ---------- clock and audit (append-only) ---------- */
 let tick = 0;
-const stamp = () => { const base = Date.UTC(2026, 11, 2, 14, 20, 0) + tick * 1000; tick += 3; return new Date(base).toISOString().replace("T", " ").slice(0, 19); };
+const stamp = () => { const base = Date.UTC(2026, 11, 2, 15, 5, 0) + tick * 1000; tick += 3; return new Date(base).toISOString().replace("T", " ").slice(0, 19); };
 function log(actor, item, event, detail = "") { S.audit.push(Object.freeze({ n: S.audit.length + 1, ts: stamp(), actor, item, event, detail })); }
 
 /* ---------- derive ---------- */
@@ -681,9 +681,9 @@ function renderPeriod() {
   const action = locked()
     ? `<button type="button" class="btn" data-act="reopen" ${can("reopen") ? "" : "disabled"}>${ico("lock", 14)}Reopen period</button>`
     : `<button type="button" class="btn pri" data-act="lock" ${can("lock") ? "" : "disabled"}>${ico("lock", 14)}${fails ? "Lock with exceptions" : "Lock period"}</button>`;
-  const who = locked() ? (can("reopen") ? "" : "Only the chief financial officer can reopen a locked period.") : (can("lock") ? "" : "Only the head of finance or the chief financial officer can lock the period.");
+  const who = locked() ? (can("reopen") ? "" : "Only the chief financial officer can reopen a locked period.") : (can("lock") ? "" : `Only the ${orList(Object.keys(ROLES).filter(r => ROLES[r].includes("lock")).map(r => r.toLowerCase())).replace(/ or /, " or the ").replace(/, /g, ", the ")} can lock the period.`);
   el.innerHTML = `<div class="page"><div class="phead"><div><h1>Period close</h1><p>${esc(c.period_label)} for ${esc(c.entity)} ${esc(c.name)}. Scheduled lock ${wdLabel(lastWD())}, ${dayMonth(S.data.calendar[lastWD()])}.</p></div><span class="grow"></span>${action}</div>
-    ${locked() ? `<div class="msgstrip err">${ico("lock")}<span><b>Locked</b> by ${esc(S.period.by)} at ${esc(S.period.at)}. ${esc(S.period.reason || "")} Approvals, overrides, settings changes and uploads are blocked.</span></div>`
+    ${locked() ? `<div class="msgstrip err">${ico("lock")}<span><b>Locked</b> by ${esc(S.period.by)} on ${dayMonth(S.period.at.slice(0, 10))} at ${esc(S.period.at.slice(11, 16))}. ${esc(S.period.reason || "")} Approvals, overrides, settings changes and uploads are blocked.</span></div>`
       : `<div class="msgstrip ${fails ? "warn" : "ok"}">${ico(fails ? "warn" : "check")}<span>${fails ? `${plural(fails, "pre-lock check")} not met. Locking now needs a written reason, which is kept in the audit trail.` : "All pre-lock checks are met."}</span></div>`}
     ${who ? `<p class="hint" style="margin:0">${ico("info", 13)} ${who} You are acting as ${esc(USERS[S.user].role.toLowerCase())}.</p>` : ""}
     <div class="grid2"><div class="card"><header><h3>Pre-lock checks</h3><span class="grow"></span><span class="hint">${checks.length - fails} of ${checks.length} met</span></header>
@@ -981,6 +981,7 @@ document.addEventListener("click", e => {
     log(me(), "", "List exported", `${el.dataset.name}, ${t.querySelectorAll("tbody tr").length} rows`);
   }
   else if (act === "copy-draft") { navigator.clipboard?.writeText(S.byId[id].agent.draft); log(me(), id, "Draft copied", "Copied for manual sending"); toast("Draft copied to the clipboard"); }
+  else if (act === "bulk-approve" && locked()) toast(`The period was locked by ${S.period.by}. No decisions can be approved until it is reopened.`);
   else if (act === "bulk-approve") { let ok = 0, skip = 0; for (const x of [...S.checked]) (approve(x, true) ? ok++ : skip++); S.checked.clear(); toast(`${ok} approved${skip ? `, ${skip} skipped (segregation of duties or second approver needed)` : ""}`); S.sel = nextOpen(); renderAll(); }
   else if (act === "bulk-clear") { S.checked.clear(); renderInbox(); }
   else if (act === "day") { S.day = S.day === el.dataset.wd ? null : el.dataset.wd; if (S.view !== "calendar") go("calendar"); else renderAll(); }
