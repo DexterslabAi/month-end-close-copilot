@@ -6,8 +6,8 @@ const { chromium } = require("playwright");
 
 const ROOT = path.resolve(__dirname, "..", "..");
 const URL = "file://" + path.join(ROOT, "docs", "index.html");
-const VIEWS = ["home", "inbox", "calendar", "recs", "journals", "variance", "accruals", "report", "evidence", "agent", "audit", "period", "roles", "integrations", "controls", "settings"];
-const GROUP = { home: "home", inbox: "work", calendar: "close", recs: "close", journals: "close", variance: "close", accruals: "close", report: "reports", evidence: "reports", agent: "reports", audit: "reports", period: "admin", roles: "admin", integrations: "admin", controls: "admin", settings: "admin" };
+const VIEWS = ["home", "inbox", "workday", "calendar", "recs", "journals", "variance", "accruals", "report", "evidence", "agent", "audit", "period", "roles", "integrations", "controls", "settings"];
+const GROUP = { home: "home", inbox: "work", workday: "plan", calendar: "plan", recs: "close", journals: "close", variance: "close", accruals: "close", report: "reports", evidence: "reports", agent: "reports", audit: "reports", period: "admin", roles: "admin", integrations: "admin", controls: "admin", settings: "admin" };
 
 async function open(browser, opts, hash = "inbox", user = "NW") {
   const page = await browser.newPage({ acceptDownloads: true, ...opts });

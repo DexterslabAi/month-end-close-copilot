@@ -47,18 +47,19 @@ Every threshold can be changed on the **Settings** tab, and the controls re-run 
 
 ## Application overview
 
-The application is built as a working tool rather than a dashboard. It follows familiar enterprise finance patterns: a light shell bar with five areas, a context line that always shows the company, period, working day, readiness and period lock, worklists, object pages with header facts, sections and an action toolbar, and list reports with filter bars and an export toolbar. It is fully responsive and works on mobile devices.
+The application is built as a working tool rather than a dashboard. It follows familiar enterprise finance patterns: a light shell bar with six areas, a context line that always shows the company, period, working day, readiness and period lock, worklists, object pages with header facts, sections and an action toolbar, and list reports with filter bars and an export toolbar. It is fully responsive and works on mobile devices.
 
 | Area | Screen | Purpose |
 |---|---|---|
 | **Home** | Home | Role-based start page: readiness, the items you can approve now, reconciliations, draft journals, a live summary of the agent run, the working-day plan and the items that need attention. A **Run agent** button next to your name, on every screen, replays the agent reviewing each exception. |
 | **My work** | My work | The work queue, prioritised by severity and value. Each item opens an object page with the agent's recommendation, the control results, the evidence (bridges, T-accounts, a variance waterfall, dependency chains), the draft journal or message, the agent's steps, related items, comments and history. |
-| **Close** | Calendar | A timeline of all 36 close tasks by working day, with the critical path, late and blocked tasks. |
-| | Reconciliations | All 24 balance sheet reconciliations with GL, supporting balance, reconciling items and unexplained difference. |
+| **Calendar** | Workday plan | Every R2R process (AP and AR close, cash and treasury, fixed assets, inventory, payroll, accruals, intercompany, tax, journals, reconciliations, P&L review, reporting, period end) against each working day. Each activity shows its close stage and a RAG status worked out live from tasks, reconciliations, journals, variances and accruals, and opens the related items. Phones get a day-by-day view. |
+| | Task timeline | A timeline of all 36 close tasks by working day, with the critical path, late and blocked tasks. |
+| **Close** | Reconciliations | All 24 balance sheet reconciliations with GL, supporting balance, reconciling items and unexplained difference. |
 | | Journals | All 60 manual journals with the control results for each. |
 | | Variances | The P&L against prior month and budget, with commentary status. |
 | | Accruals | Recurring cost and goods received accrual candidates. |
-| **Reports** | Close report | Readiness score, a written controller briefing, the proposed adjustments and their profit effect, and a printable close pack. |
+| **Reports** | Close report | RAG-rated headline figures (readiness against plan, tasks, reconciliations against the materiality in Settings, held journals and draft journals), readiness score, a written controller briefing, the proposed adjustments and their profit effect, and a printable close pack. |
 | | Audit evidence pack | One Excel workbook for audit (decisions, control results, segregation of duties, adjustments, settings and the full log) with a SHA-256 fingerprint of the audit log. |
 | | Agent activity | A replay of the agent reviewing every flagged item, tool call by tool call. |
 | | Audit log | Every rule result, lookup, recommendation and human decision, with CSV export. |
@@ -83,12 +84,14 @@ Keyboard shortcuts: **Ctrl+K** opens the command palette; in My work, **J** and 
 | ![Period close](docs/screenshots/15-period-close.png) | ![Users and roles](docs/screenshots/16-users-and-roles.png) |
 | **Audit evidence pack** | **Integrations** |
 | ![Audit evidence pack](docs/screenshots/17-audit-evidence-pack.png) | ![Integrations](docs/screenshots/18-integrations.png) |
-| **Close calendar** | **Reconciliations** |
-| ![Close calendar](docs/screenshots/06-close-calendar.png) | ![Reconciliations](docs/screenshots/07-reconciliations.png) |
-| **Close report** | **Controls** |
-| ![Close report](docs/screenshots/09-close-report.png) | ![Controls](docs/screenshots/10-controls.png) |
-| **Agent activity** | **Settings and Excel upload** |
-| ![Agent activity](docs/screenshots/11-agent-activity.png) | ![Settings](docs/screenshots/12-settings-excel-upload.png) |
+| **Workday plan** | **Close calendar** |
+| ![Workday plan](docs/screenshots/20-workday-plan.png) | ![Close calendar](docs/screenshots/06-close-calendar.png) |
+| **Reconciliations** | **Close report** |
+| ![Reconciliations](docs/screenshots/07-reconciliations.png) | ![Close report](docs/screenshots/09-close-report.png) |
+| **Controls** | **Agent activity** |
+| ![Controls](docs/screenshots/10-controls.png) | ![Agent activity](docs/screenshots/11-agent-activity.png) |
+| **Settings and Excel upload** | |
+| ![Settings](docs/screenshots/12-settings-excel-upload.png) | |
 
 | Mobile home | Mobile work queue | Mobile object page |
 |---|---|---|

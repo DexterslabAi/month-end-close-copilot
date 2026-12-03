@@ -1,6 +1,6 @@
 {
   "name": "r2r-control-centre",
-  "version": "2.1.0",
+  "version": "2.2.0",
   "private": true,
   "description": "Quality checks for the R2R Control Centre web app",
   "scripts": {

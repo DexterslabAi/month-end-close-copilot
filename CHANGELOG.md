@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.2.0 (3 December 2026)
+
+- New **Calendar** area next to Reports. **Workday plan** shows every R2R process against each working day, with the close stage (soft close, hard close, posting, accruals, reconciliation, review and approval, reporting) and a RAG status worked out live from tasks, reconciliations, journals, variances and accruals. Today's column is highlighted, each activity opens the related items, and phones get a day-by-day view. The task timeline moves here from Close.
+- **RAG status on the Close report headline figures**, each with an icon, a label and the rule behind it. Reconciliations use the materiality set in Settings.
+
 ## 2.1.0 (3 December 2026)
 
 - **Run agent** button with a 3D robot icon in the top bar next to the signed-in user, on every screen, which replays the agent reviewing each exception.
