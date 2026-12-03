@@ -11,7 +11,7 @@ const plural = (n, w, p = w + "s") => `${n} ${n === 1 ? w : p}`;
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const typing = el => el && (["INPUT", "TEXTAREA", "SELECT"].includes(el.tagName) || el.isContentEditable);
-const initials = n => n.split(/\s+/).filter(Boolean).slice(0, 2).map(w => w[0]).join("").toUpperCase();
+const initials = n => { const w = n.split(/\s+/).filter(Boolean); return (w[0][0] + (w.length > 1 ? w[w.length - 1][0] : "")).toUpperCase(); };
 
 const ICON = {
   inbox: '<path d="M22 12h-6l-2 3h-4l-2-3H2"/><path d="M5.5 5h13L22 12v6a2 2 0 01-2 2H4a2 2 0 01-2-2v-6z"/>',
@@ -46,10 +46,11 @@ const NAV = [
 ];
 const TABS = NAV.flatMap(g => g.views.map(([id, label]) => ({ id, label, group: g.id })));
 const groupOf = v => TABS.find(t => t.id === v)?.group || "home";
-const USERS = { NW: { name: "Niamh Walsh", role: "Financial controller" }, DK: { name: "David Kearney", role: "Head of finance" }, AB: { name: "Aoife Brennan", role: "Chief financial officer" } };
+const USERS = { RK: { name: "Rahul Dilip Kumar", role: "Group financial controller" }, NW: { name: "Niamh Walsh", role: "Financial controller" }, DK: { name: "David Kearney", role: "Head of finance" }, AB: { name: "Aoife Brennan", role: "Chief financial officer" } };
 const PERMS = [["view", "View the close and evidence"], ["approve", "Approve decisions"], ["override", "Override a recommendation"], ["reassign", "Reassign items"], ["settings", "Change control settings"],
   ["upload", "Upload close data"], ["integrations", "Refresh integrations"], ["evidence", "Export the audit evidence pack"], ["lock", "Lock the period"], ["reopen", "Reopen a locked period"]];
 const ROLES = {
+  "Group financial controller": ["view", "approve", "override", "reassign", "settings", "upload", "integrations", "evidence", "lock"],
   "Financial controller": ["view", "approve", "override", "reassign", "settings", "upload", "integrations", "evidence"],
   "Head of finance": ["view", "approve", "override", "reassign", "settings", "integrations", "evidence", "lock"],
   "Chief financial officer": ["view", "approve", "override", "reassign", "settings", "upload", "integrations", "evidence", "lock", "reopen"],
@@ -81,10 +82,11 @@ const SETTINGS = [
   ["GRNI_STALE_DAYS", "Goods receipt ageing limit (days)", "Receipts without an invoice for longer than this are flagged."],
 ];
 
-const S = { data: null, dsName: "", rows: [], byId: {}, audit: [], view: "home", period: { state: "open" }, synced: "2026-12-02 15:00", sel: null, sec: "overview", user: "NW",
+const S = { data: null, dsName: "", rows: [], byId: {}, audit: [], view: "home", period: { state: "open" }, synced: "2026-12-02 15:00", sel: null, sec: "overview", user: "RK",
   wk: "all", ws: "open", wq: "", wsort: "priority", checked: new Set(), drawer: null, day: null, calMode: "timeline",
   f: {}, run: { token: 0, state: "idle" }, seenRun: false, lastValidation: null, blocked: 0 };
 const me = () => USERS[S.user].name;
+const orList = a => a.length > 1 ? a.slice(0, -1).join(", ") + " or " + a.at(-1) : a.join("");
 const others = (...names) => Object.values(USERS).map(u => u.name).filter(n => n !== me() && !names.includes(n));
 
 /* ---------- clock and audit (append-only) ---------- */
@@ -199,8 +201,8 @@ function gate(r) {
   if (r.wf.state === "done") return { ok: false, msg: ["ok", `Completed: ${decisionOf(r)}. Approved by ${r.wf.approvals.join(" and ")}.`] };
   if (locked()) return { ok: false, lock: true, msg: ["warn", `The period was locked by ${S.period.by}. No decisions can be approved until it is reopened (Admin, Period close).`] };
   if (!can("approve")) return { ok: false, msg: ["warn", "Your role cannot approve decisions."] };
-  if (preparerOf(r) === me()) return { ok: false, sod: true, msg: ["err", `You prepared this ${KIND[r.kind].toLowerCase()}. Segregation of duties prevents you approving the decision. Switch to ${others().join(" or ")}.`] };
-  if (r.wf.approvals.includes(me())) return { ok: false, msg: ["warn", `You gave the first approval. A second approver (${others(preparerOf(r)).join(" or ")}) must complete it.`] };
+  if (preparerOf(r) === me()) return { ok: false, sod: true, msg: ["err", `You prepared this ${KIND[r.kind].toLowerCase()}. Segregation of duties prevents you approving the decision. Switch to ${orList(others())}.`] };
+  if (r.wf.approvals.includes(me())) return { ok: false, msg: ["warn", `You gave the first approval. A second approver (${orList(others(preparerOf(r)))}) must complete it.`] };
   if (r.agent.approvals_required > 1) return { ok: true, msg: ["info", `Dual approval: ${r.wf.approvals.length} of 2 given.${r.wf.approvals.length ? ` First approval by ${r.wf.approvals[0]}.` : ""}`] };
   return { ok: true, msg: ["info", "One approval completes this decision. The agent cannot post or approve anything."] };
 }

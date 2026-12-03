@@ -63,7 +63,7 @@ The application is built as a working tool rather than a dashboard. It follows f
 | | Agent activity | A replay of the agent reviewing every flagged item, tool call by tool call. |
 | | Audit log | Every rule result, lookup, recommendation and human decision, with CSV export. |
 | **Admin** | Period close | Pre-lock checks, then lock and reopen with a written reason. A locked period blocks approvals, overrides, settings changes and uploads. |
-| | Users and roles | Users and a permissions matrix by role (financial controller, head of finance, chief financial officer, internal audit). |
+| | Users and roles | Users and a permissions matrix by role (group financial controller, financial controller, head of finance, chief financial officer, internal audit). |
 | | Integrations | Source systems (general ledger extract, bank statements, subledgers, identity provider, Claude API), refresh and connection tests. Simulated in the demo. |
 | | Controls | The guardrails that govern the agent, with live evidence and a test for the prompt-injection filter. |
 | | Settings | Control parameters and Excel data upload. |
@@ -136,7 +136,7 @@ The browser engine (`docs/engine.js`) is a copy of the Python engine and offline
 1. **Read-only agent.** The agent has no tool that writes to the ledger, changes a status or sends a message.
 2. **Drafts are never posted.** Every proposed journal is marked as a draft and is released to the GL team only after approval.
 3. **Human approval for every exception.** The agent recommends; a person decides.
-4. **Segregation of duties.** The preparer of an item cannot approve the decision on it. Try it in the demo: JE-2611-060 was prepared by Niamh Walsh, so approval is blocked until you switch to David Kearney. Because it is above EUR 50,000, a second person (Aoife Brennan, Chief financial officer) must also approve it.
+4. **Segregation of duties.** The preparer of an item cannot approve the decision on it. Try it in the demo: you are signed in as Rahul Dilip Kumar (Group financial controller). JE-2611-060 was prepared by Niamh Walsh, so if you switch to her, approval is blocked. Because it is above EUR 50,000, it needs two approvers who did not prepare it, for example Rahul Dilip Kumar and David Kearney.
 5. **Dual approval.** Decisions above EUR 50,000 (adjustable in Settings) need two different approvers, neither of whom prepared the item.
 6. **No release of flagged journals.** A journal with a critical or high finding cannot be accepted; the policy layer changes the recommendation to return it to the preparer.
 7. **Prompt-injection screening.** Journal text that tries to instruct the AI is withheld from the model and shown only to the human reviewer.

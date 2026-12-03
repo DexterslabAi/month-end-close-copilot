@@ -9,22 +9,24 @@ const URL = "file://" + path.join(ROOT, "docs", "index.html");
 const VIEWS = ["home", "inbox", "calendar", "recs", "journals", "variance", "accruals", "report", "evidence", "agent", "audit", "period", "roles", "integrations", "controls", "settings"];
 const GROUP = { home: "home", inbox: "work", calendar: "close", recs: "close", journals: "close", variance: "close", accruals: "close", report: "reports", evidence: "reports", agent: "reports", audit: "reports", period: "admin", roles: "admin", integrations: "admin", controls: "admin", settings: "admin" };
 
-async function open(browser, opts, hash = "inbox") {
+async function open(browser, opts, hash = "inbox", user = "NW") {
   const page = await browser.newPage({ acceptDownloads: true, ...opts });
   const errors = [];
   page.on("pageerror", e => errors.push(e.message));
   page.on("console", m => { if (m.type() === "error" && !/Failed to load resource/.test(m.text())) errors.push(m.text()); });
   await page.goto(URL + "#" + hash);
   await page.waitForSelector(hash === "inbox" ? ".wi" : `.view[data-view=${hash.split("/")[0] || "home"}] h1`);
+  if (user !== "RK") await page.selectOption("#user", user); // most checks act as Niamh Walsh, who prepared the planted items
   return { page, errors };
 }
 const go = (page, hash) => page.evaluate(h => { location.hash = h; }, hash).then(() => page.waitForTimeout(150));
 
 const checks = {
   async "opens on Home with the role-based summary"(b) {
-    const { page, errors } = await open(b, { viewport: { width: 1440, height: 900 } }, "");
+    const { page, errors } = await open(b, { viewport: { width: 1440, height: 900 } }, "", "RK");
     assert.strictEqual(await page.evaluate(() => CloseApp.state().view), "home");
-    assert.match(await page.locator(".view[data-view=home] h1").innerText(), /Niamh/);
+    assert.match(await page.locator(".view[data-view=home] h1").innerText(), /Good afternoon, Rahul/);
+    assert.match(await page.locator("#role").innerText(), /Group financial controller/);
     assert.match(await page.locator(".htile").first().innerText(), /60%/);
     assert.strictEqual(await page.locator(".att li").count(), 5);
     await page.locator('.att [data-id="JE-2611-060"]').click();
@@ -225,7 +227,7 @@ const checks = {
   async "permissions are shown by role and enforced"(b) {
     const { page, errors } = await open(b, { viewport: { width: 1440, height: 900 } }, "roles");
     assert.strictEqual(await page.locator(".matrix tbody tr").count(), 10);
-    assert.strictEqual(await page.locator(".matrix thead th").count(), 5);
+    assert.strictEqual(await page.locator(".matrix thead th").count(), 6);
     await page.selectOption("#user", "DK");
     await go(page, "settings");
     await page.locator("input[type=file]").setInputFiles(path.join(ROOT, "docs", "close-data-template.xlsx"));
