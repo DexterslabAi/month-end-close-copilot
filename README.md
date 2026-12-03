@@ -120,7 +120,13 @@ Keyboard shortcuts: **Ctrl+K** opens the command palette; in My work, **J** and 
  +------------------+
         |
         v
-   Controller decision  --->  audit log  --->  close report
+ +------------------+
+ |  Web application |  Role permissions, segregation of duties, dual approval,
+ |  docs/app.js     |  period lock and reopen with a written reason
+ +------------------+
+        |
+        v
+   Controller decision  --->  audit log  --->  close report and audit evidence pack (Excel, SHA-256)
 ```
 
 **Rules first, AI second.** Whether a control fails must be consistent and explainable, so fixed rules decide it. The agent does the slow part: working out why, who should fix it, what the correcting entry is and how to explain the movement.
@@ -128,6 +134,8 @@ Keyboard shortcuts: **Ctrl+K** opens the command palette; in My work, **J** and 
 **Two agent modes, one output format:**
 - **Live:** Claude investigates each exception through the read-only tools, using a tool-use loop.
 - **Offline:** a rule-based version calls the same tools and returns the same fields. The public demo uses this mode, so it runs at no cost and without an API key.
+
+**Enterprise controls in the application.** Five roles carry fixed permissions; the app checks them before every approval, override, upload, settings change, lock and reopen. A locked period refuses all changes until the chief financial officer reopens it with a reason. Every action is written to the append-only audit log, which exports with the rest of the close as one Excel evidence pack.
 
 The browser engine (`docs/engine.js`) is a copy of the Python engine and offline agent written in JavaScript. An automated test runs both on the same data and confirms that every check, finding and recommendation matches.
 
@@ -222,6 +230,8 @@ src/close_copilot/
   pipeline.py    end-to-end processing and the controller briefing
 tests/           engine, agent, Excel, matching, browser and accessibility tests
 .github/         GitHub Actions: tests and quality gates (lint, accessibility, Lighthouse)
+package.json     ESLint, axe-core and Lighthouse CI for the quality gates
+CHANGELOG.md     release notes
 docs/
   index.html     the web application (hosted on GitHub Pages)
   app.js         screens, approvals, comments, upload and audit log
@@ -233,6 +243,10 @@ docs/
   screenshots/   images used in this README
   demo/          demo video (GIF and MP4)
 ```
+
+## Changelog
+
+See [CHANGELOG.md](CHANGELOG.md). Current version: **2.0.0**.
 
 ## Roadmap
 
