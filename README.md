@@ -51,7 +51,7 @@ The application is built as a working tool rather than a dashboard. It follows f
 
 | Area | Screen | Purpose |
 |---|---|---|
-| **Home** | Home | Role-based start page: readiness, the items you can approve now, reconciliations, draft journals, a live summary of the agent run, the working-day plan and the items that need attention. A **Run agent** button on every screen replays the agent reviewing each exception. |
+| **Home** | Home | Role-based start page: readiness, the items you can approve now, reconciliations, draft journals, a live summary of the agent run, the working-day plan and the items that need attention. A **Run agent** button next to your name, on every screen, replays the agent reviewing each exception. |
 | **My work** | My work | The work queue, prioritised by severity and value. Each item opens an object page with the agent's recommendation, the control results, the evidence (bridges, T-accounts, a variance waterfall, dependency chains), the draft journal or message, the agent's steps, related items, comments and history. |
 | **Close** | Calendar | A timeline of all 36 close tasks by working day, with the critical path, late and blocked tasks. |
 | | Reconciliations | All 24 balance sheet reconciliations with GL, supporting balance, reconciling items and unexplained difference. |

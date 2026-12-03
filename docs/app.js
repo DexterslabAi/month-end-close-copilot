@@ -178,7 +178,6 @@ function renderShell() {
   $("#ctx").innerHTML = `<span><b>${esc(c.entity)}</b> ${esc(c.name)}</span><span><b>${esc(c.period_label)}</b> close</span>
     <span class="pill"><i class="dot" style="background:var(--blue)"></i>${wdLabel(curWD())} of ${wdLabel(lastWD())}, ${dayMonth(today)}</span>
     <button type="button" class="pill ready" data-act="go" data-v="report">Readiness <b>${k.readiness}%</b></button>${lk}
-    <button type="button" class="pill run" data-act="run-agent">${ico("bot", 13)}Run agent</button>
     <span class="src">${S.dsName.startsWith("Uploaded") ? "Imported workbook" : `ERP extract, refreshed ${dayMonth(S.synced.slice(0, 10))} ${esc(S.synced.slice(11, 16))} (simulated)`}</span>`;
   $("#bell").innerHTML = ico("bell", 18) + (k.pending2 ? `<span class="dotn">${k.pending2}</span>` : "");
   $("#bell").setAttribute("aria-label", `Notifications: ${plural(k.pending2, "item")} awaiting a second approver`);
