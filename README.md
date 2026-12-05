@@ -12,9 +12,9 @@ The rules engine screens the close calendar, balance sheet reconciliations, manu
 
 **[Open the live demo](https://dexterslabai.github.io/month-end-close-copilot/)**. The demo runs in the browser, requires no sign-in or API key, and uses synthetic data only.
 
-[![Demo of R2R Control Centre](docs/demo/demo.gif)](https://dexterslabai.github.io/month-end-close-copilot/)
+[![Demo of R2R Control Centre](docs/demo/demo-2.2.gif)](https://dexterslabai.github.io/month-end-close-copilot/)
 
-*A one-minute walkthrough of Home, My work, the close, the evidence pack and period lock. [Watch the full-quality video (MP4)](docs/demo/demo.mp4) or [open the live demo](https://dexterslabai.github.io/month-end-close-copilot/).*
+*A one-minute walkthrough of Home, My work, the workday plan and month switcher, reconciliations, the close report, the evidence pack, the Run agent button and period lock. [Watch the full-quality video (MP4)](docs/demo/demo-2.2.mp4) or [open the live demo](https://dexterslabai.github.io/month-end-close-copilot/).*
 
 ---
 
