@@ -14,7 +14,7 @@ The rules engine screens the close calendar, balance sheet reconciliations, manu
 
 [![Demo of R2R Control Centre](docs/demo/demo-2.2.gif)](https://dexterslabai.github.io/month-end-close-copilot/)
 
-*A one-minute walkthrough of Home, My work, the workday plan and month switcher, reconciliations, the close report, the evidence pack, the Run agent button and period lock. [Watch the full-quality video (MP4)](docs/demo/demo-2.2.mp4) or [open the live demo](https://dexterslabai.github.io/month-end-close-copilot/).*
+*A one-minute walkthrough: Home, then the agent running live, then the human review, the workday plan, the R2R controls (key controls, certification, leases and intercompany), the close report and period lock. [Watch the full-quality video (MP4)](docs/demo/demo-2.2.mp4) or [open the live demo](https://dexterslabai.github.io/month-end-close-copilot/).*
 
 ---
 
@@ -56,17 +56,21 @@ The application is built as a working tool rather than a dashboard. It follows f
 | **Calendar** | Workday plan | Every R2R process (AP and AR close, cash and treasury, fixed assets, inventory, payroll, accruals, intercompany, tax, journals, reconciliations, P&L review, reporting, period end) against each working day. Each activity shows its close stage and a RAG status worked out live from tasks, reconciliations, journals, variances and accruals, and opens the related items. A month switcher shows the working-day dates for any month, skipping weekends and Irish public holidays. Phones get a day-by-day view. |
 | | Task timeline | A timeline of all 36 close tasks by working day, with the critical path, late and blocked tasks. |
 | **Close** | Reconciliations | All 24 balance sheet reconciliations with GL, supporting balance, reconciling items and unexplained difference. |
-| | Journals | All 60 manual journals with the control results for each. |
+| | Certification | Risk rating for every reconciliation, the review standard it sets, reviewer sign-off (never by the preparer) and ageing of reconciling items. |
+| | Journals | All 60 journals by type (standard, recurring, auto-reversing accrual, reversal, reclass), approval limits by amount and the control results for each. |
 | | Variances | The P&L against prior month and budget, with commentary status. |
 | | Accruals | Recurring cost and goods received accrual candidates. |
+| | Leases and prepayments | An IFRS 16 lease schedule and a prepayment schedule that agrees to the reconciliation, with November entries for approval. |
+| | Intercompany | A matching matrix with group partners, consolidation eliminations and settlement. |
 | **Reports** | Close report | RAG-rated headline figures (readiness against plan, tasks, reconciliations against the materiality in Settings, held journals and draft journals), readiness score, a written controller briefing, the proposed adjustments and their profit effect, and a printable close pack. |
-| | Audit evidence pack | One Excel workbook for audit (decisions, control results, segregation of duties, adjustments, settings and the full log) with a SHA-256 fingerprint of the audit log. |
+| | Audit evidence pack | One Excel workbook for audit (decisions, control results, segregation of duties, adjustments, settings, key controls, reconciliation certification, schedules, intercompany and the full log) with a SHA-256 fingerprint of the audit log. |
 | | Agent activity | A replay of the agent reviewing every flagged item, tool call by tool call. |
 | | Audit log | Every rule result, lookup, recommendation and human decision, with CSV export. |
 | **Admin** | Period close | Pre-lock checks, then lock and reopen with a written reason. A locked period blocks approvals, overrides, settings changes and uploads. |
+| | Key controls | A register of 17 controls in the style of a SOX or ICFR risk and control matrix, with risk, owner, frequency and a live result. |
 | | Users and roles | Users and a permissions matrix by role (group financial controller, financial controller, head of finance, chief financial officer, internal audit). |
 | | Integrations | Source systems (general ledger extract, bank statements, subledgers, identity provider, Claude API), refresh and connection tests. Simulated in the demo. |
-| | Controls | The guardrails that govern the agent, with live evidence and a test for the prompt-injection filter. |
+| | Agent guardrails | The guardrails that govern the agent, with live evidence and a test for the prompt-injection filter. |
 | | Settings | Control parameters and Excel data upload. |
 
 Keyboard shortcuts: **Ctrl+K** opens the command palette; in My work, **J** and **K** move between items, **A** approves and **/** filters. Every row and control can be reached with the keyboard.
@@ -84,12 +88,16 @@ Keyboard shortcuts: **Ctrl+K** opens the command palette; in My work, **J** and 
 | ![Period close](docs/screenshots/15-period-close.png) | ![Users and roles](docs/screenshots/16-users-and-roles.png) |
 | **Audit evidence pack** | **Integrations** |
 | ![Audit evidence pack](docs/screenshots/17-audit-evidence-pack.png) | ![Integrations](docs/screenshots/18-integrations.png) |
+| **Key control register** | **Reconciliation certification** |
+| ![Key controls](docs/screenshots/21-key-controls.png) | ![Reconciliation certification](docs/screenshots/22-rec-certification.png) |
+| **Leases and prepayments** | **Intercompany** |
+| ![Leases and prepayments](docs/screenshots/23-leases-prepayments.png) | ![Intercompany](docs/screenshots/24-intercompany.png) |
 | **Workday plan** | **Task timeline** |
 | ![Workday plan](docs/screenshots/20-workday-plan.png) | ![Task timeline](docs/screenshots/06-close-calendar.png) |
 | **Reconciliations** | **Close report** |
 | ![Reconciliations](docs/screenshots/07-reconciliations.png) | ![Close report](docs/screenshots/09-close-report.png) |
-| **Controls** | **Agent activity** |
-| ![Controls](docs/screenshots/10-controls.png) | ![Agent activity](docs/screenshots/11-agent-activity.png) |
+| **Agent guardrails** | **Agent activity** |
+| ![Agent guardrails](docs/screenshots/10-controls.png) | ![Agent activity](docs/screenshots/11-agent-activity.png) |
 | **Settings and Excel upload** | |
 | ![Settings](docs/screenshots/12-settings-excel-upload.png) | |
 
@@ -192,7 +200,7 @@ To use your own data, fill in `docs/close-data-template.xlsx` (sheets Tasks, Rec
 - **Agent:** recommendations, owners, draft journals and the guardrails (dual approval, no release of flagged journals, withholding suspicious journal text).
 - **Excel:** the template round trip reproduces the data exactly, and the pipeline runs on an uploaded workbook.
 - **Browser and Python match:** the browser engine and the Python engine produce identical results.
-- **Browser end to end:** 23 checks in headless Chromium cover Home, every screen, the object page sections, the headline figures, segregation of duties, dual approval with a third approver, overrides, threshold changes and their validation, period lock and reopen, permissions by role, the evidence pack download, the Run agent action, the workday plan and its month switcher, integrations, CSV export, keyboard access, the audit trail, Excel upload (valid and invalid files) and the mobile layout.
+- **Browser end to end:** 24 checks in headless Chromium cover Home, every screen, the object page sections, the headline figures, segregation of duties, dual approval with a third approver, overrides, threshold changes and their validation, period lock and reopen, permissions by role, the evidence pack download, the Run agent action, the workday plan and its month switcher, reconciliation certification, schedule approval, journal approval limits, intercompany and the key control register, integrations, CSV export, keyboard access, the audit trail, Excel upload (valid and invalid files) and the mobile layout.
 - **Accessibility:** axe-core scans all 17 screens, the item drawer and a dialog on desktop and phone against WCAG 2.2 level AA. Any violation fails the build.
 
 Every push and pull request runs two GitHub Actions workflows:

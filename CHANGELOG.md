@@ -1,5 +1,17 @@
 # Changelog
 
+## 2.3.0 (6 December 2026)
+
+Additions from an R2R review against IFRS and SOX-style (ICFR) good practice.
+
+- **Key control register** (Admin): 17 controls over the close, 13 of them key, each with the risk it covers, type, frequency, owner and a live result from this period's data. Includes a subledger to ledger check for AP, AR, fixed assets and inventory.
+- **Reconciliation certification** (Close): a risk rating for every account that sets who reviews it and how often, reviewer sign-off that the preparer cannot give, and ageing of reconciling items with a 60-day escalation rule.
+- **Journal types and approval limits** (Journals): standard, recurring, auto-reversing accrual, reversal and reclass journals, journals entered during close, and approval limits by amount. The preparer never counts as an approver.
+- **Leases and prepayments** (Close): an IFRS 16 schedule for four leases (liability, interest, payment, right-of-use depreciation) and a prepayment schedule that agrees to the supporting balance in REC-1300, each with November entries approved by someone other than the preparer.
+- **Intercompany** (Close): a matching matrix with Harbourline UK and Harbourline NL, consolidation eliminations and the settlement plan. Differences are held back until the partner records them.
+- The workday plan gains lease and prepayment schedules, reconciliation certification and key control evidence. The audit evidence pack gains four sheets. "Controls" is renamed "Agent guardrails".
+- Browser end-to-end checks grow to 24.
+
 ## 2.2.0 (3 December 2026)
 
 - New **Calendar** area next to Reports. **Workday plan** shows every R2R process against each working day, with the close stage (soft close, hard close, posting, accruals, reconciliation, review and approval, reporting) and a RAG status worked out live from tasks, reconciliations, journals, variances and accruals. Today's column is highlighted, each activity opens the related items, and phones get a day-by-day view. The task timeline moves here from Close.

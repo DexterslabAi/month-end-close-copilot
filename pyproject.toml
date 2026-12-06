@@ -1,6 +1,6 @@
 [project]
 name = "month-end-close-copilot"
-version = "2.2.0"
+version = "2.3.0"
 description = "AI copilot for the month-end close: close calendar, reconciliations, journal review, flux commentary and accruals, with human approval and an audit trail."
 requires-python = ">=3.10"
 dependencies = ["anthropic>=0.40", "openpyxl>=3.1"]
