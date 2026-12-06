@@ -6,8 +6,8 @@ const { chromium } = require("playwright");
 
 const ROOT = path.resolve(__dirname, "..", "..");
 const URL = "file://" + path.join(ROOT, "docs", "index.html");
-const VIEWS = ["home", "inbox", "workday", "calendar", "recs", "journals", "variance", "accruals", "report", "evidence", "agent", "audit", "period", "roles", "integrations", "controls", "settings"];
-const GROUP = { home: "home", inbox: "work", workday: "plan", calendar: "plan", recs: "close", journals: "close", variance: "close", accruals: "close", report: "reports", evidence: "reports", agent: "reports", audit: "reports", period: "admin", roles: "admin", integrations: "admin", controls: "admin", settings: "admin" };
+const VIEWS = ["home", "inbox", "workday", "calendar", "recs", "certify", "journals", "variance", "accruals", "schedules", "ic", "report", "evidence", "agent", "audit", "period", "register", "roles", "integrations", "controls", "settings"];
+const GROUP = { home: "home", inbox: "work", workday: "plan", calendar: "plan", recs: "close", certify: "close", schedules: "close", ic: "close", register: "admin", journals: "close", variance: "close", accruals: "close", report: "reports", evidence: "reports", agent: "reports", audit: "reports", period: "admin", roles: "admin", integrations: "admin", controls: "admin", settings: "admin" };
 
 async function open(browser, opts, hash = "inbox", user = "NW") {
   const page = await browser.newPage({ acceptDownloads: true, ...opts });
@@ -242,7 +242,7 @@ const checks = {
     assert.strictEqual(dl.suggestedFilename(), "R2R-evidence-pack-IE01-2026-11.xlsx");
     const file = await dl.path();
     const names = await page.evaluate(b64 => XLSX.read(b64, { type: "base64" }).SheetNames, require("fs").readFileSync(file).toString("base64"));
-    assert.deepStrictEqual(names, ["Summary", "Decisions", "Control results", "Segregation of duties", "Adjustments", "Settings", "Audit log"]);
+    assert.deepStrictEqual(names, ["Summary", "Decisions", "Control results", "Segregation of duties", "Adjustments", "Settings", "Key controls", "Rec certification", "Schedules", "Intercompany", "Audit log"]);
     const last = await page.evaluate(() => CloseApp.state().audit.at(-1));
     assert.strictEqual(last.event, "Evidence pack exported");
     assert.match(last.detail, /SHA-256 [0-9a-f]{16}/);
@@ -285,7 +285,32 @@ const checks = {
     assert.strictEqual(await page.evaluate(() => CloseApp.state().view), "agent");
     assert.ok(await page.evaluate(() => CloseApp.state().audit.some(a => a.event === "Agent run started")));
     assert.deepStrictEqual(errors, []);
-  },  async "workday plan shows live RAG status and switches months with working-day dates"(b) {
+  },  async "R2R additions: certification, schedules, journal limits, intercompany and key controls"(b) {
+    const { page, errors } = await open(b, { viewport: { width: 1440, height: 900 } }, "certify", "RK");
+    await page.locator("button[data-act=certify][data-id=REC-1010]").click();
+    assert.match(await page.locator("tr", { hasText: "Bank, AIB current account" }).innerText(), /Certified by Rahul Dilip Kumar/);
+    assert.ok(await page.locator("button[data-act=certify][data-id=REC-1015]").isDisabled(), "open exceptions block certification");
+    await page.selectOption("#user", "NW");
+    await page.evaluate(() => { location.hash = "schedules"; });
+    await page.waitForTimeout(150);
+    await page.locator("button[data-act=sched-approve][data-k=lease]").click();
+    assert.match(await page.locator(".view[data-view=schedules]").innerText(), /Approved by Niamh Walsh/);
+    assert.match(await page.locator(".view[data-view=schedules]").innerText(), /agrees to the supporting balance in REC-1300/);
+    await page.selectOption("#user", "RK");
+    await page.evaluate(() => { location.hash = "journals"; });
+    await page.waitForTimeout(150);
+    assert.match(await page.locator(".view[data-view=journals]").innerText(), /3 journals outside limits/);
+    await page.evaluate(() => { location.hash = "ic"; });
+    await page.waitForTimeout(150);
+    assert.match(await page.locator(".view[data-view=ic]").innerText(), /72,000\.00 held back until UK01 records it/);
+    await page.evaluate(() => { location.hash = "register"; });
+    await page.waitForTimeout(150);
+    assert.strictEqual(await page.locator(".view[data-view=register] tbody tr").count(), 17);
+    const audit = await page.evaluate(() => CloseApp.state().audit.map(a => a.event));
+    assert.ok(audit.includes("Reconciliation certified") && audit.includes("Lease schedule approved"));
+    assert.deepStrictEqual(errors, []);
+  },
+  async "workday plan shows live RAG status and switches months with working-day dates"(b) {
     const { page, errors } = await open(b, { viewport: { width: 1440, height: 900 } }, "workday", "RK");
     const heads = async () => page.$$eval(".wdp thead th:not(.pc) span", s => s.map(x => x.innerText).join(", "));
     assert.strictEqual(await heads(), "Thu 26 Nov, Fri 27 Nov, Mon 30 Nov, Tue 1 Dec, Wed 2 Dec, Thu 3 Dec, Fri 4 Dec, Mon 7 Dec");

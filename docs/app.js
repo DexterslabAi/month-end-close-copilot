@@ -812,7 +812,7 @@ function renderCertify() {
         <td data-l="Action">${c.st === "g" && c.by ? "" : `<button type="button" class="btn sm" data-act="certify" data-id="${r.item_id}" ${g.ok ? "" : "disabled"} title="${esc(g.ok ? "Certify as reviewer" : g.msg)}">${ico("check", 12)}Certify</button>`}</td></tr>`; }).join(""),
     "", `${plural(rows.length, "reconciliation")} shown`,
     `<div class="minis"><div class="mini"><b>${certified}/${recs.length}</b><span>certified</span></div><div class="mini ${hiOpen ? "a" : "g"}"><b>${hiOpen}</b><span>high-risk not certified</span></div><div class="mini ${aged.length ? "r" : "g"}"><b>${aged.length}</b><span>items over 60 days, ${eurK(aged.reduce((s, i) => s + Math.abs(i.x.amount), 0))}</span></div></div>`)
-    .replace('<div class="card"><header class="tbar">', `<div class="card"><header><h3>Reconciling item ageing</h3><span class="grow"></span><span class="hint">Measured from the period end, ${PERIOD_END.slice(8)} Nov</span></header><div class="ageing">${B.map(([l, xs]) => `<div class="${l.startsWith("Over") || l.startsWith("61") ? (xs.length ? "r" : "") : ""}"><span>${l}</span><b>${xs.length}</b><em>${eur(xs.reduce((s, i) => s + Math.abs(i.x.amount), 0), 0)}</em><div class="links">${xs.map(i => `<button class="xlink" data-act="open" data-id="${i.r.item_id}" title="${esc(i.x.description)}">${i.r.item_id}</button>`).join("")}</div></div>`).join("")}</div></div><div class="card"><header class="tbar">`);
+    .replace('<div class="card"><header class="tbar">', `<div class="card"><header><h3>Reconciling item ageing</h3><span class="grow"></span><span class="hint">Measured from the period end, ${PERIOD_END.slice(8)} Nov</span></header><div class="ageing">${B.map(([l, xs]) => `<div class="${l.startsWith("Over") || l.startsWith("61") ? (xs.length ? "r" : "") : ""}"><span>${l}</span><b>${xs.length}</b><em>${eur(xs.reduce((s, i) => s + Math.abs(i.x.amount), 0), 0)}</em><div class="links">${[...new Set(xs.map(i => i.r.item_id))].map(id => `<button class="xlink" data-act="open" data-id="${id}">${id}</button>`).join("")}</div></div>`).join("")}</div></div><div class="card"><header class="tbar">`);
 }
 
 /* ---------- journal types and approval limits ---------- */
@@ -894,7 +894,7 @@ const SUBLEDGER = ["1100", "1200", "1210", "1500", "1510", "2000", "2150"];
 function kcResult(k) {
   const [, , , , , , , , codes, kind] = k;
   if (kind === "subledger") { const rs = S.rows.filter(r => r.kind === "reconciliation" && SUBLEDGER.includes(r.record.account)); const bad = rs.filter(isOpen); return { pop: rs.length, ex: bad.length, ids: bad.map(r => r.item_id) }; }
-  if (kind === "schedule") { const n = ["lease", "prepay"].filter(x => !schedState(x)).length; return { pop: 2, ex: n, ids: [], pending: n } ; }
+  if (kind === "schedule") { const n = ["lease", "prepay"].filter(x => !schedState(x)).length; return { pop: 2, ex: 0, ids: [], pending: n }; }
   if (kind === "period") return { pop: 1, ex: 0, ids: [], pending: locked() ? 0 : 1 };
   const rs = S.rows.filter(r => r.kind === kind), bad = rs.filter(r => isOpen(r) && r.findings.some(f => codes.includes(f.code)));
   if (k[0] === "KC-04") { const nv = rs.filter(r => certOf(r).st !== "g"); return { pop: rs.length, ex: bad.length, ids: bad.map(r => r.item_id), pending: nv.length - bad.length }; }

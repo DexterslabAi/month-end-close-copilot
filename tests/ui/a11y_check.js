@@ -7,7 +7,7 @@ const ROOT = path.resolve(__dirname, "..", "..");
 const URL = "file://" + path.join(ROOT, "docs", "index.html");
 const AXE = require.resolve("axe-core/axe.min.js");
 const TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"];
-const SCREENS = ["home", "inbox", "inbox/REC-1015", "workday", "calendar", "recs", "journals", "variance", "accruals", "report", "evidence", "agent", "audit", "period", "roles", "integrations", "controls", "settings"];
+const SCREENS = ["home", "inbox", "inbox/REC-1015", "workday", "calendar", "recs", "certify", "journals", "schedules", "ic", "register", "variance", "accruals", "report", "evidence", "agent", "audit", "period", "roles", "integrations", "controls", "settings"];
 
 async function scan(page, label, failures) {
   await page.addScriptTag({ path: AXE });
